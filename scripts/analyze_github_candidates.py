@@ -101,9 +101,22 @@ def classify_file(filepath: Path, repo: str = "") -> Tuple[str, float, Dict[str,
             # Extract counts if present
             if isinstance(data, dict):
                 if 'matches' in data or 'files' in data or 'signatures' in data:
-                    metadata['matches_count'] = len(data.get('matches', []))
-                    metadata['files_count'] = len(data.get('files', []))
-                    metadata['signatures'] = data.get('signatures', {})
+                    # Robust counting for various shapes
+                    matches_val = data.get('matches', [])
+                    if isinstance(matches_val, (list, dict)):
+                        metadata['matches_count'] = len(matches_val)
+                    else:
+                        metadata['matches_count'] = 0
+
+                    files_val = data.get('files', [])
+                    if isinstance(files_val, (list, dict)):
+                        metadata['files_count'] = len(files_val)
+                    else:
+                        metadata['files_count'] = 0
+
+                    sigs_val = data.get('signatures')
+                    if isinstance(sigs_val, (list, dict)):
+                        metadata['signatures_count'] = len(sigs_val)
                     confidence = 0.95
             break
     
