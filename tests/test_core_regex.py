@@ -3,10 +3,9 @@ from pathlib import Path
 
 
 def test_regex_signature_detection(tmp_path):
-    # Ensure backend/scr is importable
+    # Import from backend.scr package
+    from backend.scr import core
     scr_dir = Path('backend/scr').resolve()
-    sys.path.insert(0, str(scr_dir))
-    import core
 
     # Prepare a temporary file containing the known signature strings so the test
     # does not depend on repository test_input state.

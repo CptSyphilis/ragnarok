@@ -8,9 +8,14 @@ if str(_SCR_DIR) not in sys.path:
     sys.path.insert(0, str(_SCR_DIR))
 from cryptography.fernet import Fernet
 from typing import Callable
-from encrypter_config import load_master_key
-from encrypter_settings import BACKUP_ROOT, RESTORE_DIR
-from encrypter_stats import StatsManager
+try:
+    from .encrypter_config import load_master_key
+    from .encrypter_settings import BACKUP_ROOT, RESTORE_DIR
+    from .encrypter_stats import StatsManager
+except ImportError:
+    from encrypter_config import load_master_key
+    from encrypter_settings import BACKUP_ROOT, RESTORE_DIR
+    from encrypter_stats import StatsManager
 
 RESTORE_DIR.mkdir(parents=True, exist_ok=True)
 
