@@ -67,7 +67,7 @@ $candidates = @{}
 foreach ($it in $results) {
     $repo = $it.repository.full_name
     $path = $it.path
-    $key = "$repo:$path"
+    $key = "$($repo):$path"
     if (-not $candidates.ContainsKey($key)) {
         $candidates[$key] = @{ repo = $repo; path = $path; url = $it.html_url }
     }
