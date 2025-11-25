@@ -104,7 +104,7 @@ def scan_path(root, signatures, max_size=5 * 1024 * 1024):
 def write_report(matches, out_dir=None):
     out_dir = Path(out_dir) if out_dir else LOG_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
-    ts = datetime.datetime.utcnow().strftime('%Y%m%dT%H%M%SZ')
+    ts = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     out_path = out_dir / f'scan_{ts}.json'
     report = {
         'timestamp': ts,
@@ -152,7 +152,7 @@ def schedule_scan(cron_expr, path='.', signatures=None):
         'when': cron_expr,
         'path': path,
         'signatures': signatures or str(Path(__file__).with_name('signatures.json')),
-        'created_at': datetime.datetime.utcnow().isoformat() + 'Z'
+        'created_at': datetime.datetime.now(datetime.timezone.utc).isoformat()
     }
     data = []
     if sched_file.exists():
