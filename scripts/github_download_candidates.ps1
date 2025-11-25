@@ -41,18 +41,30 @@ function Sanitize-PathComponent($s) {
 $results = @()
 foreach ($q in $queries) {
     Write-Host "Searching GitHub for: $q"
-    if ($useGh) {
-        $raw = gh api -H "Accept: application/vnd.github.v3+json" "/search/code?q=$([uri]::EscapeDataString($q))&per_page=100" --silent
-        $j = $raw | ConvertFrom-Json
-    } else {
-        $hdr = @{ Authorization = "token $token"; Accept = "application/vnd.github.v3+json"; 'User-Agent' = 'ragnarok-script' }
-        $url = "https://api.github.com/search/code?q=$([uri]::EscapeDataString($q))&per_page=100"
-        $j = Invoke-RestMethod -Uri $url -Headers $hdr -Method Get
-    }
-    if ($j.total_count -gt 0) {
-        foreach ($item in $j.items) {
-            $results += $item
+    try {
+        if ($useGh) {
+            $raw = gh api -H "Accept: application/vnd.github.v3+json" "/search/code?q=$([uri]::EscapeDataString($q))&per_page=100" 2>&1
+            if ($LASTEXITCODE -ne 0) {
+                Write-Warning "gh api call failed for query: $q"
+                Write-Host "Response: $raw"
+                continue
+            }
+            $j = $raw | ConvertFrom-Json
+        } else {
+            $hdr = @{ Authorization = "token $token"; Accept = "application/vnd.github.v3+json"; 'User-Agent' = 'ragnarok-script' }
+            $url = "https://api.github.com/search/code?q=$([uri]::EscapeDataString($q))&per_page=100"
+            $j = Invoke-RestMethod -Uri $url -Headers $hdr -Method Get
         }
+        if ($j.PSObject.Properties.Name -contains 'total_count' -and $j.total_count -gt 0) {
+            foreach ($item in $j.items) {
+                $results += $item
+            }
+        } elseif ($j.PSObject.Properties.Name -notcontains 'total_count') {
+            Write-Warning "Response missing 'total_count' for query: $q"
+            Write-Host "Response keys: $($j.PSObject.Properties.Name -join ', ')"
+        }
+    } catch {
+        Write-Warning "Error searching for query '$q': $_"
     }
     Start-Sleep -Milliseconds 300
 }
