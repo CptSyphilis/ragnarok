@@ -34,10 +34,18 @@ jobs:
         fi
 
     - name: Compile/check Python files
-      run: python -m compileall backend/scr
+      run: |
+        set -euxo pipefail
+        python -V
+        python -m pip freeze | head -n 200
+        python -m compileall -v backend/scr
+        ls -R backend/scr | head -n 200
 
     - name: Run quick scanner on test input
-      run: python backend/scr/core.py scan --debug --path backend/scr/test_input
+      run: |
+        set -euxo pipefail
+        python -V
+        python backend/scr/core.py scan --debug --path backend/scr/test_input
 
     - name: Run pytest
       run: pytest -q
