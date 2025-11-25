@@ -40,9 +40,9 @@ jobs:
     - name: Run pytest
       run: pytest -q
 
-    - name: Upload scan reports
+    - name: Upload scan logs
       uses: actions/upload-artifact@v4
       with:
-        name: scan-reports
-        path: backend/scr/logs/*.json
+        name: scan-logs
+        path: backend/scr/logs
         if-no-files-found: warn
