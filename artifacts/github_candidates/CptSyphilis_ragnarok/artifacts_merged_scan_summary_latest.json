@@ -1,0 +1,39 @@
+{
+  "generated_at": "20251125T191841Z",
+  "scans": [
+    {
+      "artifact": "D:\\Coding\\website\\ragnarok\\artifacts\\scan-logs-3.10\\scan_20251125T191841Z.json",
+      "timestamp": "20251125T191841Z",
+      "matches_count": 3,
+      "files": [
+        "backend/scr/test_input/dummy_malicious.txt"
+      ],
+      "signatures": [
+        "MALWARE_SIGNATURE_EXAMPLE",
+        "suspicious_function_call()",
+        "evil_payload"
+      ]
+    }
+  ],
+  "quarantine_summary": {
+    "total_quarantine_artifacts": 1,
+    "total_quarantined_entries": 1,
+    "total_encrypted": 1,
+    "quarantines": [
+      {
+        "artifact": "D:\\Coding\\website\\ragnarok\\artifacts\\scan-logs-3.10\\quarantine_encrypt_20251125T191842Z.json",
+        "timestamp": "20251125T191842Z",
+        "matches": 1,
+        "encrypted": 1
+      }
+    ]
+  },
+  "unique_files": [
+    "backend/scr/test_input/dummy_malicious.txt"
+  ],
+  "signatures": {
+    "MALWARE_SIGNATURE_EXAMPLE": 1,
+    "suspicious_function_call()": 1,
+    "evil_payload": 1
+  }
+}

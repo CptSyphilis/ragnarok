@@ -1,0 +1,125 @@
+{
+  "doc-0f2dd909e35600913bd7f6fe437bdb65": {
+    "status": "processed",
+    "chunks_count": 1,
+    "chunks_list": [
+      "chunk-0f2dd909e35600913bd7f6fe437bdb65"
+    ],
+    "content_summary": "[\n  {\n    \"term\": \"NR\",\n    \"definition\": \"Not recommended\"\n  },\n  {\n    \"term\": \"PF\",\n    \"definition\": \"Personalized feed\"\n  },\n  {\n    \"term\": \"GH\",\n    \"definition\": \"Geo-handler; a module responsible for routing features based on user region\"\n  ...",
+    "content_length": 2021,
+    "created_at": "2025-08-28T15:14:43.069293+00:00",
+    "updated_at": "2025-08-28T15:15:27.993857+00:00",
+    "file_path": "terms.json",
+    "track_id": "scan_20250828_231442_720e98a7",
+    "metadata": {
+      "processing_start_time": 1756394083,
+      "processing_end_time": 1756394127
+    }
+  },
+  "doc-24d97082839620f7c598578b86375f99": {
+    "status": "processed",
+    "chunks_count": 9,
+    "chunks_list": [
+      "chunk-cb76b98db15502e49507b4f8cd652219",
+      "chunk-c55bc921d24eb73925732d4e4b9632ae",
+      "chunk-2829bd0171ea72717cae8eedd3071f0d",
+      "chunk-f90221c672355ea42fb75d9c13db06d1",
+      "chunk-24aaa1ee64b44905f8b59e04942f54fd",
+      "chunk-fbac7f497f4f14f28c5b7eddbfbf36e9",
+      "chunk-8a0a3c32b94ee6b3586114918bd8e6fc",
+      "chunk-f771f210fa178ddbcecf00878845029d",
+      "chunk-0a2d32785c166f279ab0f4620c030b3d"
+    ],
+    "content_summary": "Jump to content \n  \n  \n   Main menu  \n \n \n \n \nMain menu \nmove to sidebar \nhide  \n \n Navigation  \n \n \nMain page\nContents\nCurrent events\nRandom article\nAbout Wikipedia\nContact us    \n \n Contribute  \n \n \nHelp\nLearn to edit\nCommunity portal\nRecent change...",
+    "content_length": 42762,
+    "created_at": "2025-08-28T16:31:01.197638+00:00",
+    "updated_at": "2025-08-30T15:38:40.782049+00:00",
+    "file_path": "en.wikipedia.org_wiki_Digital_Services_Act.txt",
+    "track_id": "scan_20250829_003101_0a0ae29d",
+    "metadata": {
+      "processing_start_time": 1756568203,
+      "processing_end_time": 1756568320
+    }
+  },
+  "doc-859204b72bc35f5c180883d3d0cf3134": {
+    "status": "processed",
+    "chunks_count": 2,
+    "chunks_list": [
+      "chunk-1cd971c9a255bcd9f8035dd6cc060d92",
+      "chunk-5a311e6ec92fd1cbe40332f943d5c04d"
+    ],
+    "content_summary": "Jump to content\nMain menu\nSearch\nAppearance\nDonate\nCreate account\nLog in\nPersonal tools\nToggle the table of contents\nUtah Social Media Regulation Act\nAdd languages\nArticle\nTalk\nRead\nEdit\nView history\nTools\nFrom Wikipedia, the free encyclopedia\nUtah S...",
+    "content_length": 7048,
+    "created_at": "2025-08-28T16:31:01.198584+00:00",
+    "updated_at": "2025-08-28T16:32:31.481337+00:00",
+    "file_path": "en.wikipedia.org_wiki_Utah_Social_Media_Regulation_Act.txt",
+    "track_id": "scan_20250829_003101_0a0ae29d",
+    "metadata": {
+      "processing_start_time": 1756398661,
+      "processing_end_time": 1756398751
+    }
+  },
+  "doc-9c0e77c71aa42c7e48b16c9622c766bd": {
+    "status": "processed",
+    "chunks_count": 4,
+    "chunks_list": [
+      "chunk-527b8cb203446dd1dddec21cca3a3469",
+      "chunk-9aa95c70151bd4f0e747cff478f5ee12",
+      "chunk-fcdd1e8b4c76a0b2d50db5c04e19d9e0",
+      "chunk-b2cf9d06ba92ed7d0c4ce7282b8d624c"
+    ],
+    "content_summary": "skip to content home accessibility FAQ feedback sitemap login \n Quick Search:\nBill Number\nBill Keyword\n \nHome\nBill Information\nCalifornia Law\nPublications\nOther Resources\nMy Subscriptions\nMy Favorites\nBill Information >> Bill Search >> Text\n\n\nBill PD...",
+    "content_length": 18695,
+    "created_at": "2025-08-28T16:31:01.199372+00:00",
+    "updated_at": "2025-08-30T14:40:59.987489+00:00",
+    "file_path": "leginfo.legislature.ca.gov_faces_billTextClient.xhtml_bill_id_202320240SB976.txt",
+    "track_id": "scan_20250829_003101_0a0ae29d",
+    "metadata": {
+      "processing_start_time": 1756564835,
+      "processing_end_time": 1756564859
+    }
+  },
+  "doc-c48b78402153f1ba0c38860bb8a5dff6": {
+    "status": "processed",
+    "chunks_count": 8,
+    "chunks_list": [
+      "chunk-6f858c8f9e05ea65ce8c3a823b6e17cd",
+      "chunk-430bd883e0aaf5dec31ac707f395f7a3",
+      "chunk-4a726d5f209912fcc4a06eecf0b3028d",
+      "chunk-5cd9dc5cae4f97c180c4a675a85329e4",
+      "chunk-6652a8a9d64d3786267f87465a960e7e",
+      "chunk-15c66df99372a70605e5a3b60929c1d9",
+      "chunk-80fa03c597fd848dd1d0865ef5793a5b",
+      "chunk-b835819d3fbeebd2f28bf03ecd6d31d5"
+    ],
+    "content_summary": "undefinedENROLLED\nCS/CS/HB 3, Engrossed 1 2024 Legislatureundefinedundefined\nCODING: Words stricken are deletions; words underlined are additions.\nhb0003-04-er\nPage 1 of 20undefinedundefined\nF L O R I D A H O U S E O F R E P R E S E N T A T I V E Sun...",
+    "content_length": 35005,
+    "created_at": "2025-08-28T16:31:01.200847+00:00",
+    "updated_at": "2025-08-30T15:38:11.797475+00:00",
+    "file_path": "www.flsenate.gov_Session_Bill_2024_3_BillText_er_PDF.txt",
+    "track_id": "scan_20250829_003101_0a0ae29d",
+    "metadata": {
+      "processing_start_time": 1756568203,
+      "processing_end_time": 1756568291
+    }
+  },
+  "doc-3cff0335dec7a6a1a02d869b68c3fa00": {
+    "status": "processed",
+    "chunks_count": 3,
+    "chunks_list": [
+      "chunk-67f975e7da38f2c8140e3846bc5d605b",
+      "chunk-14fe0b85a545b3d1ebfc34a4e5dea6c8",
+      "chunk-84b99c95981a3b10c240cdb7f487201c"
+    ],
+    "content_summary": "This website uses cookies to ensure you get the best experience on our website. Learn more\nGot it!\nSkip to main content\nCornell Law School\nSearch Cornell\n  \nAbout LII\nGet the law\nLawyer directory\nLegal encyclopedia\nHelp out\n\n\n\nLII U.S. Code Title 18 ...",
+    "content_length": 14064,
+    "created_at": "2025-08-28T16:31:01.201517+00:00",
+    "updated_at": "2025-08-30T15:39:02.818010+00:00",
+    "file_path": "www.law.cornell.edu_uscode_text_18_2258A.txt",
+    "track_id": "scan_20250829_003101_0a0ae29d",
+    "metadata": {
+      "processing_start_time": 1756568291,
+      "processing_end_time": 1756568342
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "scan-logs-3.10": "3.10",
+  "scan-logs-3.11": "3.11",
+  "scan-logs-3.12": "3.12",
+  "scan-logs": "latest"
+}
