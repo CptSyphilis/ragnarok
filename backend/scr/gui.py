@@ -436,6 +436,14 @@ if HAVE_TK:
             if _encrypt_path is None:
                 messagebox.showerror('Unavailable', 'Encryption module not available.')
                 return
+            # Safety prompt
+            if self.settings.get('ask_permissions', True):
+                ok = messagebox.askyesno(
+                    'Confirm Encryption',
+                    'Encrypting will create encrypted backups and may hide the keystore file. Proceed safely?'
+                )
+                if not ok:
+                    return
             target = self.path_var.get() or '.'
             # Keystore selection
             try:
@@ -490,6 +498,14 @@ if HAVE_TK:
             if _run_decryption is None:
                 messagebox.showerror('Unavailable', 'Decryption module not available.')
                 return
+            # Safety prompt
+            if self.settings.get('ask_permissions', True):
+                ok = messagebox.askyesno(
+                    'Confirm Decryption',
+                    'Decryption restores files and removes encrypted originals. Make sure you trust the source. Continue?'
+                )
+                if not ok:
+                    return
             pwd = self.settings.get('crypto_password') or simpledialog.askstring('Password', 'Enter keystore password:', show='•')
             if not pwd:
                 return
