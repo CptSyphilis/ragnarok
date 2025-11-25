@@ -11,7 +11,7 @@ from pathlib import Path
 
 try:
     import tkinter as tk
-    from tkinter import ttk, filedialog, messagebox
+    from tkinter import ttk, filedialog, messagebox, simpledialog
     HAVE_TK = True
 except Exception:
     tk = None  # type: ignore
@@ -33,6 +33,16 @@ SETTINGS_FILE = BASE / 'settings.json'
 SIGNATURES = BASE / 'signatures.json'
 ASSETS_DIR = BASE.parent.parent / 'assets'
 BG_IMAGE = ASSETS_DIR / 'gui.png'
+
+# Optional crypto modules
+try:
+    from .encrypter import encrypt_path as _encrypt_path
+except Exception:
+    _encrypt_path = None
+try:
+    from .decrypter import run_decryption as _run_decryption
+except Exception:
+    _run_decryption = None
 
 LOGS.mkdir(parents=True, exist_ok=True)
 
@@ -56,6 +66,7 @@ if HAVE_TK:
             self.current_view = 'scan'
             self.is_scanning = False
             self.loader_angle = 0
+            self.loader_speed_ms = 50
             self.bg_image = None
             self.bg_label = None
             
@@ -177,13 +188,13 @@ if HAVE_TK:
             action_inner.pack(fill='x', padx=20, pady=10)
             
             # Scan button (prominent)
-            scan_btn = tk.Button(action_inner, text='▶  RUN SCAN',
+            self.primary_action_btn = tk.Button(action_inner, text='▶  RUN SCAN',
                                 command=self.run_scan,
                                 bg=self.accent_red, fg='white',
                                 relief='flat', bd=0, padx=28, pady=10,
                                 font=('Segoe UI', 10, 'bold'),
                                 cursor='hand2')
-            scan_btn.pack(side='left', padx=(0, 10))
+            self.primary_action_btn.pack(side='left', padx=(0, 10))
             
             # Secondary actions
             for text, cmd, color in [
@@ -248,7 +259,7 @@ if HAVE_TK:
             tk.Frame(status_bar, bg=self.border_color, height=1).pack(fill='x', side='top')
             
             # Loader canvas
-            self.loader_canvas = tk.Canvas(status_bar, width=20, height=20, 
+            self.loader_canvas = tk.Canvas(status_bar, width=40, height=20, 
                                           bg=self.bg_panel, highlightthickness=0)
             self.loader_canvas.pack(side='left', padx=(20, 10), pady=8)
             
@@ -289,8 +300,20 @@ if HAVE_TK:
                 img = img.resize((w, h), Image.Resampling.LANCZOS)
                 
                 # Darken for better text visibility
-                overlay = Image.new('RGBA', img.size, (0, 0, 0, 180))
+                overlay = Image.new('RGBA', img.size, (0, 0, 0, 160))
                 img = Image.alpha_composite(img, overlay)
+
+                # Apply rounded corners to soften watermark edges
+                radius = 32
+                mask = Image.new('L', (w, h), 0)
+                draw = ImageDraw.Draw(mask)
+                draw.rounded_rectangle([(0, 0), (w, h)], radius=radius, fill=255)
+                # feather edges slightly
+                feather = Image.new('L', (w, h), 0)
+                feather_draw = ImageDraw.Draw(feather)
+                feather_draw.rounded_rectangle([(4, 4), (w-4, h-4)], radius=radius, fill=255)
+                mask = Image.alpha_composite(Image.merge('RGBA', [mask, mask, mask, mask]), Image.merge('RGBA', [feather, feather, feather, feather])).split()[3]
+                img.putalpha(mask)
                 
                 self.bg_image = ImageTk.PhotoImage(img)
                 self.bg_label.config(image=self.bg_image)
@@ -305,7 +328,10 @@ if HAVE_TK:
             
             self.loader_canvas.delete('all')
             
-            # Draw circular loader
+            # Draw green progress bar background (subtle)
+            self.loader_canvas.create_rectangle(2, 9, 38, 11, fill=self.accent_green, outline='')
+
+            # Draw circular loader (fiery red)
             size = 16
             center = 10
             
@@ -317,7 +343,7 @@ if HAVE_TK:
                 center - size//2, center - size//2,
                 center + size//2, center + size//2,
                 start=start_angle, extent=extent,
-                outline=self.accent_blue, width=2,
+                outline=self.accent_red, width=2,
                 style='arc'
             )
             
@@ -326,7 +352,7 @@ if HAVE_TK:
             
             # Schedule next frame
             if self.is_scanning:
-                self.after(50, self.draw_loader)
+                self.after(self.loader_speed_ms, self.draw_loader)
         
         def show_view(self, view):
             self.current_view = view
@@ -338,6 +364,17 @@ if HAVE_TK:
                             child.configure(bg=self.bg_panel)
                         elif isinstance(child, tk.Button) and '🔍' in child.cget('text'):
                             child.configure(bg=self.bg_darker)
+
+            # Update primary action based on view
+            if hasattr(self, 'primary_action_btn'):
+                if view == 'scan':
+                    self.primary_action_btn.configure(text='▶  RUN SCAN', command=self.run_scan)
+                elif view == 'encrypt':
+                    self.primary_action_btn.configure(text='▶  ENCRYPT', command=self.run_encrypt)
+                elif view == 'decrypt':
+                    self.primary_action_btn.configure(text='▶  DECRYPT', command=self.run_decrypt)
+                else:
+                    self.primary_action_btn.configure(text='▶  RUN', command=self.run_scan)
 
         def append_output(self, text):
             self.output.insert('end', text + '\n')
@@ -395,6 +432,82 @@ if HAVE_TK:
         def list_reports(self):
             pass
 
+        def run_encrypt(self):
+            if _encrypt_path is None:
+                messagebox.showerror('Unavailable', 'Encryption module not available.')
+                return
+            target = self.path_var.get() or '.'
+            # Keystore selection
+            try:
+                import os
+                from pathlib import Path as _Path
+                user_docs = _Path(os.path.expanduser('~')) / 'Documents'
+            except Exception:
+                user_docs = Path('.')
+            keystore_path = filedialog.askopenfilename(initialdir=str(user_docs), title='Select keystore.json', filetypes=[('JSON files','*.json')])
+            if keystore_path:
+                try:
+                    # Override keystore path for this run
+                    from . import encrypter_config as _enc_cfg
+                except Exception:
+                    import encrypter_config as _enc_cfg
+                try:
+                    _enc_cfg.KEYSTORE_PATH = Path(keystore_path)
+                except Exception:
+                    pass
+            pwd = self.settings.get('crypto_password') or simpledialog.askstring('Password', 'Enter keystore password:', show='•')
+            if not pwd:
+                return
+            dry = bool(self.settings.get('crypto_dry_run', False))
+            self.is_scanning = True
+            self.status_var.set('Encrypting...')
+            self.draw_loader()
+            def _runner():
+                try:
+                    ok = _encrypt_path(target, pwd, dry=dry, logger=self.append_output)
+                    self.append_output(f'Encryption completed: {"OK" if ok else "FAILED"}')
+                    # Mark keystore hidden if exists
+                    try:
+                        import os, ctypes
+                        try:
+                            from . import encrypter_config as _enc_cfg2
+                        except Exception:
+                            import encrypter_config as _enc_cfg2
+                        ks = _enc_cfg2.KEYSTORE_PATH
+                        if ks and ks.exists():
+                            FILE_ATTRIBUTE_HIDDEN = 0x2
+                            ctypes.windll.kernel32.SetFileAttributesW(str(ks), FILE_ATTRIBUTE_HIDDEN)
+                    except Exception:
+                        pass
+                except Exception as e:
+                    self.append_output(f'Encryption error: {e}')
+                finally:
+                    self.is_scanning = False
+                    self.status_var.set('Ready')
+            threading.Thread(target=_runner, daemon=True).start()
+
+        def run_decrypt(self):
+            if _run_decryption is None:
+                messagebox.showerror('Unavailable', 'Decryption module not available.')
+                return
+            pwd = self.settings.get('crypto_password') or simpledialog.askstring('Password', 'Enter keystore password:', show='•')
+            if not pwd:
+                return
+            dry = bool(self.settings.get('crypto_dry_run', False))
+            self.is_scanning = True
+            self.status_var.set('Decrypting...')
+            self.draw_loader()
+            def _runner():
+                try:
+                    ok = _run_decryption(pwd, dry=dry, logger=self.append_output)
+                    self.append_output(f'Decryption completed: {"OK" if ok else "FAILED"}')
+                except Exception as e:
+                    self.append_output(f'Decryption error: {e}')
+                finally:
+                    self.is_scanning = False
+                    self.status_var.set('Ready')
+            threading.Thread(target=_runner, daemon=True).start()
+
         def open_settings(self):
             """Modern settings panel"""
             win = tk.Toplevel(self)
@@ -438,6 +551,17 @@ if HAVE_TK:
                                               relief='flat', bd=0)
             fields['scan_max_size'].pack(fill='x', pady=(0, 15), ipady=8, ipadx=10)
             fields['scan_max_size'].insert(0, str(settings_data.get('scan_max_size', 5242880)))
+
+            # Loader speed
+            tk.Label(content, text='Loader Speed (ms per frame)', 
+                    font=('Segoe UI', 10, 'bold'),
+                    bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(0, 5))
+            fields['loader_speed_ms'] = tk.Entry(content,
+                                                font=('Consolas', 10),
+                                                bg=self.bg_panel, fg=self.text_primary,
+                                                relief='flat', bd=0)
+            fields['loader_speed_ms'].pack(fill='x', pady=(0, 15), ipady=8, ipadx=10)
+            fields['loader_speed_ms'].insert(0, str(settings_data.get('loader_speed_ms', self.loader_speed_ms)))
             
             # Ask permissions
             tk.Label(content, text='Ask Permissions', 
@@ -484,6 +608,28 @@ if HAVE_TK:
             
             sources = settings_data.get('signature_sources', ['signatures.json'])
             fields['signature_sources'].insert('1.0', '\n'.join(sources))
+
+            # Crypto settings
+            tk.Label(content, text='Crypto Settings', 
+                    font=('Segoe UI', 10, 'bold'),
+                    bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(10, 5))
+            fields['crypto_dry_run'] = tk.BooleanVar(value=settings_data.get('crypto_dry_run', False))
+            tk.Checkbutton(content, text='Dry run for encrypt/decrypt',
+                           variable=fields['crypto_dry_run'],
+                           bg=self.bg_dark, fg=self.text_secondary,
+                           selectcolor=self.bg_panel,
+                           activebackground=self.bg_dark,
+                           font=('Segoe UI', 9)).pack(anchor='w', pady=(0, 10))
+            tk.Label(content, text='Keystore Password (optional save)', 
+                    font=('Segoe UI', 10, 'bold'),
+                    bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(0, 5))
+            fields['crypto_password'] = tk.Entry(content,
+                                                show='•',
+                                                font=('Consolas', 10),
+                                                bg=self.bg_panel, fg=self.text_primary,
+                                                relief='flat', bd=0)
+            fields['crypto_password'].pack(fill='x', pady=(0, 15), ipady=8, ipadx=10)
+            fields['crypto_password'].insert(0, settings_data.get('crypto_password', ''))
             
             # Buttons
             btn_frame = tk.Frame(win, bg=self.bg_dark)
@@ -493,17 +639,22 @@ if HAVE_TK:
                 try:
                     new_settings = {
                         'scan_max_size': int(fields['scan_max_size'].get()),
+                        'loader_speed_ms': int(fields['loader_speed_ms'].get()),
                         'ask_permissions': fields['ask_permissions'].get(),
                         'safe_delete': fields['safe_delete'].get(),
                         'signature_sources': [
                             line.strip() 
                             for line in fields['signature_sources'].get('1.0', 'end').strip().split('\n')
                             if line.strip()
-                        ]
+                        ],
+                        'crypto_dry_run': fields['crypto_dry_run'].get(),
+                        'crypto_password': fields['crypto_password'].get(),
                     }
                     
                     SETTINGS_FILE.write_text(json.dumps(new_settings, indent=2), encoding='utf-8')
                     self.settings = new_settings
+                    # Apply live settings
+                    self.loader_speed_ms = new_settings.get('loader_speed_ms', self.loader_speed_ms)
                     messagebox.showinfo('Success', 'Settings saved successfully.')
                     win.destroy()
                 except Exception as e:
