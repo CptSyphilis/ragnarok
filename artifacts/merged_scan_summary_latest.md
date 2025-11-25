@@ -1,29 +1,29 @@
-# Merged Latest Scan Summary
+# Merged Scan Summary
 
 Generated: 20251125T191841Z
 
 
-## Latest Scan
+- Total selected scan artifacts: 1
 
-- Artifact: `D:\Coding\website\ragnarok\artifacts\scan-logs-3.10\scan_20251125T191841Z.json`
+- Total quarantine artifacts: 1
 
-- Timestamp: `20251125T191841Z`
-
-- Matches: 3
-
-- Files: backend/scr/test_input/dummy_malicious.txt
-
-- Signatures: MALWARE_SIGNATURE_EXAMPLE, suspicious_function_call(), evil_payload
+- Unique matched files: backend/scr/test_input/dummy_malicious.txt
 
 
-## Latest Quarantine
+## Signatures (count)
 
-- Artifact: `D:\Coding\website\ragnarok\artifacts\scan-logs-3.10\quarantine_encrypt_20251125T191842Z.json`
+- `MALWARE_SIGNATURE_EXAMPLE`: 1
 
-- Timestamp: `20251125T191842Z`
+- `suspicious_function_call()`: 1
 
-- Matches: 1
+- `evil_payload`: 1
 
-- Encrypted: 1
 
-- Entries: 1
+## Selected Scans
+
+- `D:\Coding\website\ragnarok\artifacts\scan-logs-3.10\scan_20251125T191841Z.json` — 3 matches (timestamp `20251125T191841Z`)
+
+
+## Selected Quarantines
+
+- `D:\Coding\website\ragnarok\artifacts\scan-logs-3.10\quarantine_encrypt_20251125T191842Z.json` — matches: 1 encrypted: 1
