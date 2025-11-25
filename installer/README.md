@@ -11,4 +11,4 @@ Steps:
 
 Notes:
 - The script expects assets and backend paths relative to the installer directory; ensure the repository layout is preserved.
-- keystore.json (if present) will be packaged from backend\scr\secure\keystore.json.
+- keystore.json WILL NOT be packaged; ensure it is not present when building installers to avoid bundling secrets.

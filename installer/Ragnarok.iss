@@ -38,7 +38,7 @@ Source: "..\assets\LettKrypt_icon32.ico"; DestDir: "{app}\assets"; Flags: ignore
 Source: "..\assets\LettKrypt_icon256.ico"; DestDir: "{app}\assets"; Flags: ignoreversion
 
 ; Secure keystore - include if present
-Source: "..\backend\scr\secure\keystore.json"; DestDir: "{app}\backend\scr\secure"; Flags: ignoreversion
+; Keystore packaging intentionally removed to avoid bundling secrets. Manage keystore out-of-band and do not include it in installer builds.
 
 [Icons]
 Name: "{group}\Ragnarok"; Filename: "{app}\backend\scr\core.py"; IconFilename: "{app}\assets\LettKrypt_icon32.ico"
