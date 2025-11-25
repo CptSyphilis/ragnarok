@@ -1,0 +1,114 @@
+{
+  "generated_at": "20251125T" ,
+  "total_scan_runs": 7,
+  "total_scan_matches": 21,
+  "unique_files": [
+    "backend/scr/test_input/dummy_malicious.txt"
+  ],
+  "signatures": {
+    "MALWARE_SIGNATURE_EXAMPLE": 7,
+    "suspicious_function_call()": 7,
+    "evil_payload": 7
+  },
+  "scans": [
+    {
+      "artifact": "artifacts/scan-logs/scan_20251125T190717Z.json",
+      "timestamp": "20251125T190717Z",
+      "matches": 3,
+      "files": ["backend/scr/test_input/dummy_malicious.txt"],
+      "signatures": ["MALWARE_SIGNATURE_EXAMPLE","suspicious_function_call()","evil_payload"]
+    },
+    {
+      "artifact": "artifacts/scan-logs-3.10/scan_20251125T190943Z.json",
+      "timestamp": "20251125T190943Z",
+      "matches": 3,
+      "files": ["backend/scr/test_input/dummy_malicious.txt"],
+      "signatures": ["MALWARE_SIGNATURE_EXAMPLE","suspicious_function_call()","evil_payload"]
+    },
+    {
+      "artifact": "artifacts/scan-logs-3.10/scan_20251125T191841Z.json",
+      "timestamp": "20251125T191841Z",
+      "matches": 3,
+      "files": ["backend/scr/test_input/dummy_malicious.txt"],
+      "signatures": ["MALWARE_SIGNATURE_EXAMPLE","suspicious_function_call()","evil_payload"]
+    },
+    {
+      "artifact": "artifacts/scan-logs-3.11/scan_20251125T190947Z.json",
+      "timestamp": "20251125T190947Z",
+      "matches": 3,
+      "files": ["backend/scr/test_input/dummy_malicious.txt"],
+      "signatures": ["MALWARE_SIGNATURE_EXAMPLE","suspicious_function_call()","evil_payload"]
+    },
+    {
+      "artifact": "artifacts/scan-logs-3.11/scan_20251125T191838Z.json",
+      "timestamp": "20251125T191838Z",
+      "matches": 3,
+      "files": ["backend/scr/test_input/dummy_malicious.txt"],
+      "signatures": ["MALWARE_SIGNATURE_EXAMPLE","suspicious_function_call()","evil_payload"]
+    },
+    {
+      "artifact": "artifacts/scan-logs-3.12/scan_20251125T190949Z.json",
+      "timestamp": "20251125T190949Z",
+      "matches": 3,
+      "files": ["backend/scr/test_input/dummy_malicious.txt"],
+      "signatures": ["MALWARE_SIGNATURE_EXAMPLE","suspicious_function_call()","evil_payload"]
+    },
+    {
+      "artifact": "artifacts/scan-logs-3.12/scan_20251125T191838Z.json",
+      "timestamp": "20251125T191838Z",
+      "matches": 3,
+      "files": ["backend/scr/test_input/dummy_malicious.txt"],
+      "signatures": ["MALWARE_SIGNATURE_EXAMPLE","suspicious_function_call()","evil_payload"]
+    }
+  ],
+  "quarantine_summary": {
+    "total_quarantine_artifacts": 7,
+    "total_quarantined_entries": 7,
+    "total_encrypted": 7,
+    "unique_quarantined_files": ["backend/scr/quarantine/bad.txt"],
+    "quarantines": [
+      {
+        "artifact": "artifacts/scan-logs/quarantine_encrypt_20251125T190718Z.json",
+        "timestamp": "20251125T190718Z",
+        "matches": 1,
+        "encrypted": 1
+      },
+      {
+        "artifact": "artifacts/scan-logs-3.10/quarantine_encrypt_20251125T190944Z.json",
+        "timestamp": "20251125T190944Z",
+        "matches": 1,
+        "encrypted": 1
+      },
+      {
+        "artifact": "artifacts/scan-logs-3.10/quarantine_encrypt_20251125T191842Z.json",
+        "timestamp": "20251125T191842Z",
+        "matches": 1,
+        "encrypted": 1
+      },
+      {
+        "artifact": "artifacts/scan-logs-3.11/quarantine_encrypt_20251125T190948Z.json",
+        "timestamp": "20251125T190948Z",
+        "matches": 1,
+        "encrypted": 1
+      },
+      {
+        "artifact": "artifacts/scan-logs-3.11/quarantine_encrypt_20251125T191839Z.json",
+        "timestamp": "20251125T191839Z",
+        "matches": 1,
+        "encrypted": 1
+      },
+      {
+        "artifact": "artifacts/scan-logs-3.12/quarantine_encrypt_20251125T190950Z.json",
+        "timestamp": "20251125T190950Z",
+        "matches": 1,
+        "encrypted": 1
+      },
+      {
+        "artifact": "artifacts/scan-logs-3.12/quarantine_encrypt_20251125T191839Z.json",
+        "timestamp": "20251125T191839Z",
+        "matches": 1,
+        "encrypted": 1
+      }
+    ]
+  }
+}

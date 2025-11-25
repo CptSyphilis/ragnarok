@@ -1,0 +1,4181 @@
+{
+  "version": "1.0.0",
+  "last_updated": "2025-09-16T01:20:14.661987Z",
+  "tags": {
+    "technical": [
+      "adx_trend_analysis",
+      "candlestick_pattern_analysis",
+      "uptrend_scanner",
+      "volatility_analysis"
+    ],
+    "volume": [
+      "volume_drop_scan"
+    ],
+    "patterns": [
+      "candlestick_pattern_analysis"
+    ],
+    "momentum": [
+      "uptrend_scanner",
+      "volatility_analysis"
+    ],
+    "trend": [
+      "adx_trend_analysis",
+      "uptrend_scanner"
+    ],
+    "individual_stock": [
+      "adx_trend_analysis",
+      "candlestick_pattern_analysis"
+    ],
+    "market_wide": [
+      "uptrend_scanner",
+      "volume_drop_scan",
+      "volatility_analysis"
+    ],
+    "daily": [
+      "uptrend_scanner",
+      "volume_drop_scan"
+    ],
+    "on_demand": [
+      "adx_trend_analysis",
+      "candlestick_pattern_analysis",
+      "volatility_analysis"
+    ]
+  },
+  "report_types": {
+    "daily_market_summary": {
+      "description": "Daily market overview with top movers and signals",
+      "frequency": "daily",
+      "output_formats": [
+        "csv",
+        "html"
+      ],
+      "directory": "daily",
+      "naming_pattern": "{date}_market_summary.{format}",
+      "retention_days": 30,
+      "parameters": {
+        "min_volume": "integer",
+        "price_change_threshold": "float",
+        "include_sectors": "array"
+      }
+    },
+    "stock_analysis": {
+      "description": "In-depth analysis of individual stocks",
+      "frequency": "on_demand",
+      "output_formats": [
+        "html",
+        "pdf"
+      ],
+      "directory": "analysis",
+      "naming_pattern": "{symbol}_analysis_{date}.{format}",
+      "retention_days": 180,
+      "parameters": {
+        "symbol": "string",
+        "period_days": "integer",
+        "include_technicals": "boolean",
+        "include_fundamentals": "boolean"
+      }
+    },
+    "technical_scan": {
+      "description": "Technical indicator scans across all stocks",
+      "frequency": "daily",
+      "output_formats": [
+        "csv"
+      ],
+      "directory": "technical",
+      "naming_pattern": "{indicator}_scan_{date}.csv",
+      "retention_days": 30,
+      "parameters": {
+        "indicator": "string",
+        "threshold": "float",
+        "min_volume": "integer",
+        "sectors": "array"
+      }
+    },
+    "support_resistance_breakout": {
+      "description": "Stocks breaking support/resistance levels",
+      "frequency": "daily",
+      "output_formats": [
+        "csv",
+        "html"
+      ],
+      "directory": "technical",
+      "naming_pattern": "breakout_scan_{date}.{format}",
+      "retention_days": 30,
+      "parameters": {
+        "breakout_percentage": "float",
+        "volume_surge_multiplier": "float",
+        "lookback_days": "integer"
+      }
+    },
+    "sector_performance": {
+      "description": "Performance metrics by sector",
+      "frequency": "weekly",
+      "output_formats": [
+        "csv",
+        "html"
+      ],
+      "directory": "performance",
+      "naming_pattern": "sector_performance_{period}_{date}.{format}",
+      "retention_days": 90,
+      "parameters": {
+        "period": "string",
+        "compare_to_spy": "boolean"
+      }
+    },
+    "portfolio_performance": {
+      "description": "Portfolio performance tracking",
+      "frequency": "monthly",
+      "output_formats": [
+        "html",
+        "pdf"
+      ],
+      "directory": "performance",
+      "naming_pattern": "portfolio_{portfolio_name}_{date}.{format}",
+      "retention_days": null,
+      "parameters": {
+        "portfolio_name": "string",
+        "benchmark": "string",
+        "include_attribution": "boolean"
+      }
+    },
+    "volume_drop_scan": {
+      "description": "Stocks with significant price drops on heavy volume",
+      "frequency": "daily",
+      "output_formats": [
+        "json"
+      ],
+      "directory": "technical",
+      "naming_pattern": "volume_drops_{date}_{time}.json",
+      "retention_days": 30,
+      "parameters": {
+        "drop_threshold": "float",
+        "volume_multiplier": "float",
+        "lookback_days": "integer",
+        "avg_volume_days": "integer"
+      }
+    }
+  },
+  "generated_reports": [
+    {
+      "id": "example_001",
+      "type": "daily_market_summary",
+      "generated_at": "2025-01-31T16:00:00Z",
+      "data_snapshot_time": "2025-01-31T15:59:00Z",
+      "file_path": "daily/2025-01-31_market_summary.csv",
+      "parameters": {
+        "min_volume": 1000000,
+        "price_change_threshold": 0.05,
+        "include_sectors": [
+          "Technology",
+          "Healthcare"
+        ]
+      },
+      "metadata": {
+        "row_count": 150,
+        "generation_time_seconds": 2.3,
+        "algorithm_version": "1.2.0"
+      }
+    },
+    {
+      "id": "ad8c6486-62ff-4f10-90a2-fd0e61880fb2",
+      "type": "volume_drop_scan",
+      "generated_at": "2025-07-31T22:17:52.711583Z",
+      "data_snapshot_time": "2025-07-31T22:17:52.711583Z",
+      "file_path": "technical/volume_drops_20250731_221752.json",
+      "parameters": {
+        "drop_threshold": 5.0,
+        "volume_multiplier": 1.5,
+        "lookback_days": 1,
+        "avg_volume_days": 20
+      },
+      "metadata": {
+        "row_count": 0,
+        "generation_time_seconds": 0.6137187480926514,
+        "algorithm_version": "1.0.0",
+        "additional_info": {}
+      }
+    },
+    {
+      "id": "0b421a3d-ac0f-457e-bd7f-e8d961a65565",
+      "type": "volume_drop_scan",
+      "generated_at": "2025-07-31T22:18:14.971649Z",
+      "data_snapshot_time": "2025-07-31T22:18:14.971649Z",
+      "file_path": "technical/volume_drops_20250731_221814.json",
+      "parameters": {
+        "drop_threshold": 3.0,
+        "volume_multiplier": 1.2,
+        "lookback_days": 3,
+        "avg_volume_days": 20
+      },
+      "metadata": {
+        "row_count": 0,
+        "generation_time_seconds": 0.2853398323059082,
+        "algorithm_version": "1.0.0",
+        "additional_info": {}
+      }
+    },
+    {
+      "id": "aa858719-f66a-43fb-bbd5-6c617023484a",
+      "type": "volume_drop_scan",
+      "generated_at": "2025-07-31T22:19:22.027240Z",
+      "data_snapshot_time": "2025-07-31T22:19:22.027240Z",
+      "file_path": "technical/volume_drops_20250731_221922.json",
+      "parameters": {
+        "drop_threshold": 5.0,
+        "volume_multiplier": 1.5,
+        "lookback_days": 1,
+        "avg_volume_days": 20
+      },
+      "metadata": {
+        "row_count": 4,
+        "generation_time_seconds": 0.7424278259277344,
+        "algorithm_version": "1.0.0",
+        "additional_info": {}
+      }
+    },
+    {
+      "id": "4b7b06c7-1709-4c5e-8730-729108484e92",
+      "type": "volume_drop_scan",
+      "generated_at": "2025-07-31T22:19:45.117100Z",
+      "data_snapshot_time": "2025-07-31T22:19:45.117100Z",
+      "file_path": "technical/volume_drops_20250731_221945.json",
+      "parameters": {
+        "drop_threshold": 5.0,
+        "volume_multiplier": 1.5,
+        "lookback_days": 1,
+        "avg_volume_days": 20
+      },
+      "metadata": {
+        "row_count": 4,
+        "generation_time_seconds": 0.7279806137084961,
+        "algorithm_version": "1.0.0",
+        "additional_info": {}
+      }
+    },
+    {
+      "id": "b18e6e5d-d707-4f03-b229-8663317e146b",
+      "type": "volume_drop_scan",
+      "generated_at": "2025-07-31T22:20:02.548091Z",
+      "data_snapshot_time": "2025-07-31T22:20:02.548091Z",
+      "file_path": "technical/volume_drops_20250731_222002.json",
+      "parameters": {
+        "drop_threshold": 5.0,
+        "volume_multiplier": 1.5,
+        "lookback_days": 1,
+        "avg_volume_days": 20
+      },
+      "metadata": {
+        "row_count": 4,
+        "generation_time_seconds": 0.7430593967437744,
+        "algorithm_version": "1.0.0",
+        "additional_info": {}
+      }
+    },
+    {
+      "id": "af28e569-88ce-4784-bc40-0cf171b421d0",
+      "type": "volume_drop_scan",
+      "generated_at": "2025-07-31T22:20:15.500252Z",
+      "data_snapshot_time": "2025-07-31T22:20:15.500252Z",
+      "file_path": "technical/volume_drops_20250731_222015.json",
+      "parameters": {
+        "drop_threshold": 5.0,
+        "volume_multiplier": 1.5,
+        "lookback_days": 1,
+        "avg_volume_days": 20
+      },
+      "metadata": {
+        "row_count": 4,
+        "generation_time_seconds": 0.731417179107666,
+        "algorithm_version": "1.0.0",
+        "additional_info": {}
+      }
+    },
+    {
+      "id": "3c2b159b-3bb2-4468-af28-48354c87d2bc",
+      "type": "volume_drop_scan",
+      "generated_at": "2025-07-31T22:24:38.192313Z",
+      "data_snapshot_time": "2025-07-31T22:24:38.192313Z",
+      "file_path": "technical/volume_drop_scan_20250731_222438.json",
+      "parameters": {
+        "drop_threshold": 5.0,
+        "volume_multiplier": 1.5,
+        "lookback_days": 1,
+        "avg_volume_days": 20
+      },
+      "metadata": {
+        "row_count": 4,
+        "generation_time_seconds": 0.7262461185455322,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/volume_drop_scan_20250731_222438.json",
+            "csv": "reports/technical/volume_drop_scan_20250731_222438.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "0484b439-2bb9-4ba0-af96-4480ae971fba",
+      "type": "volume_drop_scan",
+      "generated_at": "2025-07-31T22:27:52.860218Z",
+      "data_snapshot_time": "2025-07-31T22:27:52.860218Z",
+      "file_path": "technical/volume_drop_scan_20250731_222752.json",
+      "parameters": {
+        "drop_threshold": 5.0,
+        "volume_multiplier": 1.5,
+        "lookback_days": 1,
+        "drop_period_days": 1,
+        "avg_volume_days": 20
+      },
+      "metadata": {
+        "row_count": 0,
+        "generation_time_seconds": 0.7283339500427246,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/volume_drop_scan_20250731_222752.json"
+          }
+        }
+      }
+    },
+    {
+      "id": "e9d986b2-1f38-4b61-b183-2e34d03a4718",
+      "type": "volume_drop_scan",
+      "generated_at": "2025-07-31T22:28:03.629855Z",
+      "data_snapshot_time": "2025-07-31T22:28:03.629855Z",
+      "file_path": "technical/volume_drop_scan_20250731_222803.json",
+      "parameters": {
+        "drop_threshold": 5.0,
+        "volume_multiplier": 1.5,
+        "lookback_days": 1,
+        "drop_period_days": 1,
+        "avg_volume_days": 20
+      },
+      "metadata": {
+        "row_count": 4,
+        "generation_time_seconds": 0.7268087863922119,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/volume_drop_scan_20250731_222803.json",
+            "csv": "reports/technical/volume_drop_scan_20250731_222803.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "a5723598-795d-474c-8156-fd558e7d1f2d",
+      "type": "volume_drop_scan",
+      "generated_at": "2025-07-31T22:28:09.331213Z",
+      "data_snapshot_time": "2025-07-31T22:28:09.331213Z",
+      "file_path": "technical/volume_drop_scan_20250731_222809.json",
+      "parameters": {
+        "drop_threshold": 5.0,
+        "volume_multiplier": 1.5,
+        "lookback_days": 3,
+        "drop_period_days": 3,
+        "avg_volume_days": 20
+      },
+      "metadata": {
+        "row_count": 47,
+        "generation_time_seconds": 0.7315230369567871,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/volume_drop_scan_20250731_222809.json",
+            "csv": "reports/technical/volume_drop_scan_20250731_222809.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "6ab39655-a3c6-4953-bec1-da7055102e5b",
+      "type": "volume_drop_scan",
+      "generated_at": "2025-07-31T22:28:20.431981Z",
+      "data_snapshot_time": "2025-07-31T22:28:20.431981Z",
+      "file_path": "technical/volume_drop_scan_20250731_222820.csv",
+      "parameters": {
+        "drop_threshold": 10.0,
+        "volume_multiplier": 1.5,
+        "lookback_days": 5,
+        "drop_period_days": 5,
+        "avg_volume_days": 20
+      },
+      "metadata": {
+        "row_count": 50,
+        "generation_time_seconds": 0.7292494773864746,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "csv"
+          ],
+          "output_paths": {
+            "csv": "reports/technical/volume_drop_scan_20250731_222820.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "0e3821e2-3f8f-4fb9-9434-70eab4cee7f4",
+      "type": "volume_drop_scan",
+      "generated_at": "2025-07-31T23:19:59.020171Z",
+      "data_snapshot_time": "2025-07-31T23:19:59.020171Z",
+      "file_path": "technical/volume_drop_scan_20250731_231959.json",
+      "parameters": {
+        "drop_threshold": 10.0,
+        "volume_multiplier": 1.5,
+        "lookback_days": 3,
+        "drop_period_days": 1,
+        "avg_volume_days": 20
+      },
+      "metadata": {
+        "row_count": 7,
+        "generation_time_seconds": 0.7241907119750977,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/volume_drop_scan_20250731_231959.json",
+            "csv": "reports/technical/volume_drop_scan_20250731_231959.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "1fd0c219-0243-406e-99dc-6cb92f59017b",
+      "type": "adx_trend_analysis",
+      "generated_at": "2025-08-02T20:44:41.142199Z",
+      "data_snapshot_time": "2025-08-02T20:44:41.142199Z",
+      "file_path": "technical/adx_trend_analysis_20250802_204441.json",
+      "parameters": {
+        "symbol": "AAPL",
+        "min_adx_strength": 25.0,
+        "lookback_days": 90
+      },
+      "metadata": {
+        "row_count": 1886688,
+        "generation_time_seconds": 14.119462251663208,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json"
+          ],
+          "output_paths": {
+            "json": "reports/technical/adx_trend_analysis_20250802_204441.json"
+          }
+        }
+      }
+    },
+    {
+      "id": "f6af3314-3fcd-4f84-a9e3-32b67f06e66e",
+      "type": "adx_trend_analysis",
+      "generated_at": "2025-08-02T20:45:55.240885Z",
+      "data_snapshot_time": "2025-08-02T20:45:55.240885Z",
+      "file_path": "technical/adx_trend_analysis_20250802_204555.json",
+      "parameters": {
+        "symbol": "AAPL",
+        "min_adx_strength": 25.0,
+        "lookback_days": 90
+      },
+      "metadata": {
+        "row_count": 64,
+        "generation_time_seconds": 0.009792804718017578,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json"
+          ],
+          "output_paths": {
+            "json": "reports/technical/adx_trend_analysis_20250802_204555.json"
+          }
+        }
+      }
+    },
+    {
+      "id": "4d832103-a476-4001-9528-4c2da59526c8",
+      "type": "adx_trend_analysis",
+      "generated_at": "2025-08-02T20:46:04.128498Z",
+      "data_snapshot_time": "2025-08-02T20:46:04.128498Z",
+      "file_path": "technical/adx_trend_analysis_20250802_204604.csv",
+      "parameters": {
+        "symbol": "TSLA",
+        "min_adx_strength": 30.0,
+        "lookback_days": 60
+      },
+      "metadata": {
+        "row_count": 42,
+        "generation_time_seconds": 0.010654211044311523,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "csv"
+          ],
+          "output_paths": {
+            "csv": "reports/technical/adx_trend_analysis_20250802_204604.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "7352cecf-da0d-4621-99fc-994a42f21388",
+      "type": "adx_trend_analysis",
+      "generated_at": "2025-08-02T20:48:51.938675Z",
+      "data_snapshot_time": "2025-08-02T20:48:51.938675Z",
+      "file_path": "technical/adx_trend_analysis_20250802_204851.json",
+      "parameters": {
+        "symbol": "AAPL",
+        "min_adx_strength": 25.0,
+        "lookback_days": 60
+      },
+      "metadata": {
+        "row_count": 43,
+        "generation_time_seconds": 0.0092315673828125,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json"
+          ],
+          "output_paths": {
+            "json": "reports/technical/adx_trend_analysis_20250802_204851.json"
+          }
+        }
+      }
+    },
+    {
+      "id": "98ca4e80-aa45-466b-8f85-a03ad6a1e292",
+      "type": "adx_trend_analysis",
+      "generated_at": "2025-08-02T21:28:59.398774Z",
+      "data_snapshot_time": "2025-08-02T21:28:59.398774Z",
+      "file_path": "technical/adx_trend_analysis_20250802_212859.json",
+      "parameters": {
+        "symbol": "TSLA",
+        "min_adx_strength": 30.0,
+        "lookback_days": 120
+      },
+      "metadata": {
+        "row_count": 83,
+        "generation_time_seconds": 0.008799552917480469,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/adx_trend_analysis_20250802_212859.json",
+            "csv": "reports/technical/adx_trend_analysis_20250802_212859.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "a4bce88e-2388-4fea-8a73-8c4a3dc9fee5",
+      "type": "adx_trend_analysis",
+      "generated_at": "2025-08-03T18:34:01.014132Z",
+      "data_snapshot_time": "2025-08-03T18:34:01.014132Z",
+      "file_path": "technical/adx_trend_analysis_20250803_183401.json",
+      "parameters": {
+        "symbol": "AMZN",
+        "min_adx_strength": 30.0,
+        "lookback_days": 120
+      },
+      "metadata": {
+        "row_count": 81,
+        "generation_time_seconds": 0.00943899154663086,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/adx_trend_analysis_20250803_183401.json",
+            "csv": "reports/technical/adx_trend_analysis_20250803_183401.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "77a28282-40b0-428c-87ba-4bb61e4fe5bd",
+      "type": "adx_trend_analysis",
+      "generated_at": "2025-08-03T18:39:07.574350Z",
+      "data_snapshot_time": "2025-08-03T18:39:07.574350Z",
+      "file_path": "technical/adx_trend_analysis_20250803_183907.csv",
+      "parameters": {
+        "symbol": "AAPL",
+        "min_adx_strength": 25.0,
+        "lookback_days": 90
+      },
+      "metadata": {
+        "row_count": 64,
+        "generation_time_seconds": 0.007001638412475586,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "csv"
+          ],
+          "output_paths": {
+            "csv": "reports/technical/adx_trend_analysis_20250803_183907.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "9d7c019c-6272-4761-bd1f-e0e3c4716ebd",
+      "type": "adx_trend_analysis",
+      "generated_at": "2025-08-03T18:39:32.992922Z",
+      "data_snapshot_time": "2025-08-03T18:39:32.992922Z",
+      "file_path": "technical/adx_trend_analysis_20250803_183932.csv",
+      "parameters": {
+        "symbol": "TSLA",
+        "min_adx_strength": 30.0,
+        "lookback_days": 60
+      },
+      "metadata": {
+        "row_count": 41,
+        "generation_time_seconds": 0.009514570236206055,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "csv"
+          ],
+          "output_paths": {
+            "csv": "reports/technical/adx_trend_analysis_20250803_183932.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "662dfc34-5f66-4abe-a272-bb8a8e9cbcc1",
+      "type": "adx_trend_analysis",
+      "generated_at": "2025-08-03T18:50:44.674402Z",
+      "data_snapshot_time": "2025-08-03T18:50:44.674402Z",
+      "file_path": "technical/adx_trend_analysis_20250803_185044.json",
+      "parameters": {
+        "symbol": "AMZN",
+        "min_adx_strength": 30.0,
+        "lookback_days": 360
+      },
+      "metadata": {
+        "row_count": 256,
+        "generation_time_seconds": 0.015811920166015625,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/adx_trend_analysis_20250803_185044.json",
+            "csv": "reports/technical/adx_trend_analysis_20250803_185044.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "1e75e53f-c69c-446c-a6e5-7a6857f976eb",
+      "type": "adx_trend_analysis",
+      "generated_at": "2025-08-12T21:33:12.329161Z",
+      "data_snapshot_time": "2025-08-12T21:33:12.329161Z",
+      "file_path": "technical/adx_trend_analysis_20250812_213312.json",
+      "parameters": {
+        "symbol": "PYPL",
+        "min_adx_strength": 25.0,
+        "lookback_days": 90
+      },
+      "metadata": {
+        "row_count": 56,
+        "generation_time_seconds": 0.014414548873901367,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/adx_trend_analysis_20250812_213312.json",
+            "csv": "reports/technical/adx_trend_analysis_20250812_213312.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "75e55eea-9121-4c7d-ac9c-8adb6b395598",
+      "type": "uptrend_scanner",
+      "generated_at": "2025-08-12T21:42:14.789106Z",
+      "data_snapshot_time": "2025-08-12T21:42:14.789106Z",
+      "file_path": "technical/uptrend_scanner_20250812_214214.json",
+      "parameters": {
+        "scan_date": null,
+        "min_adx_strength": 25.0,
+        "min_di_spread": 5.0,
+        "limit": 10
+      },
+      "metadata": {
+        "row_count": 10,
+        "generation_time_seconds": 0.018086910247802734,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/uptrend_scanner_20250812_214214.json",
+            "csv": "reports/technical/uptrend_scanner_20250812_214214.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "701bc8be-3cbe-4cc6-b734-5b73ff1e837f",
+      "type": "candlestick_pattern_analysis",
+      "generated_at": "2025-08-17T16:28:07.275798Z",
+      "data_snapshot_time": "2025-08-17T16:28:07.275798Z",
+      "file_path": "technical/candlestick_pattern_analysis_20250817_162807.json",
+      "parameters": {
+        "symbol": "AAPL",
+        "pattern_type": null,
+        "direction": null,
+        "min_confidence": 0.5,
+        "lookback_days": 30,
+        "scan_limit": 50
+      },
+      "metadata": {
+        "row_count": 1,
+        "generation_time_seconds": 0.014966011047363281,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/candlestick_pattern_analysis_20250817_162807.json",
+            "csv": "reports/technical/candlestick_pattern_analysis_20250817_162807.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "119ea691-c927-4985-b46a-863e737e8016",
+      "type": "candlestick_pattern_analysis",
+      "generated_at": "2025-08-17T16:28:17.785929Z",
+      "data_snapshot_time": "2025-08-17T16:28:17.785929Z",
+      "file_path": "technical/candlestick_pattern_analysis_20250817_162817.json",
+      "parameters": {
+        "symbol": null,
+        "pattern_type": "Hammer",
+        "direction": null,
+        "min_confidence": 0.7,
+        "lookback_days": 30,
+        "scan_limit": 10
+      },
+      "metadata": {
+        "row_count": 0,
+        "generation_time_seconds": 0.010180473327636719,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/candlestick_pattern_analysis_20250817_162817.json"
+          }
+        }
+      }
+    },
+    {
+      "id": "48b2437e-e017-44a4-9238-bef583bff2be",
+      "type": "candlestick_pattern_analysis",
+      "generated_at": "2025-08-17T16:28:23.801853Z",
+      "data_snapshot_time": "2025-08-17T16:28:23.801853Z",
+      "file_path": "technical/candlestick_pattern_analysis_20250817_162823.json",
+      "parameters": {
+        "symbol": null,
+        "pattern_type": "Hammer",
+        "direction": null,
+        "min_confidence": 0.5,
+        "lookback_days": 30,
+        "scan_limit": 10
+      },
+      "metadata": {
+        "row_count": 1,
+        "generation_time_seconds": 0.01593470573425293,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/candlestick_pattern_analysis_20250817_162823.json",
+            "csv": "reports/technical/candlestick_pattern_analysis_20250817_162823.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "d5874aee-9f14-4e0a-a7f8-0fac8d41dac4",
+      "type": "candlestick_pattern_analysis",
+      "generated_at": "2025-08-17T17:10:02.130876Z",
+      "data_snapshot_time": "2025-08-17T17:10:02.130876Z",
+      "file_path": "technical/candlestick_pattern_analysis_20250817_171002.json",
+      "parameters": {
+        "symbol": null,
+        "pattern_type": "Hammer",
+        "direction": "BULLISH",
+        "min_confidence": 0.7,
+        "lookback_days": 252,
+        "scan_limit": 50
+      },
+      "metadata": {
+        "row_count": 50,
+        "generation_time_seconds": 0.07321310043334961,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/candlestick_pattern_analysis_20250817_171002.json",
+            "csv": "reports/technical/candlestick_pattern_analysis_20250817_171002.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "4521c3fe-7dba-4a92-ad95-935ab70f0d65",
+      "type": "candlestick_pattern_analysis",
+      "generated_at": "2025-08-18T00:14:57.030564Z",
+      "data_snapshot_time": "2025-08-18T00:14:57.030564Z",
+      "file_path": "technical/candlestick_pattern_analysis_20250818_001457.json",
+      "parameters": {
+        "symbol": null,
+        "pattern_type": "doji",
+        "direction": null,
+        "min_confidence": 0.7,
+        "lookback_days": 252,
+        "scan_limit": 50
+      },
+      "metadata": {
+        "row_count": 0,
+        "generation_time_seconds": 0.012419700622558594,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/candlestick_pattern_analysis_20250818_001457.json"
+          }
+        }
+      }
+    },
+    {
+      "id": "24f55b1a-90b5-4be3-9fc5-37494cde4dd1",
+      "type": "candlestick_pattern_analysis",
+      "generated_at": "2025-08-18T00:15:09.157505Z",
+      "data_snapshot_time": "2025-08-18T00:15:09.157505Z",
+      "file_path": "technical/candlestick_pattern_analysis_20250818_001509.json",
+      "parameters": {
+        "symbol": null,
+        "pattern_type": "doji",
+        "direction": null,
+        "min_confidence": 0.7,
+        "lookback_days": 252,
+        "scan_limit": 50
+      },
+      "metadata": {
+        "row_count": 0,
+        "generation_time_seconds": 0.010084152221679688,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/candlestick_pattern_analysis_20250818_001509.json"
+          }
+        }
+      }
+    },
+    {
+      "id": "a91816d6-6f46-41e8-bf4d-070b3f8d0d0f",
+      "type": "candlestick_pattern_analysis",
+      "generated_at": "2025-08-18T00:15:17.613908Z",
+      "data_snapshot_time": "2025-08-18T00:15:17.613908Z",
+      "file_path": "technical/candlestick_pattern_analysis_20250818_001517.json",
+      "parameters": {
+        "symbol": null,
+        "pattern_type": "Doji",
+        "direction": null,
+        "min_confidence": 0.7,
+        "lookback_days": 252,
+        "scan_limit": 50
+      },
+      "metadata": {
+        "row_count": 50,
+        "generation_time_seconds": 0.032509803771972656,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/candlestick_pattern_analysis_20250818_001517.json",
+            "csv": "reports/technical/candlestick_pattern_analysis_20250818_001517.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "7b3b5014-9a59-4700-9008-fb4093856dee",
+      "type": "candlestick_pattern_analysis",
+      "generated_at": "2025-08-18T00:15:25.590091Z",
+      "data_snapshot_time": "2025-08-18T00:15:25.590091Z",
+      "file_path": "technical/candlestick_pattern_analysis_20250818_001525.json",
+      "parameters": {
+        "symbol": null,
+        "pattern_type": "Doji",
+        "direction": null,
+        "min_confidence": 0.7,
+        "lookback_days": 252,
+        "scan_limit": 50
+      },
+      "metadata": {
+        "row_count": 50,
+        "generation_time_seconds": 0.02303290367126465,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/candlestick_pattern_analysis_20250818_001525.json",
+            "csv": "reports/technical/candlestick_pattern_analysis_20250818_001525.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "80ca65f6-a411-4e8f-9ce2-106fcc8f157d",
+      "type": "candlestick_pattern_analysis",
+      "generated_at": "2025-08-18T00:15:37.592073Z",
+      "data_snapshot_time": "2025-08-18T00:15:37.592073Z",
+      "file_path": "technical/candlestick_pattern_analysis_20250818_001537.json",
+      "parameters": {
+        "symbol": null,
+        "pattern_type": "Doji",
+        "direction": "BULLISH",
+        "min_confidence": 0.7,
+        "lookback_days": 252,
+        "scan_limit": 50
+      },
+      "metadata": {
+        "row_count": 0,
+        "generation_time_seconds": 0.01949143409729004,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/candlestick_pattern_analysis_20250818_001537.json"
+          }
+        }
+      }
+    },
+    {
+      "id": "4f45296e-098a-4034-8047-509fd4a855a0",
+      "type": "candlestick_pattern_analysis",
+      "generated_at": "2025-08-18T00:15:43.461779Z",
+      "data_snapshot_time": "2025-08-18T00:15:43.461779Z",
+      "file_path": "technical/candlestick_pattern_analysis_20250818_001543.json",
+      "parameters": {
+        "symbol": null,
+        "pattern_type": "Doji",
+        "direction": "BULLISH",
+        "min_confidence": 0.7,
+        "lookback_days": 252,
+        "scan_limit": 50
+      },
+      "metadata": {
+        "row_count": 0,
+        "generation_time_seconds": 0.019313573837280273,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/candlestick_pattern_analysis_20250818_001543.json"
+          }
+        }
+      }
+    },
+    {
+      "id": "4d99caae-b3a5-44bf-ba69-922cacfd851b",
+      "type": "candlestick_pattern_analysis",
+      "generated_at": "2025-08-18T00:15:53.178437Z",
+      "data_snapshot_time": "2025-08-18T00:15:53.178437Z",
+      "file_path": "technical/candlestick_pattern_analysis_20250818_001553.json",
+      "parameters": {
+        "symbol": null,
+        "pattern_type": "Doji",
+        "direction": null,
+        "min_confidence": 0.7,
+        "lookback_days": 252,
+        "scan_limit": 50
+      },
+      "metadata": {
+        "row_count": 50,
+        "generation_time_seconds": 0.024875640869140625,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/candlestick_pattern_analysis_20250818_001553.json",
+            "csv": "reports/technical/candlestick_pattern_analysis_20250818_001553.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "8cb79d28-ce2e-440c-bdac-cdab600cf64e",
+      "type": "candlestick_pattern_analysis",
+      "generated_at": "2025-08-18T00:15:55.836227Z",
+      "data_snapshot_time": "2025-08-18T00:15:55.836227Z",
+      "file_path": "technical/candlestick_pattern_analysis_20250818_001555.json",
+      "parameters": {
+        "symbol": null,
+        "pattern_type": "Doji",
+        "direction": null,
+        "min_confidence": 0.7,
+        "lookback_days": 252,
+        "scan_limit": 50
+      },
+      "metadata": {
+        "row_count": 50,
+        "generation_time_seconds": 0.022985458374023438,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/candlestick_pattern_analysis_20250818_001555.json",
+            "csv": "reports/technical/candlestick_pattern_analysis_20250818_001555.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "95240449-7cd0-4938-a21b-f0e60eb57e23",
+      "type": "candlestick_pattern_analysis",
+      "generated_at": "2025-08-18T00:40:11.752147Z",
+      "data_snapshot_time": "2025-08-18T00:40:11.752147Z",
+      "file_path": "technical/candlestick_pattern_analysis_20250818_004011.json",
+      "parameters": {
+        "symbol": null,
+        "pattern_type": "Doji",
+        "direction": null,
+        "min_confidence": 0.7,
+        "lookback_days": 252,
+        "scan_limit": 50
+      },
+      "metadata": {
+        "row_count": 50,
+        "generation_time_seconds": 0.023288726806640625,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/candlestick_pattern_analysis_20250818_004011.json",
+            "csv": "reports/technical/candlestick_pattern_analysis_20250818_004011.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "1ccc7b01-1468-4eb6-bb14-be4cba317a95",
+      "type": "candlestick_pattern_analysis",
+      "generated_at": "2025-08-18T00:41:48.174089Z",
+      "data_snapshot_time": "2025-08-18T00:41:48.174089Z",
+      "file_path": "technical/candlestick_pattern_analysis_20250818_004148.json",
+      "parameters": {
+        "symbol": null,
+        "pattern_type": "Doji",
+        "direction": null,
+        "min_confidence": 0.7,
+        "lookback_days": 252,
+        "scan_limit": 25
+      },
+      "metadata": {
+        "row_count": 25,
+        "generation_time_seconds": 0.021871566772460938,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/candlestick_pattern_analysis_20250818_004148.json",
+            "csv": "reports/technical/candlestick_pattern_analysis_20250818_004148.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "d327f437-9e1d-4802-814b-19c95b70545e",
+      "type": "candlestick_pattern_analysis",
+      "generated_at": "2025-08-19T03:29:36.734168Z",
+      "data_snapshot_time": "2025-08-19T03:29:36.734168Z",
+      "file_path": "technical/candlestick_pattern_analysis_20250819_032936.json",
+      "parameters": {
+        "symbol": null,
+        "pattern_type": "Doji",
+        "direction": null,
+        "min_confidence": 0.7,
+        "lookback_days": 252,
+        "scan_limit": 50
+      },
+      "metadata": {
+        "row_count": 50,
+        "generation_time_seconds": 0.02839803695678711,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/candlestick_pattern_analysis_20250819_032936.json",
+            "csv": "reports/technical/candlestick_pattern_analysis_20250819_032936.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "2d34d655-a03e-4fdb-a860-080ff5d93795",
+      "type": "candlestick_pattern_analysis",
+      "generated_at": "2025-08-19T03:31:14.362646Z",
+      "data_snapshot_time": "2025-08-19T03:31:14.362646Z",
+      "file_path": "technical/candlestick_pattern_analysis_20250819_033114.json",
+      "parameters": {
+        "symbol": null,
+        "pattern_type": "Doji",
+        "direction": null,
+        "min_confidence": 0.7,
+        "lookback_days": 252,
+        "scan_limit": 5
+      },
+      "metadata": {
+        "row_count": 5,
+        "generation_time_seconds": 0.029542922973632812,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/candlestick_pattern_analysis_20250819_033114.json",
+            "csv": "reports/technical/candlestick_pattern_analysis_20250819_033114.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "7673dba9-cc53-4978-8cb5-f368396c717a",
+      "type": "candlestick_pattern_analysis",
+      "generated_at": "2025-08-19T03:31:47.246904Z",
+      "data_snapshot_time": "2025-08-19T03:31:47.246904Z",
+      "file_path": "technical/candlestick_pattern_analysis_20250819_033147.json",
+      "parameters": {
+        "symbol": null,
+        "pattern_type": "Doji",
+        "direction": null,
+        "min_confidence": 0.7,
+        "lookback_days": 252,
+        "scan_limit": 50
+      },
+      "metadata": {
+        "row_count": 50,
+        "generation_time_seconds": 0.023222923278808594,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/technical/candlestick_pattern_analysis_20250819_033147.json",
+            "csv": "reports/technical/candlestick_pattern_analysis_20250819_033147.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "e8aae832-32d4-49ae-9342-83b0b58d91b9",
+      "type": "candlestick_pattern_analysis",
+      "generated_at": "2025-08-19T03:44:23.895595Z",
+      "data_snapshot_time": "2025-08-19T03:44:23.895595Z",
+      "file_path": "candlestick_pattern_analysis/2025-08-19/candlestick_pattern_analysis_20250819_034423.json",
+      "parameters": {
+        "symbol": null,
+        "pattern_type": "Hammer",
+        "direction": null,
+        "min_confidence": 0.8,
+        "lookback_days": 252,
+        "scan_limit": 5
+      },
+      "metadata": {
+        "row_count": 5,
+        "generation_time_seconds": 0.10378766059875488,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/candlestick_pattern_analysis/2025-08-19/candlestick_pattern_analysis_20250819_034423.json",
+            "csv": "reports/candlestick_pattern_analysis/2025-08-19/candlestick_pattern_analysis_20250819_034423.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "af268570-8161-4ad4-98c8-58f8bdf74852",
+      "type": "candlestick_pattern_analysis",
+      "generated_at": "2025-08-19T03:46:53.365421Z",
+      "data_snapshot_time": "2025-08-19T03:46:53.365421Z",
+      "file_path": "candlestick_pattern_analysis/2025-08-19/candlestick_pattern_analysis_20250819_034653.json",
+      "parameters": {
+        "symbol": null,
+        "pattern_type": "Doji",
+        "direction": null,
+        "min_confidence": 0.7,
+        "lookback_days": 252,
+        "scan_limit": 50
+      },
+      "metadata": {
+        "row_count": 50,
+        "generation_time_seconds": 0.022938251495361328,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/candlestick_pattern_analysis/2025-08-19/candlestick_pattern_analysis_20250819_034653.json",
+            "csv": "reports/candlestick_pattern_analysis/2025-08-19/candlestick_pattern_analysis_20250819_034653.csv"
+          }
+        }
+      }
+    },
+    {
+      "id": "c39e6665-50a6-4082-929d-c38cb28d1666",
+      "type": "uptrend_scanner",
+      "generated_at": "2025-08-19T03:51:23.033812Z",
+      "data_snapshot_time": "2025-08-19T03:51:23.033812Z",
+      "file_path": "uptrend_scanner/2025-08-19/uptrend_scanner_20250819_035123.json",
+      "parameters": {
+        "scan_date": "2025-08-17",
+        "min_adx_strength": 30.0,
+        "min_di_spread": 5.0,
+        "limit": 5
+      },
+      "metadata": {
+        "row_count": 0,
+        "generation_time_seconds": 0.00974583625793457,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/uptrend_scanner/2025-08-19/uptrend_scanner_20250819_035123.json"
+          }
+        }
+      },
+      "tags": [
+        "technical",
+        "momentum",
+        "trend",
+        "market_wide",
+        "daily"
+      ]
+    },
+    {
+      "id": "16bd73ad-f085-478b-9a7f-91432c0512f9",
+      "type": "volume_drop_scan",
+      "generated_at": "2025-08-19T03:51:36.268889Z",
+      "data_snapshot_time": "2025-08-19T03:51:36.268889Z",
+      "file_path": "volume_drop_scan/2025-08-19/volume_drop_scan_20250819_035136.json",
+      "parameters": {
+        "drop_threshold": 5.0,
+        "volume_multiplier": 1.5,
+        "lookback_days": 252,
+        "drop_period_days": 1,
+        "avg_volume_days": 20
+      },
+      "metadata": {
+        "row_count": 0,
+        "generation_time_seconds": 1.141653299331665,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json"
+          ],
+          "output_paths": {
+            "json": "reports/volume_drop_scan/2025-08-19/volume_drop_scan_20250819_035136.json"
+          }
+        }
+      },
+      "tags": [
+        "volume",
+        "market_wide",
+        "daily"
+      ]
+    },
+    {
+      "id": "747bb358-ea47-4e28-8d4d-38dbca1e3e35",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T04:11:28.503882Z",
+      "data_snapshot_time": "2025-08-19T04:11:28.503882Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_041128.json",
+      "parameters": {
+        "lookback_days": 90,
+        "min_confidence": 0.8,
+        "return_periods": [
+          5,
+          20,
+          240
+        ],
+        "min_data_points": 10,
+        "pattern_filter": null,
+        "direction_filter": null,
+        "symbol_filter": null
+      },
+      "metadata": {
+        "row_count": 7758,
+        "generation_time_seconds": 28.020148754119873,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_041128.json",
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_041128.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "e826086a-9a84-41ef-a164-432e42b4e6b6",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T04:12:58.142594Z",
+      "data_snapshot_time": "2025-08-19T04:12:58.142594Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_041258.json",
+      "parameters": {
+        "lookback_days": 30,
+        "min_confidence": 0.8,
+        "return_periods": [
+          5,
+          20,
+          240
+        ],
+        "min_data_points": 5,
+        "pattern_filter": null,
+        "direction_filter": null,
+        "symbol_filter": null
+      },
+      "metadata": {
+        "row_count": 2694,
+        "generation_time_seconds": 6.88407039642334,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json"
+          ],
+          "output_paths": {
+            "json": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_041258.json"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "a67d4af6-7603-4d70-8241-e4a0deaa8c24",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T04:13:33.746698Z",
+      "data_snapshot_time": "2025-08-19T04:13:33.746698Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_041333.json",
+      "parameters": {
+        "lookback_days": 30,
+        "min_confidence": 0.8,
+        "return_periods": [
+          5,
+          20
+        ],
+        "min_data_points": 5,
+        "pattern_filter": null,
+        "direction_filter": null,
+        "symbol_filter": null
+      },
+      "metadata": {
+        "row_count": 2694,
+        "generation_time_seconds": 7.2988440990448,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json"
+          ],
+          "output_paths": {
+            "json": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_041333.json"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "7a8b4890-1c15-4ed7-b065-e0a3e5bb1227",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T04:19:28.490865Z",
+      "data_snapshot_time": "2025-08-19T04:19:28.490865Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_041928.json",
+      "parameters": {
+        "lookback_days": 30,
+        "min_confidence": 0.8,
+        "return_periods": [
+          5,
+          20
+        ],
+        "min_data_points": 5,
+        "pattern_filter": null,
+        "direction_filter": null,
+        "symbol_filter": null
+      },
+      "metadata": {
+        "row_count": 2694,
+        "generation_time_seconds": 14.172411680221558,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_041928.json",
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_041928.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "c9d0ffcf-eff0-46d6-84fd-1f3c2303949b",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T04:19:45.430533Z",
+      "data_snapshot_time": "2025-08-19T04:19:45.430533Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_041945.json",
+      "parameters": {
+        "lookback_days": 30,
+        "min_confidence": 0.8,
+        "return_periods": [
+          5,
+          20
+        ],
+        "min_data_points": 5,
+        "pattern_filter": null,
+        "direction_filter": null,
+        "symbol_filter": null
+      },
+      "metadata": {
+        "row_count": 2694,
+        "generation_time_seconds": 14.065224885940552,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_041945.json",
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_041945.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "b5870bbe-ab11-4ed0-b386-87fecb21e135",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T04:20:41.317018Z",
+      "data_snapshot_time": "2025-08-19T04:20:41.317018Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_042041.json",
+      "parameters": {
+        "lookback_days": 252,
+        "min_confidence": 0.7,
+        "return_periods": [
+          5,
+          20,
+          240
+        ],
+        "min_data_points": 10,
+        "pattern_filter": null,
+        "direction_filter": "BULLISH",
+        "symbol_filter": null
+      },
+      "metadata": {
+        "row_count": 20363,
+        "generation_time_seconds": 48.908286571502686,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_042041.json",
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_042041.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "cab80ff6-f3ee-4337-a2ec-64d3b46df5a9",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T04:33:57.793928Z",
+      "data_snapshot_time": "2025-08-19T04:33:57.793928Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_043357.csv",
+      "parameters": {
+        "lookback_days": 30,
+        "min_confidence": 0.3,
+        "return_periods": [
+          5,
+          20
+        ],
+        "min_data_points": 3,
+        "pattern_filter": null,
+        "direction_filter": null,
+        "symbol_filter": null
+      },
+      "metadata": {
+        "row_count": 17105,
+        "generation_time_seconds": 26.112065315246582,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "csv"
+          ],
+          "output_paths": {
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_043357.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "018c802e-4889-4db7-9349-f02b993ceab5",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T04:35:16.418007Z",
+      "data_snapshot_time": "2025-08-19T04:35:16.418007Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_043516.json",
+      "parameters": {
+        "lookback_days": 252,
+        "min_confidence": 0.7,
+        "return_periods": [
+          5,
+          20,
+          240
+        ],
+        "min_data_points": 10,
+        "pattern_filter": null,
+        "direction_filter": "BULLISH",
+        "symbol_filter": null
+      },
+      "metadata": {
+        "row_count": 20363,
+        "generation_time_seconds": 39.54660391807556,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_043516.json",
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_043516.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "885879ea-672c-4d93-ad0e-468446fafc75",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T04:40:18.716206Z",
+      "data_snapshot_time": "2025-08-19T04:40:18.716206Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_044018.json",
+      "parameters": {
+        "lookback_days": 30,
+        "min_confidence": 0.5,
+        "return_periods": [
+          5,
+          20,
+          240
+        ],
+        "min_data_points": 5,
+        "pattern_filter": null,
+        "direction_filter": null,
+        "symbol_filter": null
+      },
+      "metadata": {
+        "row_count": 10624,
+        "generation_time_seconds": 38.49066972732544,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_044018.json",
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_044018.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "403ff5aa-3e6b-45fb-815f-92aba00a9a88",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T04:42:08.397558Z",
+      "data_snapshot_time": "2025-08-19T04:42:08.397558Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_044208.json",
+      "parameters": {
+        "lookback_days": 252,
+        "min_confidence": 0.7,
+        "return_periods": [
+          5,
+          20,
+          240
+        ],
+        "min_data_points": 10,
+        "pattern_filter": null,
+        "direction_filter": "BULLISH",
+        "symbol_filter": null
+      },
+      "metadata": {
+        "row_count": 20363,
+        "generation_time_seconds": 39.759702920913696,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_044208.json",
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_044208.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "87c8b844-1947-49e3-a3a3-40e616df3f91",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T04:44:29.405308Z",
+      "data_snapshot_time": "2025-08-19T04:44:29.405308Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_044429.json",
+      "parameters": {
+        "lookback_days": 252,
+        "min_confidence": 0.7,
+        "return_periods": [
+          5,
+          20,
+          240
+        ],
+        "min_data_points": 10,
+        "pattern_filter": null,
+        "direction_filter": null,
+        "symbol_filter": null
+      },
+      "metadata": {
+        "row_count": 38348,
+        "generation_time_seconds": 63.80767464637756,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_044429.json",
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_044429.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "44894731-58f5-4f56-a76f-c34741f57689",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T04:49:18.783100Z",
+      "data_snapshot_time": "2025-08-19T04:49:18.783100Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_044918.json",
+      "parameters": {
+        "lookback_days": 90,
+        "min_confidence": 0.7,
+        "return_periods": [
+          5,
+          20,
+          240
+        ],
+        "min_data_points": 10,
+        "pattern_filter": null,
+        "direction_filter": null,
+        "symbol_filter": [
+          "AAPL",
+          "MSFT",
+          "GOOGL"
+        ]
+      },
+      "metadata": {
+        "row_count": 32,
+        "generation_time_seconds": 0.11087846755981445,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_044918.json",
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_044918.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "86f9aed7-3bbb-4c02-b82f-7502645e32ef",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T04:49:36.155612Z",
+      "data_snapshot_time": "2025-08-19T04:49:36.155612Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_044936.json",
+      "parameters": {
+        "lookback_days": 252,
+        "min_confidence": 0.7,
+        "return_periods": [
+          5,
+          20,
+          240
+        ],
+        "min_data_points": 10,
+        "pattern_filter": null,
+        "direction_filter": null,
+        "symbol_filter": [
+          "AMZN",
+          "GOOGL",
+          "META",
+          "NFLX",
+          "MSFT"
+        ]
+      },
+      "metadata": {
+        "row_count": 204,
+        "generation_time_seconds": 0.3473236560821533,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_044936.json",
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_044936.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "f44997ad-da17-45d4-9670-a5d37c9bc1c8",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T04:50:57.804545Z",
+      "data_snapshot_time": "2025-08-19T04:50:57.804545Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_045057.json",
+      "parameters": {
+        "lookback_days": 252,
+        "min_confidence": 0.7,
+        "return_periods": [
+          5,
+          20,
+          240
+        ],
+        "min_data_points": 10,
+        "pattern_filter": null,
+        "direction_filter": null,
+        "symbol_filter": [
+          "U",
+          "OKTA",
+          "Z",
+          "OKLO",
+          "BULL",
+          "HOOD"
+        ]
+      },
+      "metadata": {
+        "row_count": 149,
+        "generation_time_seconds": 0.2643706798553467,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_045057.json",
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_045057.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "dd9ca760-4c8f-4f86-b10d-9a5fdcf7e064",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T04:56:41.528371Z",
+      "data_snapshot_time": "2025-08-19T04:56:41.528371Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_045641.csv",
+      "parameters": {
+        "lookback_days": 30,
+        "min_confidence": 0.7,
+        "return_periods": [
+          5,
+          20
+        ],
+        "min_data_points": 10,
+        "pattern_filter": null,
+        "direction_filter": null,
+        "symbol_filter": null,
+        "use_directional_wins": true
+      },
+      "metadata": {
+        "row_count": 4301,
+        "generation_time_seconds": 8.799397468566895,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "csv"
+          ],
+          "output_paths": {
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_045641.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "06155589-7677-47a1-8350-e5a2b3c4c621",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T04:57:54.052760Z",
+      "data_snapshot_time": "2025-08-19T04:57:54.052760Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_045754.csv",
+      "parameters": {
+        "lookback_days": 30,
+        "min_confidence": 0.7,
+        "return_periods": [
+          5
+        ],
+        "min_data_points": 10,
+        "pattern_filter": "Shooting Star",
+        "direction_filter": null,
+        "symbol_filter": null,
+        "use_directional_wins": false
+      },
+      "metadata": {
+        "row_count": 86,
+        "generation_time_seconds": 0.2709536552429199,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "csv"
+          ],
+          "output_paths": {
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_045754.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "6452c3e9-ae90-46b0-a14c-79e68e427b55",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T04:58:25.334085Z",
+      "data_snapshot_time": "2025-08-19T04:58:25.334085Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_045825.csv",
+      "parameters": {
+        "lookback_days": 30,
+        "min_confidence": 0.7,
+        "return_periods": [
+          5
+        ],
+        "min_data_points": 10,
+        "pattern_filter": "Shooting Star",
+        "direction_filter": null,
+        "symbol_filter": null,
+        "use_directional_wins": true
+      },
+      "metadata": {
+        "row_count": 86,
+        "generation_time_seconds": 0.2577652931213379,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "csv"
+          ],
+          "output_paths": {
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_045825.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "6258f2d6-69d0-4077-843a-e948bd3794c8",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T04:59:17.039805Z",
+      "data_snapshot_time": "2025-08-19T04:59:17.039805Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_045917.csv",
+      "parameters": {
+        "lookback_days": 30,
+        "min_confidence": 0.7,
+        "return_periods": [
+          5
+        ],
+        "min_data_points": 10,
+        "pattern_filter": "Hammer",
+        "direction_filter": null,
+        "symbol_filter": null,
+        "use_directional_wins": false
+      },
+      "metadata": {
+        "row_count": 294,
+        "generation_time_seconds": 0.6757032871246338,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "csv"
+          ],
+          "output_paths": {
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_045917.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "0d73ee6b-b523-406a-a41f-55058268d327",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T04:59:47.423193Z",
+      "data_snapshot_time": "2025-08-19T04:59:47.423193Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_045947.csv",
+      "parameters": {
+        "lookback_days": 30,
+        "min_confidence": 0.7,
+        "return_periods": [
+          5
+        ],
+        "min_data_points": 10,
+        "pattern_filter": "Hammer",
+        "direction_filter": null,
+        "symbol_filter": null,
+        "use_directional_wins": true
+      },
+      "metadata": {
+        "row_count": 294,
+        "generation_time_seconds": 0.6769030094146729,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "csv"
+          ],
+          "output_paths": {
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_045947.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "5ffad456-e7cf-4ee3-877f-2f9cbf709ef8",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T05:01:03.479830Z",
+      "data_snapshot_time": "2025-08-19T05:01:03.479830Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_050103.csv",
+      "parameters": {
+        "lookback_days": 30,
+        "min_confidence": 0.7,
+        "return_periods": [
+          5
+        ],
+        "min_data_points": 10,
+        "pattern_filter": "Shooting Star",
+        "direction_filter": null,
+        "symbol_filter": null,
+        "use_directional_wins": true
+      },
+      "metadata": {
+        "row_count": 86,
+        "generation_time_seconds": 0.24491357803344727,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "csv"
+          ],
+          "output_paths": {
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_050103.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "424c5fd9-8f2c-46cd-a371-391d51493ab1",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T05:01:29.577399Z",
+      "data_snapshot_time": "2025-08-19T05:01:29.577399Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_050129.json",
+      "parameters": {
+        "lookback_days": 30,
+        "min_confidence": 0.7,
+        "return_periods": [
+          5
+        ],
+        "min_data_points": 10,
+        "pattern_filter": "Shooting Star",
+        "direction_filter": null,
+        "symbol_filter": null,
+        "use_directional_wins": false
+      },
+      "metadata": {
+        "row_count": 86,
+        "generation_time_seconds": 0.2225172519683838,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json"
+          ],
+          "output_paths": {
+            "json": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_050129.json"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "21b39c14-051d-44ff-b6ac-be3332f9d417",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T05:03:27.341525Z",
+      "data_snapshot_time": "2025-08-19T05:03:27.341525Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_050327.csv",
+      "parameters": {
+        "lookback_days": 30,
+        "min_confidence": 0.7,
+        "return_periods": [
+          5
+        ],
+        "min_data_points": 10,
+        "pattern_filter": "Shooting Star",
+        "direction_filter": null,
+        "symbol_filter": null,
+        "use_directional_wins": true
+      },
+      "metadata": {
+        "row_count": 86,
+        "generation_time_seconds": 0.24519038200378418,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "csv"
+          ],
+          "output_paths": {
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_050327.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "f5b8909d-8d57-45d7-8ca3-c8c7e7f2ab20",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T05:03:55.901507Z",
+      "data_snapshot_time": "2025-08-19T05:03:55.901507Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_050355.csv",
+      "parameters": {
+        "lookback_days": 30,
+        "min_confidence": 0.7,
+        "return_periods": [
+          5
+        ],
+        "min_data_points": 10,
+        "pattern_filter": "Shooting Star",
+        "direction_filter": null,
+        "symbol_filter": null,
+        "use_directional_wins": true
+      },
+      "metadata": {
+        "row_count": 86,
+        "generation_time_seconds": 0.24351000785827637,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "csv"
+          ],
+          "output_paths": {
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_050355.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "642fac61-61d1-44a4-a6b7-71f06948bcdb",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T05:04:11.804053Z",
+      "data_snapshot_time": "2025-08-19T05:04:11.804053Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_050411.csv",
+      "parameters": {
+        "lookback_days": 30,
+        "min_confidence": 0.7,
+        "return_periods": [
+          5
+        ],
+        "min_data_points": 10,
+        "pattern_filter": "Shooting Star",
+        "direction_filter": null,
+        "symbol_filter": null,
+        "use_directional_wins": true
+      },
+      "metadata": {
+        "row_count": 86,
+        "generation_time_seconds": 0.23672723770141602,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "csv"
+          ],
+          "output_paths": {
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_050411.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "83b1d6f2-2b19-463f-8436-09cb1895e90e",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T05:04:18.501864Z",
+      "data_snapshot_time": "2025-08-19T05:04:18.501864Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_050418.csv",
+      "parameters": {
+        "lookback_days": 30,
+        "min_confidence": 0.7,
+        "return_periods": [
+          5
+        ],
+        "min_data_points": 10,
+        "pattern_filter": "Shooting Star",
+        "direction_filter": null,
+        "symbol_filter": null,
+        "use_directional_wins": true
+      },
+      "metadata": {
+        "row_count": 86,
+        "generation_time_seconds": 0.23632097244262695,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "csv"
+          ],
+          "output_paths": {
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_050418.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "d4b8fdc3-5731-497b-8176-808fc41cec18",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T05:04:59.721394Z",
+      "data_snapshot_time": "2025-08-19T05:04:59.721394Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_050459.csv",
+      "parameters": {
+        "lookback_days": 30,
+        "min_confidence": 0.7,
+        "return_periods": [
+          5
+        ],
+        "min_data_points": 10,
+        "pattern_filter": "Shooting Star",
+        "direction_filter": null,
+        "symbol_filter": null,
+        "use_directional_wins": true
+      },
+      "metadata": {
+        "row_count": 86,
+        "generation_time_seconds": 0.23494625091552734,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "csv"
+          ],
+          "output_paths": {
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_050459.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "3b319ad8-3631-4a99-9298-5f6929a897af",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T05:05:21.972362Z",
+      "data_snapshot_time": "2025-08-19T05:05:21.972362Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_050521.csv",
+      "parameters": {
+        "lookback_days": 30,
+        "min_confidence": 0.7,
+        "return_periods": [
+          5
+        ],
+        "min_data_points": 10,
+        "pattern_filter": "Shooting Star",
+        "direction_filter": null,
+        "symbol_filter": null,
+        "use_directional_wins": true
+      },
+      "metadata": {
+        "row_count": 86,
+        "generation_time_seconds": 0.23709583282470703,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "csv"
+          ],
+          "output_paths": {
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_050521.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "8afe6d6a-778b-4877-8acd-b70e8200c348",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T05:05:43.797983Z",
+      "data_snapshot_time": "2025-08-19T05:05:43.797983Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_050543.csv",
+      "parameters": {
+        "lookback_days": 30,
+        "min_confidence": 0.7,
+        "return_periods": [
+          5
+        ],
+        "min_data_points": 10,
+        "pattern_filter": "Shooting Star",
+        "direction_filter": null,
+        "symbol_filter": null,
+        "use_directional_wins": true
+      },
+      "metadata": {
+        "row_count": 86,
+        "generation_time_seconds": 0.24345850944519043,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "csv"
+          ],
+          "output_paths": {
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_050543.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "f123fb41-83c6-4513-a727-3bcbc492e04f",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T17:20:56.866671Z",
+      "data_snapshot_time": "2025-08-19T17:20:56.866671Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_172056.csv",
+      "parameters": {
+        "lookback_days": 30,
+        "min_confidence": 0.7,
+        "return_periods": [
+          5,
+          20,
+          240
+        ],
+        "min_data_points": 10,
+        "pattern_filter": "Hammer",
+        "direction_filter": null,
+        "symbol_filter": null,
+        "use_directional_wins": false,
+        "min_volume_multiplier": 1.5,
+        "volume_lookback_periods": 1
+      },
+      "metadata": {
+        "row_count": 12,
+        "generation_time_seconds": 0.05359339714050293,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "csv"
+          ],
+          "output_paths": {
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_172056.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "d562f5fa-8afc-4f8c-8494-5c62f9d10ffc",
+      "type": "candlestick_pattern_performance",
+      "generated_at": "2025-08-19T17:21:21.086439Z",
+      "data_snapshot_time": "2025-08-19T17:21:21.086439Z",
+      "file_path": "candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_172121.csv",
+      "parameters": {
+        "lookback_days": 60,
+        "min_confidence": 0.6,
+        "return_periods": [
+          5,
+          20,
+          240
+        ],
+        "min_data_points": 5,
+        "pattern_filter": null,
+        "direction_filter": null,
+        "symbol_filter": null,
+        "use_directional_wins": false,
+        "min_volume_multiplier": 1.2,
+        "volume_lookback_periods": 1
+      },
+      "metadata": {
+        "row_count": 4452,
+        "generation_time_seconds": 10.539641618728638,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "csv"
+          ],
+          "output_paths": {
+            "csv": "reports/candlestick_pattern_performance/2025-08-19/candlestick_pattern_performance_20250819_172121.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "d134bebb-2031-4e71-9389-bacdc2e1b425",
+      "type": "volatility_analysis",
+      "generated_at": "2025-09-13T16:51:19.850274Z",
+      "data_snapshot_time": "2025-09-13T16:51:19.850274Z",
+      "file_path": "volatility_analysis/2025-09-13/volatility_analysis_20250913_165119.json",
+      "parameters": {
+        "scan_type": "high_volatility",
+        "min_price": 5.0,
+        "limit": 100,
+        "volatility_period": 20,
+        "min_volatility": 0.4,
+        "min_volume": 100000
+      },
+      "metadata": {
+        "row_count": 0,
+        "generation_time_seconds": 7.718796014785767,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/volatility_analysis/2025-09-13/volatility_analysis_20250913_165119.json"
+          }
+        }
+      },
+      "tags": [
+        "technical",
+        "momentum",
+        "market_wide",
+        "on_demand"
+      ]
+    },
+    {
+      "id": "47951775-e9f8-45a0-9362-5e83db3588d9",
+      "type": "volatility_analysis",
+      "generated_at": "2025-09-13T16:51:32.569929Z",
+      "data_snapshot_time": "2025-09-13T16:51:32.569929Z",
+      "file_path": "volatility_analysis/2025-09-13/volatility_analysis_20250913_165132.json",
+      "parameters": {
+        "scan_type": "high_volatility",
+        "min_price": 5.0,
+        "limit": 100,
+        "volatility_period": 20,
+        "min_volatility": 0.2,
+        "min_volume": 100000
+      },
+      "metadata": {
+        "row_count": 1,
+        "generation_time_seconds": 7.5181498527526855,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/volatility_analysis/2025-09-13/volatility_analysis_20250913_165132.json",
+            "csv": "reports/volatility_analysis/2025-09-13/volatility_analysis_20250913_165132.csv"
+          }
+        }
+      },
+      "tags": [
+        "technical",
+        "momentum",
+        "market_wide",
+        "on_demand"
+      ]
+    },
+    {
+      "id": "64471c80-f3da-423b-b845-872d0caabf08",
+      "type": "volatility_analysis",
+      "generated_at": "2025-09-13T16:51:46.550663Z",
+      "data_snapshot_time": "2025-09-13T16:51:46.550663Z",
+      "file_path": "volatility_analysis/2025-09-13/volatility_analysis_20250913_165146.json",
+      "parameters": {
+        "scan_type": "volatility_expansion",
+        "min_price": 5.0,
+        "limit": 100,
+        "volatility_period": 20
+      },
+      "metadata": {
+        "row_count": 30,
+        "generation_time_seconds": 8.108171939849854,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/volatility_analysis/2025-09-13/volatility_analysis_20250913_165146.json",
+            "csv": "reports/volatility_analysis/2025-09-13/volatility_analysis_20250913_165146.csv"
+          }
+        }
+      },
+      "tags": [
+        "technical",
+        "momentum",
+        "market_wide",
+        "on_demand"
+      ]
+    },
+    {
+      "id": "6fb78132-44c1-4b0d-8472-50f7ef9848d3",
+      "type": "volatility_analysis",
+      "generated_at": "2025-09-13T16:52:01.438939Z",
+      "data_snapshot_time": "2025-09-13T16:52:01.438939Z",
+      "file_path": "volatility_analysis/2025-09-13/volatility_analysis_20250913_165201.json",
+      "parameters": {
+        "scan_type": "high_volatility",
+        "min_price": 5.0,
+        "limit": 100,
+        "volatility_period": 20,
+        "min_volatility": 0.4,
+        "min_volume": 100000
+      },
+      "metadata": {
+        "row_count": 0,
+        "generation_time_seconds": 7.558742046356201,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/volatility_analysis/2025-09-13/volatility_analysis_20250913_165201.json"
+          }
+        }
+      },
+      "tags": [
+        "technical",
+        "momentum",
+        "market_wide",
+        "on_demand"
+      ]
+    },
+    {
+      "id": "50cc88bd-1d53-4c59-a420-d259926f06cd",
+      "type": "volatility_analysis",
+      "generated_at": "2025-09-13T16:52:39.829703Z",
+      "data_snapshot_time": "2025-09-13T16:52:39.829703Z",
+      "file_path": "volatility_analysis/2025-09-13/volatility_analysis_20250913_165239.json",
+      "parameters": {
+        "scan_type": "high_volatility",
+        "min_price": 5.0,
+        "limit": 100,
+        "volatility_period": 20,
+        "min_volatility": 0.2,
+        "min_volume": 100000
+      },
+      "metadata": {
+        "row_count": 1,
+        "generation_time_seconds": 7.845199823379517,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/volatility_analysis/2025-09-13/volatility_analysis_20250913_165239.json",
+            "csv": "reports/volatility_analysis/2025-09-13/volatility_analysis_20250913_165239.csv"
+          }
+        }
+      },
+      "tags": [
+        "technical",
+        "momentum",
+        "market_wide",
+        "on_demand"
+      ]
+    },
+    {
+      "id": "73317959-1629-4ca7-b0bc-e10b22c0fa3f",
+      "type": "adx_trend_analysis",
+      "generated_at": "2025-09-13T16:54:10.105845Z",
+      "data_snapshot_time": "2025-09-13T16:54:10.105845Z",
+      "file_path": "adx_trend_analysis/2025-09-13/adx_trend_analysis_20250913_165410.json",
+      "parameters": {
+        "symbol": "AAPL",
+        "min_adx_strength": 25.0,
+        "lookback_days": 90
+      },
+      "metadata": {
+        "row_count": 62,
+        "generation_time_seconds": 0.013208389282226562,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/adx_trend_analysis/2025-09-13/adx_trend_analysis_20250913_165410.json",
+            "csv": "reports/adx_trend_analysis/2025-09-13/adx_trend_analysis_20250913_165410.csv"
+          }
+        }
+      },
+      "tags": [
+        "technical",
+        "trend",
+        "individual_stock",
+        "on_demand"
+      ]
+    },
+    {
+      "id": "7090b034-b978-478c-8723-0026cedea35e",
+      "type": "adx_trend_analysis",
+      "generated_at": "2025-09-13T16:54:39.162951Z",
+      "data_snapshot_time": "2025-09-13T16:54:39.162951Z",
+      "file_path": "adx_trend_analysis/2025-09-13/adx_trend_analysis_20250913_165439.json",
+      "parameters": {
+        "symbol": "INTC",
+        "min_adx_strength": 25.0,
+        "lookback_days": 90
+      },
+      "metadata": {
+        "row_count": 61,
+        "generation_time_seconds": 0.015209197998046875,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/adx_trend_analysis/2025-09-13/adx_trend_analysis_20250913_165439.json",
+            "csv": "reports/adx_trend_analysis/2025-09-13/adx_trend_analysis_20250913_165439.csv"
+          }
+        }
+      },
+      "tags": [
+        "technical",
+        "trend",
+        "individual_stock",
+        "on_demand"
+      ]
+    },
+    {
+      "id": "600e1658-1684-4e7e-b7ed-50756b4d5764",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T11:37:49.251094Z",
+      "data_snapshot_time": "2025-09-14T11:37:49.251094Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_113749.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 30,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 5
+      },
+      "metadata": {
+        "row_count": 5,
+        "generation_time_seconds": 0.04392433166503906,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_113749.json"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "23ee0b2c-e9a5-41fc-9e39-092c36c89bce",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T11:38:27.772153Z",
+      "data_snapshot_time": "2025-09-14T11:38:27.772153Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_113827.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 90,
+        "min_gap_size": 0.5,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 100
+      },
+      "metadata": {
+        "row_count": 100,
+        "generation_time_seconds": 0.1474294662475586,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_113827.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_113827.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "dcd4966c-af30-4dc8-b803-197f0c5756b0",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T11:38:41.471559Z",
+      "data_snapshot_time": "2025-09-14T11:38:41.471559Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_113841.csv",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 365,
+        "min_gap_size": 0.1,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 1000
+      },
+      "metadata": {
+        "row_count": 1000,
+        "generation_time_seconds": 0.6136088371276855,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "csv"
+          ],
+          "output_paths": {
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_113841.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "7a00de84-1d48-44f2-97c3-842af9125b1f",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T11:41:59.577406Z",
+      "data_snapshot_time": "2025-09-14T11:41:59.577406Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_114159.csv",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 365,
+        "min_gap_size": 0.1,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 100
+      },
+      "metadata": {
+        "row_count": 100,
+        "generation_time_seconds": 0.5838789939880371,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "csv"
+          ],
+          "output_paths": {
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_114159.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "0ebe717d-7139-4658-8042-1cadfc777db9",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T11:43:21.906930Z",
+      "data_snapshot_time": "2025-09-14T11:43:21.906930Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_114321.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 365,
+        "min_gap_size": 0.1,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 100
+      },
+      "metadata": {
+        "row_count": 100,
+        "generation_time_seconds": 0.5620083808898926,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_114321.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_114321.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "eec47bba-b48f-4efd-b8c3-96c0c635714e",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T11:49:14.513892Z",
+      "data_snapshot_time": "2025-09-14T11:49:14.513892Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_114914.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 252,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 3
+      },
+      "metadata": {
+        "row_count": 3,
+        "generation_time_seconds": 0.41150712966918945,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_114914.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_114914.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "08eff0a3-5620-46aa-bd0f-7653c3b1f0ab",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T11:51:12.857659Z",
+      "data_snapshot_time": "2025-09-14T11:51:12.857659Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_115112.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 252,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 3
+      },
+      "metadata": {
+        "row_count": 3,
+        "generation_time_seconds": 0.38974571228027344,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_115112.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_115112.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "fc2a578e-343f-4c46-8fb6-cca289cdb28d",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T11:52:10.698372Z",
+      "data_snapshot_time": "2025-09-14T11:52:10.698372Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_115210.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 252,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 10,
+        "volume_confirmation": true,
+        "limit": 3
+      },
+      "metadata": {
+        "row_count": 3,
+        "generation_time_seconds": 0.39797401428222656,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_115210.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_115210.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "7120434e-eb9e-4d31-b31b-f8e339e9d327",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T11:52:23.372937Z",
+      "data_snapshot_time": "2025-09-14T11:52:23.372937Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_115223.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 60,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 10
+      },
+      "metadata": {
+        "row_count": 10,
+        "generation_time_seconds": 0.0983123779296875,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_115223.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_115223.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "e2f578ac-c866-494f-949b-86c64aa41b2b",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T11:52:35.177614Z",
+      "data_snapshot_time": "2025-09-14T11:52:35.177614Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_115235.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 120,
+        "min_gap_size": 0.5,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 10
+      },
+      "metadata": {
+        "row_count": 10,
+        "generation_time_seconds": 0.18792009353637695,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_115235.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_115235.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "109934b5-49c2-4834-a83a-d3eb258f8b43",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T11:52:58.004934Z",
+      "data_snapshot_time": "2025-09-14T11:52:58.004934Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_115258.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": "2025-08-01",
+        "end_date": "2025-08-31",
+        "lookback_days": 252,
+        "min_gap_size": 0.5,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 5
+      },
+      "metadata": {
+        "row_count": 5,
+        "generation_time_seconds": 0.055828094482421875,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_115258.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_115258.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "a1e883ce-2ea3-4552-ad66-cbf7b99bc5ad",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:06:58.981648Z",
+      "data_snapshot_time": "2025-09-14T12:06:58.981648Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_120658.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 365,
+        "min_gap_size": 0.1,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 100
+      },
+      "metadata": {
+        "row_count": 100,
+        "generation_time_seconds": 0.5759074687957764,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_120658.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_120658.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "4d8e6fd8-ba62-40ce-a743-798730c2d104",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:21:46.568028Z",
+      "data_snapshot_time": "2025-09-14T12:21:46.568028Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_122146.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 252,
+        "min_gap_size": 0.1,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 20
+      },
+      "metadata": {
+        "row_count": 20,
+        "generation_time_seconds": 0.3884925842285156,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122146.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122146.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "7341b71b-aad5-4299-b68c-58c4ab59e50f",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:22:03.078907Z",
+      "data_snapshot_time": "2025-09-14T12:22:03.078907Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_122203.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": "2025-08-01",
+        "end_date": "2025-08-31",
+        "lookback_days": 252,
+        "min_gap_size": 0.5,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 5
+      },
+      "metadata": {
+        "row_count": 5,
+        "generation_time_seconds": 0.05024552345275879,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122203.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122203.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "4c21c809-1d53-45f3-bd7b-f26afbcafe1e",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:22:09.197099Z",
+      "data_snapshot_time": "2025-09-14T12:22:09.197099Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_122209.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 252,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 10
+      },
+      "metadata": {
+        "row_count": 10,
+        "generation_time_seconds": 0.38765859603881836,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122209.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122209.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "fc7e3026-edc6-473d-a122-647ab3c6e902",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:22:22.865846Z",
+      "data_snapshot_time": "2025-09-14T12:22:22.865846Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_122222.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 60,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 10
+      },
+      "metadata": {
+        "row_count": 10,
+        "generation_time_seconds": 0.09464573860168457,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122222.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122222.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "5b7a5d68-4677-4aef-bed3-908947172a4a",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:22:28.596646Z",
+      "data_snapshot_time": "2025-09-14T12:22:28.596646Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_122228.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 60,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 30
+      },
+      "metadata": {
+        "row_count": 30,
+        "generation_time_seconds": 0.09871125221252441,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122228.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122228.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "b7591d73-c9c6-41dd-bb77-ed0b2a937fa0",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:22:35.105509Z",
+      "data_snapshot_time": "2025-09-14T12:22:35.105509Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_122235.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": "2025-07-01",
+        "end_date": "2025-08-31",
+        "lookback_days": 252,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 10
+      },
+      "metadata": {
+        "row_count": 10,
+        "generation_time_seconds": 0.09825658798217773,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122235.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122235.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "4ef4cfa2-a409-4149-b33e-10fd29116398",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:22:51.447598Z",
+      "data_snapshot_time": "2025-09-14T12:22:51.447598Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_122251.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 252,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 15
+      },
+      "metadata": {
+        "row_count": 15,
+        "generation_time_seconds": 0.39136743545532227,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122251.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122251.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "fbbbe39a-a6f5-4f42-9194-3ee0828fa581",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:23:06.880862Z",
+      "data_snapshot_time": "2025-09-14T12:23:06.880862Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_122306.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 60,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 15
+      },
+      "metadata": {
+        "row_count": 15,
+        "generation_time_seconds": 0.09593605995178223,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122306.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122306.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "6b81427f-7ff7-41ea-94cc-fc8891f218ad",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:23:57.176267Z",
+      "data_snapshot_time": "2025-09-14T12:23:57.176267Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_122357.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 60,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 15
+      },
+      "metadata": {
+        "row_count": 15,
+        "generation_time_seconds": 0.09767508506774902,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122357.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122357.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "427a1b27-0ce6-43df-827b-624fdb50401b",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:24:14.854387Z",
+      "data_snapshot_time": "2025-09-14T12:24:14.854387Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_122414.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 90,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 20
+      },
+      "metadata": {
+        "row_count": 20,
+        "generation_time_seconds": 0.1468355655670166,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122414.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122414.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "3b7207c4-c781-4bc8-922b-ab6db798ce82",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:24:20.788854Z",
+      "data_snapshot_time": "2025-09-14T12:24:20.788854Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_122420.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 90,
+        "min_gap_size": 0.5,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 50
+      },
+      "metadata": {
+        "row_count": 50,
+        "generation_time_seconds": 0.15277552604675293,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122420.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122420.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "98cc4797-92c5-4bf4-bbeb-a7a1a0466612",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:24:56.976604Z",
+      "data_snapshot_time": "2025-09-14T12:24:56.976604Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_122456.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 90,
+        "min_gap_size": 0.5,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 30
+      },
+      "metadata": {
+        "row_count": 30,
+        "generation_time_seconds": 0.17307114601135254,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122456.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_122456.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "f83af46f-3cde-49ea-8e1c-a44f1640c9a4",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:30:51.309530Z",
+      "data_snapshot_time": "2025-09-14T12:30:51.309530Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_123051.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 90,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 30
+      },
+      "metadata": {
+        "row_count": 30,
+        "generation_time_seconds": 0.15854263305664062,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_123051.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_123051.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "f0be8e74-be25-48af-bd99-85f2955d0206",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:31:30.934572Z",
+      "data_snapshot_time": "2025-09-14T12:31:30.934572Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_123130.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": null,
+        "end_date": null,
+        "lookback_days": 90,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 100
+      },
+      "metadata": {
+        "row_count": 100,
+        "generation_time_seconds": 0.22152066230773926,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_123130.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_123130.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "a8add715-c7a2-429e-ae95-f4b6b9604172",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:32:31.292312Z",
+      "data_snapshot_time": "2025-09-14T12:32:31.292312Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_123231.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": "2020-01-01",
+        "end_date": null,
+        "lookback_days": 90,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 100
+      },
+      "metadata": {
+        "row_count": 100,
+        "generation_time_seconds": 3.159546375274658,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_123231.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_123231.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "7c8e0416-5fe5-450a-8714-1309de2e9e7b",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:35:42.381266Z",
+      "data_snapshot_time": "2025-09-14T12:35:42.381266Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_123542.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": "2020-01-01",
+        "end_date": null,
+        "lookback_days": 90,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 20
+      },
+      "metadata": {
+        "row_count": 20,
+        "generation_time_seconds": 2.0972900390625,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_123542.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_123542.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "6e43c000-afca-4097-9248-5c0feebb45ca",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:35:52.041707Z",
+      "data_snapshot_time": "2025-09-14T12:35:52.041707Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_123552.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": "2024-01-01",
+        "end_date": null,
+        "lookback_days": 90,
+        "min_gap_size": 0.5,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 10
+      },
+      "metadata": {
+        "row_count": 10,
+        "generation_time_seconds": 0.837047815322876,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_123552.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_123552.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "776dda86-19f5-42db-b506-21859244a119",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:36:16.236250Z",
+      "data_snapshot_time": "2025-09-14T12:36:16.236250Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_123616.json",
+      "parameters": {
+        "symbols": [
+          "AAPL"
+        ],
+        "start_date": "2024-08-01",
+        "end_date": "2024-08-31",
+        "lookback_days": 90,
+        "min_gap_size": 0.5,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 10
+      },
+      "metadata": {
+        "row_count": 10,
+        "generation_time_seconds": 0.012319803237915039,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_123616.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_123616.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "fe08e898-809a-4605-ba2f-5fe03db104a7",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:36:45.309031Z",
+      "data_snapshot_time": "2025-09-14T12:36:45.309031Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_123645.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": "2020-01-01",
+        "end_date": null,
+        "lookback_days": 90,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 100
+      },
+      "metadata": {
+        "row_count": 100,
+        "generation_time_seconds": 2.085944414138794,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_123645.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_123645.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "2bc7e664-8f8a-464c-8d99-c6daccb5ae17",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:38:53.931420Z",
+      "data_snapshot_time": "2025-09-14T12:38:53.931420Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_123853.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": "2024-01-01",
+        "end_date": null,
+        "lookback_days": 90,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 1000
+      },
+      "metadata": {
+        "row_count": 1000,
+        "generation_time_seconds": 1.2040648460388184,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_123853.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_123853.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "3d8b8bbf-3806-49b5-bf28-bdf94f95143e",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:40:44.235958Z",
+      "data_snapshot_time": "2025-09-14T12:40:44.235958Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_124044.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": "2024-09-01",
+        "end_date": null,
+        "lookback_days": 90,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": 20
+      },
+      "metadata": {
+        "row_count": 20,
+        "generation_time_seconds": 0.478731632232666,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_124044.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_124044.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "5b344ac3-57bf-48f9-b8c4-0ee2c7d734ab",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:41:17.008247Z",
+      "data_snapshot_time": "2025-09-14T12:41:17.008247Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_124117.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": "2024-09-01",
+        "end_date": null,
+        "lookback_days": 90,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": null
+      },
+      "metadata": {
+        "row_count": 57477,
+        "generation_time_seconds": 27.282727241516113,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_124117.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_124117.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "85f61014-0289-4236-b82c-28a25df8abbd",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T12:47:30.410714Z",
+      "data_snapshot_time": "2025-09-14T12:47:30.410714Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_124730.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": "2020-01-01",
+        "end_date": null,
+        "lookback_days": 90,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": null
+      },
+      "metadata": {
+        "row_count": 356996,
+        "generation_time_seconds": 174.17563772201538,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_124730.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_124730.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "babefbfa-a7a0-4c35-8721-06323d0ba58a",
+      "type": "gap_analysis",
+      "generated_at": "2025-09-14T16:43:28.927493Z",
+      "data_snapshot_time": "2025-09-14T16:43:28.927493Z",
+      "file_path": "gap_analysis/2025-09-14/gap_analysis_20250914_164328.json",
+      "parameters": {
+        "symbols": null,
+        "start_date": "2020-01-01",
+        "end_date": null,
+        "lookback_days": 90,
+        "min_gap_size": 1.0,
+        "max_days_to_track": 30,
+        "volume_confirmation": true,
+        "limit": null
+      },
+      "metadata": {
+        "row_count": 356996,
+        "generation_time_seconds": 176.56768679618835,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_164328.json",
+            "csv": "reports/gap_analysis/2025-09-14/gap_analysis_20250914_164328.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "571d9424-cb17-449a-95c1-cc1b16f1e834",
+      "type": "performance_analysis",
+      "generated_at": "2025-09-16T00:01:14.849120Z",
+      "data_snapshot_time": "2025-09-16T00:01:14.849120Z",
+      "file_path": "performance_analysis/2025-09-16/performance_analysis_20250916_000114.json",
+      "parameters": {
+        "symbols": [
+          "AAPL"
+        ],
+        "dates": [
+          "2024-01-02"
+        ],
+        "days": 5,
+        "direction": "following"
+      },
+      "metadata": {
+        "row_count": 0,
+        "generation_time_seconds": 0.013622522354125977,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json"
+          ],
+          "output_paths": {
+            "json": "reports/performance_analysis/2025-09-16/performance_analysis_20250916_000114.json"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "1a117249-2c93-4a4a-930b-8e1d8a3e0ccb",
+      "type": "performance_analysis",
+      "generated_at": "2025-09-16T00:01:43.928872Z",
+      "data_snapshot_time": "2025-09-16T00:01:43.928872Z",
+      "file_path": "performance_analysis/2025-09-16/performance_analysis_20250916_000143.json",
+      "parameters": {
+        "symbols": [
+          "AAPL"
+        ],
+        "dates": [
+          "2024-01-02"
+        ],
+        "days": 5,
+        "direction": "following"
+      },
+      "metadata": {
+        "row_count": 1,
+        "generation_time_seconds": 0.013656377792358398,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json"
+          ],
+          "output_paths": {
+            "json": "reports/performance_analysis/2025-09-16/performance_analysis_20250916_000143.json"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "317d0382-c6aa-49c8-84de-e56842f6540c",
+      "type": "performance_analysis",
+      "generated_at": "2025-09-16T00:01:55.158555Z",
+      "data_snapshot_time": "2025-09-16T00:01:55.158555Z",
+      "file_path": "performance_analysis/2025-09-16/performance_analysis_20250916_000155.json",
+      "parameters": {
+        "symbols": [
+          "AAPL",
+          "MSFT"
+        ],
+        "dates": [
+          "2024-01-02",
+          "2024-02-01"
+        ],
+        "days": 10,
+        "direction": "preceding"
+      },
+      "metadata": {
+        "row_count": 4,
+        "generation_time_seconds": 0.018054962158203125,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/performance_analysis/2025-09-16/performance_analysis_20250916_000155.json",
+            "csv": "reports/performance_analysis/2025-09-16/performance_analysis_20250916_000155.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "43d513bc-5530-4a87-9d8a-89eb3093c1da",
+      "type": "performance_analysis",
+      "generated_at": "2025-09-16T00:12:20.385966Z",
+      "data_snapshot_time": "2025-09-16T00:12:20.385966Z",
+      "file_path": "performance_analysis/2025-09-16/performance_analysis_20250916_001220.json",
+      "parameters": {
+        "symbols": [
+          "AAPL",
+          "MSFT"
+        ],
+        "dates": [
+          "2024-01-02",
+          "2024-02-01"
+        ],
+        "days": 10,
+        "direction": "preceding"
+      },
+      "metadata": {
+        "row_count": 4,
+        "generation_time_seconds": 0.01573944091796875,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/performance_analysis/2025-09-16/performance_analysis_20250916_001220.json",
+            "csv": "reports/performance_analysis/2025-09-16/performance_analysis_20250916_001220.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "8712c239-eacc-45cd-99dc-23726f4794ab",
+      "type": "performance_analysis",
+      "generated_at": "2025-09-16T00:13:48.170320Z",
+      "data_snapshot_time": "2025-09-16T00:13:48.170320Z",
+      "file_path": "performance_analysis/2025-09-16/performance_analysis_20250916_001348.json",
+      "parameters": {
+        "symbols": [
+          "SPY",
+          "QQQ"
+        ],
+        "dates": [
+          "2024-01-02",
+          "2024-02-01"
+        ],
+        "days": 10,
+        "direction": "preceding"
+      },
+      "metadata": {
+        "row_count": 4,
+        "generation_time_seconds": 0.012881040573120117,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/performance_analysis/2025-09-16/performance_analysis_20250916_001348.json",
+            "csv": "reports/performance_analysis/2025-09-16/performance_analysis_20250916_001348.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "792e9f6d-5088-4bca-8ef1-aa5c606c3e86",
+      "type": "performance_analysis",
+      "generated_at": "2025-09-16T01:14:30.787346Z",
+      "data_snapshot_time": "2025-09-16T01:14:30.787346Z",
+      "file_path": "performance_analysis/2025-09-16/performance_analysis_20250916_011430.json",
+      "parameters": {
+        "symbols": [
+          "SPY",
+          "QQQ"
+        ],
+        "dates": [
+          "2018-01-31",
+          "2018-03-21",
+          "2018-05-02",
+          "2018-06-13",
+          "2018-08-01",
+          "2018-09-26",
+          "2018-11-08",
+          "2018-12-19",
+          "2019-01-30",
+          "2019-03-20",
+          "2019-05-01",
+          "2019-06-19",
+          "2019-07-31",
+          "2019-09-18",
+          "2019-10-30",
+          "2019-12-11",
+          "2020-01-29",
+          "2020-03-03",
+          "2020-03-15",
+          "2020-04-29",
+          "2020-06-10",
+          "2020-07-29",
+          "2020-09-16",
+          "2020-11-05",
+          "2020-12-16",
+          "2021-01-27",
+          "2021-03-17",
+          "2021-04-28",
+          "2021-06-16",
+          "2021-07-28",
+          "2021-09-22",
+          "2021-11-03",
+          "2021-12-15",
+          "2022-01-26",
+          "2022-03-16",
+          "2022-05-04",
+          "2022-06-15",
+          "2022-07-27",
+          "2022-09-21",
+          "2022-11-02",
+          "2022-12-14",
+          "2023-02-01",
+          "2023-03-22",
+          "2023-05-03",
+          "2023-06-14",
+          "2023-07-26",
+          "2023-09-20",
+          "2023-11-01",
+          "2023-12-13",
+          "2024-01-31",
+          "2024-03-20",
+          "2024-05-01",
+          "2024-06-12",
+          "2024-07-31",
+          "2024-09-18",
+          "2024-11-07",
+          "2024-12-18",
+          "2025-01-29",
+          "2025-03-19",
+          "2025-05-07",
+          "2025-06-18",
+          "2025-07-30"
+        ],
+        "days": 1,
+        "direction": "preceding"
+      },
+      "metadata": {
+        "row_count": 124,
+        "generation_time_seconds": 0.19872665405273438,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json",
+            "csv"
+          ],
+          "output_paths": {
+            "json": "reports/performance_analysis/2025-09-16/performance_analysis_20250916_011430.json",
+            "csv": "reports/performance_analysis/2025-09-16/performance_analysis_20250916_011430.csv"
+          }
+        }
+      },
+      "tags": []
+    },
+    {
+      "id": "348cf1e4-02e2-44e0-92c3-b89a85f7ba5d",
+      "type": "performance_analysis",
+      "generated_at": "2025-09-16T01:20:14.661228Z",
+      "data_snapshot_time": "2025-09-16T01:20:14.661228Z",
+      "file_path": "performance_analysis/2025-09-16/performance_analysis_20250916_012014.json",
+      "parameters": {
+        "symbols": [
+          "AAPL",
+          "MSFT",
+          "GOOGL"
+        ],
+        "dates": [
+          "2024-01-02",
+          "2024-01-15",
+          "2024-02-01",
+          "2024-02-15",
+          "2024-03-01"
+        ],
+        "days": 10,
+        "direction": "following"
+      },
+      "metadata": {
+        "row_count": 15,
+        "generation_time_seconds": 0.01499032974243164,
+        "algorithm_version": "1.0.0",
+        "additional_info": {
+          "formats": [
+            "json"
+          ],
+          "output_paths": {
+            "json": "reports/performance_analysis/2025-09-16/performance_analysis_20250916_012014.json"
+          }
+        }
+      },
+      "tags": []
+    }
+  ],
+  "directories": {
+    "daily": {
+      "description": "Daily market reports and watchlists",
+      "cleanup_policy": "delete_after_30_days"
+    },
+    "analysis": {
+      "description": "Detailed stock and sector analysis",
+      "cleanup_policy": "delete_after_180_days"
+    },
+    "technical": {
+      "description": "Technical indicator scans and signals",
+      "cleanup_policy": "delete_after_30_days"
+    },
+    "performance": {
+      "description": "Portfolio and strategy performance metrics",
+      "cleanup_policy": "archive_after_90_days"
+    },
+    "custom": {
+      "description": "Custom ad-hoc reports",
+      "cleanup_policy": "manual"
+    },
+    "archive": {
+      "description": "Archived historical reports",
+      "cleanup_policy": "manual",
+      "structure": "archive/YYYY/MM/"
+    }
+  }
+}

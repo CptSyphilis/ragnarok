@@ -1,0 +1,1934 @@
+{
+  "report_metadata": {
+    "report_id": "scan_2025-09-27_16-20-28Z",
+    "report_type": "technical",
+    "target": "perforce.com",
+    "generated_at": "2025-09-27T16:20:28.245708",
+    "generated_by": "CyberNOVA EASM v2.0",
+    "format_version": "2.0",
+    "scan_duration": "8m 42s",
+    "scan_completion": 100
+  },
+  "executive_summary": {
+    "target_overview": {
+      "primary_target": "perforce.com",
+      "scope_analysis": {},
+      "assets_discovered": 5,
+      "services_identified": 4,
+      "vulnerabilities_found": 3
+    },
+    "risk_summary": {
+      "overall_risk_score": 3.6,
+      "risk_level": "Low",
+      "critical_findings": 0,
+      "high_findings": 2,
+      "medium_findings": 1,
+      "low_findings": 13
+    },
+    "key_findings": [
+      {
+        "title": "Vulnerability: Missing Security Headers",
+        "description": "Discovered vulnerability 'Missing Security Headers' through vulnerability assessment",
+        "risk_score": 6.720000000000001,
+        "confidence": "high"
+      },
+      {
+        "title": "Vulnerability: SSL Certificate Information Disclosure",
+        "description": "Discovered vulnerability 'SSL Certificate Information Disclosure' through vulnerability assessment",
+        "risk_score": 6.4,
+        "confidence": "high"
+      }
+    ],
+    "recommendations": [
+      "Prioritize remediation of 2 high-risk findings",
+      "Plan remediation for 1 medium-risk findings"
+    ]
+  },
+  "technical_findings": {
+    "discovery_summary": {
+      "total_discoveries": 16,
+      "verified_discoveries": 2,
+      "confidence_breakdown": {
+        "verified": 6,
+        "high": 9,
+        "medium": 1
+      },
+      "methodology_breakdown": {
+        "dns_query": {
+          "count": 1,
+          "percentage": 6.2,
+          "reliability": "Very High",
+          "description": "Direct DNS queries to authoritative servers"
+        },
+        "certificate_transparency": {
+          "count": 2,
+          "percentage": 12.5,
+          "reliability": "Very High",
+          "description": "Public SSL certificate transparency logs"
+        },
+        "dns_bruteforce": {
+          "count": 1,
+          "percentage": 6.2,
+          "reliability": "Medium",
+          "description": "Dns Bruteforce"
+        },
+        "search_engine": {
+          "count": 1,
+          "percentage": 6.2,
+          "reliability": "Medium",
+          "description": "Search Engine"
+        },
+        "web_crawling": {
+          "count": 4,
+          "percentage": 25.0,
+          "reliability": "High",
+          "description": "Automated web content discovery and analysis"
+        },
+        "port_scan": {
+          "count": 4,
+          "percentage": 25.0,
+          "reliability": "High",
+          "description": "Network service discovery through port scanning"
+        },
+        "vulnerability_scan": {
+          "count": 3,
+          "percentage": 18.8,
+          "reliability": "Medium-High",
+          "description": "Security vulnerability pattern matching"
+        }
+      }
+    },
+    "discoveries_by_type": {
+      "dns_record": [
+        {
+          "finding_value": "52.85.83.116",
+          "confidence_level": "verified",
+          "discovery_method": "dns_query",
+          "risk_score": 2.88,
+          "first_seen": "2025-09-27T16:20:28.245261"
+        }
+      ],
+      "subdomain": [
+        {
+          "finding_value": "api.perforce.com",
+          "confidence_level": "verified",
+          "discovery_method": "certificate_transparency",
+          "risk_score": 2.7120000000000006,
+          "first_seen": "2025-09-27T16:20:28.245310"
+        },
+        {
+          "finding_value": "admin.perforce.com",
+          "confidence_level": "high",
+          "discovery_method": "dns_bruteforce",
+          "risk_score": 2.4000000000000004,
+          "first_seen": "2025-09-27T16:20:28.245329"
+        },
+        {
+          "finding_value": "dev.perforce.com",
+          "confidence_level": "verified",
+          "discovery_method": "certificate_transparency",
+          "risk_score": 2.7600000000000007,
+          "first_seen": "2025-09-27T16:20:28.245344"
+        },
+        {
+          "finding_value": "support.perforce.com",
+          "confidence_level": "high",
+          "discovery_method": "search_engine",
+          "risk_score": 2.2800000000000002,
+          "first_seen": "2025-09-27T16:20:28.245356"
+        },
+        {
+          "finding_value": "docs.perforce.com",
+          "confidence_level": "high",
+          "discovery_method": "web_crawling",
+          "risk_score": 2.6400000000000006,
+          "first_seen": "2025-09-27T16:20:28.245369"
+        }
+      ],
+      "port": [
+        {
+          "finding_value": "80/HTTP",
+          "confidence_level": "verified",
+          "discovery_method": "port_scan",
+          "risk_score": 3.84,
+          "first_seen": "2025-09-27T16:20:28.245385"
+        },
+        {
+          "finding_value": "443/HTTPS",
+          "confidence_level": "verified",
+          "discovery_method": "port_scan",
+          "risk_score": 3.84,
+          "first_seen": "2025-09-27T16:20:28.245398"
+        },
+        {
+          "finding_value": "22/SSH",
+          "confidence_level": "high",
+          "discovery_method": "port_scan",
+          "risk_score": 3.6160000000000005,
+          "first_seen": "2025-09-27T16:20:28.245411"
+        },
+        {
+          "finding_value": "25/SMTP",
+          "confidence_level": "high",
+          "discovery_method": "port_scan",
+          "risk_score": 3.4240000000000004,
+          "first_seen": "2025-09-27T16:20:28.245422"
+        }
+      ],
+      "vulnerability": [
+        {
+          "finding_value": "Missing Security Headers",
+          "confidence_level": "high",
+          "discovery_method": "vulnerability_scan",
+          "risk_score": 6.720000000000001,
+          "first_seen": "2025-09-27T16:20:28.245437"
+        },
+        {
+          "finding_value": "SSL Certificate Information Disclosure",
+          "confidence_level": "high",
+          "discovery_method": "vulnerability_scan",
+          "risk_score": 6.4,
+          "first_seen": "2025-09-27T16:20:28.245450"
+        },
+        {
+          "finding_value": "Directory Listing Enabled",
+          "confidence_level": "medium",
+          "discovery_method": "vulnerability_scan",
+          "risk_score": 5.76,
+          "first_seen": "2025-09-27T16:20:28.245463"
+        }
+      ],
+      "endpoint": [
+        {
+          "finding_value": "/api/v1/",
+          "confidence_level": "high",
+          "discovery_method": "web_crawling",
+          "risk_score": 2.7120000000000006,
+          "first_seen": "2025-09-27T16:20:28.245476"
+        },
+        {
+          "finding_value": "/admin/login",
+          "confidence_level": "high",
+          "discovery_method": "web_crawling",
+          "risk_score": 2.6400000000000006,
+          "first_seen": "2025-09-27T16:20:28.245487"
+        },
+        {
+          "finding_value": "/.well-known/security.txt",
+          "confidence_level": "verified",
+          "discovery_method": "web_crawling",
+          "risk_score": 2.8080000000000007,
+          "first_seen": "2025-09-27T16:20:28.245497"
+        }
+      ]
+    },
+    "discovery_timeline": [
+      {
+        "timestamp": "2025-09-27T16:20:28.245271",
+        "finding_type": "dns_record",
+        "finding_value": "52.85.83.116",
+        "method": "dns_query",
+        "confidence": "verified"
+      },
+      {
+        "timestamp": "2025-09-27T16:20:28.245316",
+        "finding_type": "subdomain",
+        "finding_value": "api.perforce.com",
+        "method": "certificate_transparency",
+        "confidence": "verified"
+      },
+      {
+        "timestamp": "2025-09-27T16:20:28.245333",
+        "finding_type": "subdomain",
+        "finding_value": "admin.perforce.com",
+        "method": "dns_bruteforce",
+        "confidence": "high"
+      },
+      {
+        "timestamp": "2025-09-27T16:20:28.245347",
+        "finding_type": "subdomain",
+        "finding_value": "dev.perforce.com",
+        "method": "certificate_transparency",
+        "confidence": "verified"
+      },
+      {
+        "timestamp": "2025-09-27T16:20:28.245359",
+        "finding_type": "subdomain",
+        "finding_value": "support.perforce.com",
+        "method": "search_engine",
+        "confidence": "high"
+      },
+      {
+        "timestamp": "2025-09-27T16:20:28.245372",
+        "finding_type": "subdomain",
+        "finding_value": "docs.perforce.com",
+        "method": "web_crawling",
+        "confidence": "high"
+      },
+      {
+        "timestamp": "2025-09-27T16:20:28.245388",
+        "finding_type": "port",
+        "finding_value": "80/HTTP",
+        "method": "port_scan",
+        "confidence": "verified"
+      },
+      {
+        "timestamp": "2025-09-27T16:20:28.245401",
+        "finding_type": "port",
+        "finding_value": "443/HTTPS",
+        "method": "port_scan",
+        "confidence": "verified"
+      },
+      {
+        "timestamp": "2025-09-27T16:20:28.245414",
+        "finding_type": "port",
+        "finding_value": "22/SSH",
+        "method": "port_scan",
+        "confidence": "high"
+      },
+      {
+        "timestamp": "2025-09-27T16:20:28.245425",
+        "finding_type": "port",
+        "finding_value": "25/SMTP",
+        "method": "port_scan",
+        "confidence": "high"
+      },
+      {
+        "timestamp": "2025-09-27T16:20:28.245441",
+        "finding_type": "vulnerability",
+        "finding_value": "Missing Security Headers",
+        "method": "vulnerability_scan",
+        "confidence": "high"
+      },
+      {
+        "timestamp": "2025-09-27T16:20:28.245453",
+        "finding_type": "vulnerability",
+        "finding_value": "SSL Certificate Information Disclosure",
+        "method": "vulnerability_scan",
+        "confidence": "high"
+      },
+      {
+        "timestamp": "2025-09-27T16:20:28.245466",
+        "finding_type": "vulnerability",
+        "finding_value": "Directory Listing Enabled",
+        "method": "vulnerability_scan",
+        "confidence": "medium"
+      },
+      {
+        "timestamp": "2025-09-27T16:20:28.245480",
+        "finding_type": "endpoint",
+        "finding_value": "/api/v1/",
+        "method": "web_crawling",
+        "confidence": "high"
+      },
+      {
+        "timestamp": "2025-09-27T16:20:28.245490",
+        "finding_type": "endpoint",
+        "finding_value": "/admin/login",
+        "method": "web_crawling",
+        "confidence": "high"
+      },
+      {
+        "timestamp": "2025-09-27T16:20:28.245500",
+        "finding_type": "endpoint",
+        "finding_value": "/.well-known/security.txt",
+        "method": "web_crawling",
+        "confidence": "verified"
+      }
+    ],
+    "evidence_chains": {
+      "461e583c7fe5": {
+        "discovery_id": "461e583c7fe5",
+        "finding": "dns_record: 52.85.83.116",
+        "description": "Primary A record for perforce.com resolved via DNS query",
+        "methodology": {
+          "primary_method": "dns_query",
+          "primary_source": "dnsx",
+          "explanation": "Standard DNS resolution query performed by dnsx to resolve domain names to IP addresses and discover DNS records",
+          "reliability": "Very High"
+        },
+        "evidence_chain": [
+          {
+            "timestamp": "2025-09-27T16:20:28.245243",
+            "method": "dns_query",
+            "source": "dnsx",
+            "confidence": 0.95,
+            "status": "unverified",
+            "details": {
+              "record_type": "A",
+              "ttl": 300,
+              "query_time": "2025-09-27T10:30:15Z",
+              "nameserver": "ns1.perforce.com"
+            }
+          },
+          {
+            "timestamp": "2025-09-27T16:20:28.245276",
+            "method": "dns_query",
+            "source": "dig",
+            "confidence": 0.92,
+            "status": "unverified",
+            "details": {
+              "command": "dig perforce.com A",
+              "response_code": "NOERROR",
+              "authoritative": true
+            }
+          },
+          {
+            "timestamp": "2025-09-27T16:20:28.245509",
+            "method": "dns_query",
+            "source": "manual_verification",
+            "confidence": 0.95,
+            "status": "verified",
+            "details": {
+              "verification_method": "direct_query",
+              "confirmed": true
+            }
+          }
+        ],
+        "confidence": {
+          "score": 1.0,
+          "level": "verified",
+          "rationale": "Multiple evidence sources (3); Independent tool confirmation (3 tools); Successfully verified; Very High reliability method"
+        },
+        "verification": {
+          "attempts": 1,
+          "last_verified": "2025-09-27T16:20:28.245508",
+          "status": "verified"
+        },
+        "discovery_stats": {
+          "first_seen": "2025-09-27T16:20:28.245261",
+          "last_seen": "2025-09-27T16:20:28.245278",
+          "discovery_count": 2
+        },
+        "related_discoveries": [
+          "c6aa612ecf54",
+          "e4e6b0684142"
+        ],
+        "risk_assessment": {
+          "score": 2.88,
+          "rationale": "Discovery adds to overall attack surface"
+        }
+      },
+      "c6aa612ecf54": {
+        "discovery_id": "c6aa612ecf54",
+        "finding": "subdomain: api.perforce.com",
+        "description": "Discovered subdomain 'api.perforce.com' from Certificate Transparency logs",
+        "methodology": {
+          "primary_method": "certificate_transparency",
+          "primary_source": "crt.sh",
+          "explanation": "Search of Certificate Transparency logs using crt.sh to find SSL certificates and associated domains",
+          "reliability": "Very High"
+        },
+        "evidence_chain": [
+          {
+            "timestamp": "2025-09-27T16:20:28.245302",
+            "method": "certificate_transparency",
+            "source": "crt.sh",
+            "confidence": 0.88,
+            "status": "unverified",
+            "details": {
+              "certificate_id": "12345678",
+              "issuer": "Let's Encrypt",
+              "san_entries": 15
+            }
+          },
+          {
+            "timestamp": "2025-09-27T16:20:28.245516",
+            "method": "dns_query",
+            "source": "dig_verification",
+            "confidence": 0.95,
+            "status": "verified",
+            "details": {
+              "dig_response": "NOERROR",
+              "ip_resolved": "52.85.83.116"
+            }
+          }
+        ],
+        "confidence": {
+          "score": 0.98,
+          "level": "verified",
+          "rationale": "Multiple evidence sources (2); Independent tool confirmation (2 tools); Successfully verified; Very High reliability method"
+        },
+        "verification": {
+          "attempts": 1,
+          "last_verified": "2025-09-27T16:20:28.245515",
+          "status": "verified"
+        },
+        "discovery_stats": {
+          "first_seen": "2025-09-27T16:20:28.245310",
+          "last_seen": "2025-09-27T16:20:28.245311",
+          "discovery_count": 1
+        },
+        "related_discoveries": [
+          "461e583c7fe5",
+          "c1cbe1e80051"
+        ],
+        "risk_assessment": {
+          "score": 2.7120000000000006,
+          "rationale": "Additional subdomain expands attack surface"
+        }
+      },
+      "e4e6b0684142": {
+        "discovery_id": "e4e6b0684142",
+        "finding": "subdomain: admin.perforce.com",
+        "description": "Discovered subdomain 'admin.perforce.com' using dns_bruteforce",
+        "methodology": {
+          "primary_method": "dns_bruteforce",
+          "primary_source": "subfinder",
+          "explanation": "Discovery performed using dns_bruteforce methodology via subfinder",
+          "reliability": "Medium"
+        },
+        "evidence_chain": [
+          {
+            "timestamp": "2025-09-27T16:20:28.245324",
+            "method": "dns_bruteforce",
+            "source": "subfinder",
+            "confidence": 0.75,
+            "status": "unverified",
+            "details": {
+              "wordlist": "common.txt",
+              "response_time": "0.234s",
+              "status": "NXDOMAIN"
+            }
+          }
+        ],
+        "confidence": {
+          "score": 0.75,
+          "level": "high",
+          "rationale": "Medium reliability method"
+        },
+        "verification": {
+          "attempts": 0,
+          "last_verified": null,
+          "status": "unverified"
+        },
+        "discovery_stats": {
+          "first_seen": "2025-09-27T16:20:28.245329",
+          "last_seen": "2025-09-27T16:20:28.245330",
+          "discovery_count": 1
+        },
+        "related_discoveries": [
+          "461e583c7fe5"
+        ],
+        "risk_assessment": {
+          "score": 2.4000000000000004,
+          "rationale": "Additional subdomain expands attack surface"
+        }
+      },
+      "9c01dd7a7de7": {
+        "discovery_id": "9c01dd7a7de7",
+        "finding": "subdomain: dev.perforce.com",
+        "description": "Discovered subdomain 'dev.perforce.com' from Certificate Transparency logs",
+        "methodology": {
+          "primary_method": "certificate_transparency",
+          "primary_source": "crt.sh",
+          "explanation": "Search of Certificate Transparency logs using crt.sh to find SSL certificates and associated domains",
+          "reliability": "Very High"
+        },
+        "evidence_chain": [
+          {
+            "timestamp": "2025-09-27T16:20:28.245339",
+            "method": "certificate_transparency",
+            "source": "crt.sh",
+            "confidence": 0.9,
+            "status": "unverified",
+            "details": {
+              "certificate_id": "87654321",
+              "issuer": "DigiCert",
+              "valid_from": "2024-01-01"
+            }
+          }
+        ],
+        "confidence": {
+          "score": 0.9,
+          "level": "verified",
+          "rationale": "Very High reliability method"
+        },
+        "verification": {
+          "attempts": 0,
+          "last_verified": null,
+          "status": "unverified"
+        },
+        "discovery_stats": {
+          "first_seen": "2025-09-27T16:20:28.245344",
+          "last_seen": "2025-09-27T16:20:28.245344",
+          "discovery_count": 1
+        },
+        "related_discoveries": [],
+        "risk_assessment": {
+          "score": 2.7600000000000007,
+          "rationale": "Additional subdomain expands attack surface"
+        }
+      },
+      "30a28411b309": {
+        "discovery_id": "30a28411b309",
+        "finding": "subdomain: support.perforce.com",
+        "description": "Discovered subdomain 'support.perforce.com' using search_engine",
+        "methodology": {
+          "primary_method": "search_engine",
+          "primary_source": "google",
+          "explanation": "Discovery performed using search_engine methodology via google",
+          "reliability": "Medium"
+        },
+        "evidence_chain": [
+          {
+            "timestamp": "2025-09-27T16:20:28.245352",
+            "method": "search_engine",
+            "source": "google",
+            "confidence": 0.7,
+            "status": "unverified",
+            "details": {
+              "search_query": "site:perforce.com",
+              "result_count": 1247,
+              "page_rank": 8
+            }
+          }
+        ],
+        "confidence": {
+          "score": 0.7,
+          "level": "high",
+          "rationale": "Medium reliability method"
+        },
+        "verification": {
+          "attempts": 0,
+          "last_verified": null,
+          "status": "unverified"
+        },
+        "discovery_stats": {
+          "first_seen": "2025-09-27T16:20:28.245356",
+          "last_seen": "2025-09-27T16:20:28.245357",
+          "discovery_count": 1
+        },
+        "related_discoveries": [],
+        "risk_assessment": {
+          "score": 2.2800000000000002,
+          "rationale": "Additional subdomain expands attack surface"
+        }
+      },
+      "657f5eab1fdc": {
+        "discovery_id": "657f5eab1fdc",
+        "finding": "subdomain: docs.perforce.com",
+        "description": "Discovered subdomain 'docs.perforce.com' during web content crawling",
+        "methodology": {
+          "primary_method": "web_crawling",
+          "primary_source": "katana",
+          "explanation": "Automated web crawling performed by katana following links and analyzing page content to discover endpoints",
+          "reliability": "High"
+        },
+        "evidence_chain": [
+          {
+            "timestamp": "2025-09-27T16:20:28.245365",
+            "method": "web_crawling",
+            "source": "katana",
+            "confidence": 0.85,
+            "status": "unverified",
+            "details": {
+              "discovered_via": "link_following",
+              "parent_url": "perforce.com/help",
+              "depth": 2
+            }
+          }
+        ],
+        "confidence": {
+          "score": 0.85,
+          "level": "high",
+          "rationale": "High reliability method"
+        },
+        "verification": {
+          "attempts": 0,
+          "last_verified": null,
+          "status": "unverified"
+        },
+        "discovery_stats": {
+          "first_seen": "2025-09-27T16:20:28.245369",
+          "last_seen": "2025-09-27T16:20:28.245370",
+          "discovery_count": 1
+        },
+        "related_discoveries": [],
+        "risk_assessment": {
+          "score": 2.6400000000000006,
+          "rationale": "Additional subdomain expands attack surface"
+        }
+      },
+      "03b56ab7ff38": {
+        "discovery_id": "03b56ab7ff38",
+        "finding": "port: 80/HTTP",
+        "description": "Discovered port '80/HTTP' via network port scanning",
+        "methodology": {
+          "primary_method": "port_scan",
+          "primary_source": "naabu",
+          "explanation": "Network port scanning conducted by naabu to identify open ports and running services",
+          "reliability": "High"
+        },
+        "evidence_chain": [
+          {
+            "timestamp": "2025-09-27T16:20:28.245381",
+            "method": "port_scan",
+            "source": "naabu",
+            "confidence": 0.95,
+            "status": "unverified",
+            "details": {
+              "port": 80,
+              "service": "HTTP",
+              "banner": "nginx/1.18.0",
+              "response_time": "0.045s"
+            }
+          }
+        ],
+        "confidence": {
+          "score": 0.95,
+          "level": "verified",
+          "rationale": "High reliability method"
+        },
+        "verification": {
+          "attempts": 0,
+          "last_verified": null,
+          "status": "unverified"
+        },
+        "discovery_stats": {
+          "first_seen": "2025-09-27T16:20:28.245385",
+          "last_seen": "2025-09-27T16:20:28.245386",
+          "discovery_count": 1
+        },
+        "related_discoveries": [],
+        "risk_assessment": {
+          "score": 3.84,
+          "rationale": "Open port provides potential entry point"
+        }
+      },
+      "c372d4cd46cd": {
+        "discovery_id": "c372d4cd46cd",
+        "finding": "port: 443/HTTPS",
+        "description": "Discovered port '443/HTTPS' via network port scanning",
+        "methodology": {
+          "primary_method": "port_scan",
+          "primary_source": "naabu",
+          "explanation": "Network port scanning conducted by naabu to identify open ports and running services",
+          "reliability": "High"
+        },
+        "evidence_chain": [
+          {
+            "timestamp": "2025-09-27T16:20:28.245395",
+            "method": "port_scan",
+            "source": "naabu",
+            "confidence": 0.95,
+            "status": "unverified",
+            "details": {
+              "port": 443,
+              "service": "HTTPS",
+              "ssl_version": "TLSv1.3",
+              "cipher": "ECDHE-RSA-AES256-GCM-SHA384"
+            }
+          }
+        ],
+        "confidence": {
+          "score": 0.95,
+          "level": "verified",
+          "rationale": "High reliability method"
+        },
+        "verification": {
+          "attempts": 0,
+          "last_verified": null,
+          "status": "unverified"
+        },
+        "discovery_stats": {
+          "first_seen": "2025-09-27T16:20:28.245398",
+          "last_seen": "2025-09-27T16:20:28.245399",
+          "discovery_count": 1
+        },
+        "related_discoveries": [],
+        "risk_assessment": {
+          "score": 3.84,
+          "rationale": "Open port provides potential entry point"
+        }
+      },
+      "5afc7e3fb29c": {
+        "discovery_id": "5afc7e3fb29c",
+        "finding": "port: 22/SSH",
+        "description": "Discovered port '22/SSH' via network port scanning",
+        "methodology": {
+          "primary_method": "port_scan",
+          "primary_source": "naabu",
+          "explanation": "Network port scanning conducted by naabu to identify open ports and running services",
+          "reliability": "High"
+        },
+        "evidence_chain": [
+          {
+            "timestamp": "2025-09-27T16:20:28.245407",
+            "method": "port_scan",
+            "source": "naabu",
+            "confidence": 0.88,
+            "status": "unverified",
+            "details": {
+              "port": 22,
+              "service": "SSH",
+              "banner": "OpenSSH_8.9p1",
+              "key_type": "rsa"
+            }
+          }
+        ],
+        "confidence": {
+          "score": 0.88,
+          "level": "high",
+          "rationale": "High reliability method"
+        },
+        "verification": {
+          "attempts": 0,
+          "last_verified": null,
+          "status": "unverified"
+        },
+        "discovery_stats": {
+          "first_seen": "2025-09-27T16:20:28.245411",
+          "last_seen": "2025-09-27T16:20:28.245412",
+          "discovery_count": 1
+        },
+        "related_discoveries": [],
+        "risk_assessment": {
+          "score": 3.6160000000000005,
+          "rationale": "Open port provides potential entry point"
+        }
+      },
+      "432c31d1df34": {
+        "discovery_id": "432c31d1df34",
+        "finding": "port: 25/SMTP",
+        "description": "Discovered port '25/SMTP' via network port scanning",
+        "methodology": {
+          "primary_method": "port_scan",
+          "primary_source": "naabu",
+          "explanation": "Network port scanning conducted by naabu to identify open ports and running services",
+          "reliability": "High"
+        },
+        "evidence_chain": [
+          {
+            "timestamp": "2025-09-27T16:20:28.245419",
+            "method": "port_scan",
+            "source": "naabu",
+            "confidence": 0.82,
+            "status": "unverified",
+            "details": {
+              "port": 25,
+              "service": "SMTP",
+              "banner": "Postfix smtpd",
+              "response": "220 mail.perforce.com"
+            }
+          }
+        ],
+        "confidence": {
+          "score": 0.82,
+          "level": "high",
+          "rationale": "High reliability method"
+        },
+        "verification": {
+          "attempts": 0,
+          "last_verified": null,
+          "status": "unverified"
+        },
+        "discovery_stats": {
+          "first_seen": "2025-09-27T16:20:28.245422",
+          "last_seen": "2025-09-27T16:20:28.245423",
+          "discovery_count": 1
+        },
+        "related_discoveries": [],
+        "risk_assessment": {
+          "score": 3.4240000000000004,
+          "rationale": "Open port provides potential entry point"
+        }
+      },
+      "d21b205acd4b": {
+        "discovery_id": "d21b205acd4b",
+        "finding": "vulnerability: Missing Security Headers",
+        "description": "Discovered vulnerability 'Missing Security Headers' through vulnerability assessment",
+        "methodology": {
+          "primary_method": "vulnerability_scan",
+          "primary_source": "nuclei",
+          "explanation": "Vulnerability assessment performed by nuclei using known vulnerability signatures and patterns",
+          "reliability": "Medium-High"
+        },
+        "evidence_chain": [
+          {
+            "timestamp": "2025-09-27T16:20:28.245433",
+            "method": "vulnerability_scan",
+            "source": "nuclei",
+            "confidence": 0.8,
+            "status": "unverified",
+            "details": {
+              "severity": "medium",
+              "missing_headers": "<list with 2 items>",
+              "url_tested": "https://perforce.com",
+              "response_code": 200
+            }
+          }
+        ],
+        "confidence": {
+          "score": 0.8,
+          "level": "high",
+          "rationale": "Medium-High reliability method"
+        },
+        "verification": {
+          "attempts": 0,
+          "last_verified": null,
+          "status": "unverified"
+        },
+        "discovery_stats": {
+          "first_seen": "2025-09-27T16:20:28.245437",
+          "last_seen": "2025-09-27T16:20:28.245438",
+          "discovery_count": 1
+        },
+        "related_discoveries": [],
+        "risk_assessment": {
+          "score": 6.720000000000001,
+          "rationale": "Security vulnerability requires immediate attention"
+        }
+      },
+      "78617949dcb5": {
+        "discovery_id": "78617949dcb5",
+        "finding": "vulnerability: SSL Certificate Information Disclosure",
+        "description": "Discovered vulnerability 'SSL Certificate Information Disclosure' through vulnerability assessment",
+        "methodology": {
+          "primary_method": "vulnerability_scan",
+          "primary_source": "nuclei",
+          "explanation": "Vulnerability assessment performed by nuclei using known vulnerability signatures and patterns",
+          "reliability": "Medium-High"
+        },
+        "evidence_chain": [
+          {
+            "timestamp": "2025-09-27T16:20:28.245446",
+            "method": "vulnerability_scan",
+            "source": "nuclei",
+            "confidence": 0.75,
+            "status": "unverified",
+            "details": {
+              "severity": "low",
+              "certificate_details": "Subject Alternative Names exposed",
+              "san_count": 15,
+              "issuer": "Let's Encrypt"
+            }
+          }
+        ],
+        "confidence": {
+          "score": 0.75,
+          "level": "high",
+          "rationale": "Medium-High reliability method"
+        },
+        "verification": {
+          "attempts": 0,
+          "last_verified": null,
+          "status": "unverified"
+        },
+        "discovery_stats": {
+          "first_seen": "2025-09-27T16:20:28.245450",
+          "last_seen": "2025-09-27T16:20:28.245451",
+          "discovery_count": 1
+        },
+        "related_discoveries": [],
+        "risk_assessment": {
+          "score": 6.4,
+          "rationale": "Security vulnerability requires immediate attention"
+        }
+      },
+      "51cc267152ca": {
+        "discovery_id": "51cc267152ca",
+        "finding": "vulnerability: Directory Listing Enabled",
+        "description": "Discovered vulnerability 'Directory Listing Enabled' through vulnerability assessment",
+        "methodology": {
+          "primary_method": "vulnerability_scan",
+          "primary_source": "nuclei",
+          "explanation": "Vulnerability assessment performed by nuclei using known vulnerability signatures and patterns",
+          "reliability": "Medium-High"
+        },
+        "evidence_chain": [
+          {
+            "timestamp": "2025-09-27T16:20:28.245459",
+            "method": "vulnerability_scan",
+            "source": "nuclei",
+            "confidence": 0.65,
+            "status": "unverified",
+            "details": {
+              "severity": "low",
+              "url": "https://api.perforce.com/docs/",
+              "status_code": 200,
+              "directory_entries": 12
+            }
+          }
+        ],
+        "confidence": {
+          "score": 0.65,
+          "level": "medium",
+          "rationale": "Medium-High reliability method"
+        },
+        "verification": {
+          "attempts": 0,
+          "last_verified": null,
+          "status": "unverified"
+        },
+        "discovery_stats": {
+          "first_seen": "2025-09-27T16:20:28.245463",
+          "last_seen": "2025-09-27T16:20:28.245464",
+          "discovery_count": 1
+        },
+        "related_discoveries": [],
+        "risk_assessment": {
+          "score": 5.76,
+          "rationale": "Security vulnerability requires immediate attention"
+        }
+      },
+      "c1cbe1e80051": {
+        "discovery_id": "c1cbe1e80051",
+        "finding": "endpoint: /api/v1/",
+        "description": "API endpoint",
+        "methodology": {
+          "primary_method": "web_crawling",
+          "primary_source": "katana",
+          "explanation": "Automated web crawling performed by katana following links and analyzing page content to discover endpoints",
+          "reliability": "High"
+        },
+        "evidence_chain": [
+          {
+            "timestamp": "2025-09-27T16:20:28.245474",
+            "method": "web_crawling",
+            "source": "katana",
+            "confidence": 0.88,
+            "status": "unverified",
+            "details": {
+              "response_code": 200,
+              "content_type": "application/json",
+              "api_version": "v1"
+            }
+          }
+        ],
+        "confidence": {
+          "score": 0.88,
+          "level": "high",
+          "rationale": "High reliability method"
+        },
+        "verification": {
+          "attempts": 0,
+          "last_verified": null,
+          "status": "unverified"
+        },
+        "discovery_stats": {
+          "first_seen": "2025-09-27T16:20:28.245476",
+          "last_seen": "2025-09-27T16:20:28.245477",
+          "discovery_count": 1
+        },
+        "related_discoveries": [
+          "c6aa612ecf54"
+        ],
+        "risk_assessment": {
+          "score": 2.7120000000000006,
+          "rationale": "Discovery adds to overall attack surface"
+        }
+      },
+      "9868d4bc02fa": {
+        "discovery_id": "9868d4bc02fa",
+        "finding": "endpoint: /admin/login",
+        "description": "Admin login page",
+        "methodology": {
+          "primary_method": "web_crawling",
+          "primary_source": "katana",
+          "explanation": "Automated web crawling performed by katana following links and analyzing page content to discover endpoints",
+          "reliability": "High"
+        },
+        "evidence_chain": [
+          {
+            "timestamp": "2025-09-27T16:20:28.245484",
+            "method": "web_crawling",
+            "source": "katana",
+            "confidence": 0.85,
+            "status": "unverified",
+            "details": {
+              "response_code": 200,
+              "form_fields": "<list with 2 items>",
+              "auth_method": "form_based"
+            }
+          }
+        ],
+        "confidence": {
+          "score": 0.85,
+          "level": "high",
+          "rationale": "High reliability method"
+        },
+        "verification": {
+          "attempts": 0,
+          "last_verified": null,
+          "status": "unverified"
+        },
+        "discovery_stats": {
+          "first_seen": "2025-09-27T16:20:28.245487",
+          "last_seen": "2025-09-27T16:20:28.245488",
+          "discovery_count": 1
+        },
+        "related_discoveries": [],
+        "risk_assessment": {
+          "score": 2.6400000000000006,
+          "rationale": "Discovery adds to overall attack surface"
+        }
+      },
+      "8a59f2dcf1d8": {
+        "discovery_id": "8a59f2dcf1d8",
+        "finding": "endpoint: /.well-known/security.txt",
+        "description": "Security contact info",
+        "methodology": {
+          "primary_method": "web_crawling",
+          "primary_source": "katana",
+          "explanation": "Automated web crawling performed by katana following links and analyzing page content to discover endpoints",
+          "reliability": "High"
+        },
+        "evidence_chain": [
+          {
+            "timestamp": "2025-09-27T16:20:28.245494",
+            "method": "web_crawling",
+            "source": "katana",
+            "confidence": 0.92,
+            "status": "unverified",
+            "details": {
+              "response_code": 200,
+              "contact": "security@perforce.com",
+              "expires": "2024-12-31"
+            }
+          }
+        ],
+        "confidence": {
+          "score": 0.92,
+          "level": "verified",
+          "rationale": "High reliability method"
+        },
+        "verification": {
+          "attempts": 0,
+          "last_verified": null,
+          "status": "unverified"
+        },
+        "discovery_stats": {
+          "first_seen": "2025-09-27T16:20:28.245497",
+          "last_seen": "2025-09-27T16:20:28.245498",
+          "discovery_count": 1
+        },
+        "related_discoveries": [],
+        "risk_assessment": {
+          "score": 2.8080000000000007,
+          "rationale": "Discovery adds to overall attack surface"
+        }
+      }
+    }
+  },
+  "methodology_transparency": {
+    "tools_used": [
+      "katana",
+      "google",
+      "dnsx",
+      "nuclei",
+      "crt.sh",
+      "naabu",
+      "subfinder"
+    ],
+    "techniques_employed": {
+      "dns_query": {
+        "count": 1,
+        "percentage": 6.2,
+        "reliability": "Very High",
+        "description": "Direct DNS queries to authoritative servers"
+      },
+      "certificate_transparency": {
+        "count": 2,
+        "percentage": 12.5,
+        "reliability": "Very High",
+        "description": "Public SSL certificate transparency logs"
+      },
+      "dns_bruteforce": {
+        "count": 1,
+        "percentage": 6.2,
+        "reliability": "Medium",
+        "description": "Dns Bruteforce"
+      },
+      "search_engine": {
+        "count": 1,
+        "percentage": 6.2,
+        "reliability": "Medium",
+        "description": "Search Engine"
+      },
+      "web_crawling": {
+        "count": 4,
+        "percentage": 25.0,
+        "reliability": "High",
+        "description": "Automated web content discovery and analysis"
+      },
+      "port_scan": {
+        "count": 4,
+        "percentage": 25.0,
+        "reliability": "High",
+        "description": "Network service discovery through port scanning"
+      },
+      "vulnerability_scan": {
+        "count": 3,
+        "percentage": 18.8,
+        "reliability": "Medium-High",
+        "description": "Security vulnerability pattern matching"
+      }
+    },
+    "data_sources": [
+      "crt.sh",
+      "dig",
+      "dig_verification",
+      "dnsx",
+      "google",
+      "katana",
+      "manual_verification",
+      "naabu",
+      "nuclei",
+      "subfinder"
+    ],
+    "verification_methods": {
+      "dns_query": 2
+    },
+    "confidence_metrics": {
+      "average_confidence": 0.8518749999999999,
+      "median_confidence": 0.88,
+      "min_confidence": 0.65,
+      "max_confidence": 1.0
+    }
+  },
+  "assessment_results": {
+    "execution_time": "8m 42s",
+    "modules_executed": [
+      "dns",
+      "subdomain",
+      "port",
+      "http",
+      "vuln",
+      "crawl"
+    ],
+    "total_targets_processed": 1,
+    "scan_completion_status": "completed",
+    "start_time": "2025-09-27T16:20:28.245534",
+    "end_time": "2025-09-27T16:20:28.245535"
+  },
+  "appendices": {
+    "discovery_details": [
+      {
+        "id": "461e583c7fe5",
+        "target": "perforce.com",
+        "finding_type": "dns_record",
+        "finding_value": "52.85.83.116",
+        "description": "Primary A record for perforce.com resolved via DNS query",
+        "discovery_method": "DiscoveryMethod.DNS_QUERY",
+        "primary_source": "dnsx",
+        "evidence_chain": [
+          {
+            "source": "dnsx",
+            "method": "DiscoveryMethod.DNS_QUERY",
+            "timestamp": "2025-09-27T16:20:28.245243",
+            "raw_data": {
+              "record_type": "A",
+              "ttl": 300,
+              "query_time": "2025-09-27T10:30:15Z",
+              "nameserver": "ns1.perforce.com"
+            },
+            "confidence": 0.95,
+            "verification_status": "unverified"
+          },
+          {
+            "source": "dig",
+            "method": "DiscoveryMethod.DNS_QUERY",
+            "timestamp": "2025-09-27T16:20:28.245276",
+            "raw_data": {
+              "command": "dig perforce.com A",
+              "response_code": "NOERROR",
+              "authoritative": true
+            },
+            "confidence": 0.92,
+            "verification_status": "unverified"
+          },
+          {
+            "source": "manual_verification",
+            "method": "DiscoveryMethod.DNS_QUERY",
+            "timestamp": "2025-09-27T16:20:28.245509",
+            "raw_data": {
+              "verification_method": "direct_query",
+              "confirmed": true
+            },
+            "confidence": 0.95,
+            "verification_status": "verified"
+          }
+        ],
+        "confidence_score": 1.0,
+        "confidence_level": "verified",
+        "verification_attempts": 1,
+        "last_verified": "2025-09-27T16:20:28.245508",
+        "first_seen": "2025-09-27T16:20:28.245261",
+        "last_seen": "2025-09-27T16:20:28.245278",
+        "discovery_count": 2,
+        "related_discoveries": [
+          "c6aa612ecf54",
+          "e4e6b0684142"
+        ],
+        "risk_score": 2.88,
+        "risk_rationale": "Discovery adds to overall attack surface",
+        "technical_details": {
+          "record_type": "A",
+          "ttl": 300,
+          "query_time": "2025-09-27T10:30:15Z",
+          "nameserver": "ns1.perforce.com"
+        },
+        "context": {
+          "relationship_c6aa612ecf54": "same_infrastructure",
+          "relationship_e4e6b0684142": "same_infrastructure"
+        }
+      },
+      {
+        "id": "c6aa612ecf54",
+        "target": "perforce.com",
+        "finding_type": "subdomain",
+        "finding_value": "api.perforce.com",
+        "description": "Discovered subdomain 'api.perforce.com' from Certificate Transparency logs",
+        "discovery_method": "DiscoveryMethod.CERTIFICATE_TRANSPARENCY",
+        "primary_source": "crt.sh",
+        "evidence_chain": [
+          {
+            "source": "crt.sh",
+            "method": "DiscoveryMethod.CERTIFICATE_TRANSPARENCY",
+            "timestamp": "2025-09-27T16:20:28.245302",
+            "raw_data": {
+              "certificate_id": "12345678",
+              "issuer": "Let's Encrypt",
+              "san_entries": 15
+            },
+            "confidence": 0.88,
+            "verification_status": "unverified"
+          },
+          {
+            "source": "dig_verification",
+            "method": "DiscoveryMethod.DNS_QUERY",
+            "timestamp": "2025-09-27T16:20:28.245516",
+            "raw_data": {
+              "dig_response": "NOERROR",
+              "ip_resolved": "52.85.83.116"
+            },
+            "confidence": 0.95,
+            "verification_status": "verified"
+          }
+        ],
+        "confidence_score": 0.98,
+        "confidence_level": "verified",
+        "verification_attempts": 1,
+        "last_verified": "2025-09-27T16:20:28.245515",
+        "first_seen": "2025-09-27T16:20:28.245310",
+        "last_seen": "2025-09-27T16:20:28.245311",
+        "discovery_count": 1,
+        "related_discoveries": [
+          "461e583c7fe5",
+          "c1cbe1e80051"
+        ],
+        "risk_score": 2.7120000000000006,
+        "risk_rationale": "Additional subdomain expands attack surface",
+        "technical_details": {
+          "certificate_id": "12345678",
+          "issuer": "Let's Encrypt",
+          "san_entries": 15
+        },
+        "context": {
+          "relationship_461e583c7fe5": "same_infrastructure",
+          "relationship_c1cbe1e80051": "api_relationship"
+        }
+      },
+      {
+        "id": "e4e6b0684142",
+        "target": "perforce.com",
+        "finding_type": "subdomain",
+        "finding_value": "admin.perforce.com",
+        "description": "Discovered subdomain 'admin.perforce.com' using dns_bruteforce",
+        "discovery_method": "DiscoveryMethod.DNS_BRUTEFORCE",
+        "primary_source": "subfinder",
+        "evidence_chain": [
+          {
+            "source": "subfinder",
+            "method": "DiscoveryMethod.DNS_BRUTEFORCE",
+            "timestamp": "2025-09-27T16:20:28.245324",
+            "raw_data": {
+              "wordlist": "common.txt",
+              "response_time": "0.234s",
+              "status": "NXDOMAIN"
+            },
+            "confidence": 0.75,
+            "verification_status": "unverified"
+          }
+        ],
+        "confidence_score": 0.75,
+        "confidence_level": "high",
+        "verification_attempts": 0,
+        "last_verified": null,
+        "first_seen": "2025-09-27T16:20:28.245329",
+        "last_seen": "2025-09-27T16:20:28.245330",
+        "discovery_count": 1,
+        "related_discoveries": [
+          "461e583c7fe5"
+        ],
+        "risk_score": 2.4000000000000004,
+        "risk_rationale": "Additional subdomain expands attack surface",
+        "technical_details": {
+          "wordlist": "common.txt",
+          "response_time": "0.234s",
+          "status": "NXDOMAIN"
+        },
+        "context": {
+          "relationship_461e583c7fe5": "same_infrastructure"
+        }
+      },
+      {
+        "id": "9c01dd7a7de7",
+        "target": "perforce.com",
+        "finding_type": "subdomain",
+        "finding_value": "dev.perforce.com",
+        "description": "Discovered subdomain 'dev.perforce.com' from Certificate Transparency logs",
+        "discovery_method": "DiscoveryMethod.CERTIFICATE_TRANSPARENCY",
+        "primary_source": "crt.sh",
+        "evidence_chain": [
+          {
+            "source": "crt.sh",
+            "method": "DiscoveryMethod.CERTIFICATE_TRANSPARENCY",
+            "timestamp": "2025-09-27T16:20:28.245339",
+            "raw_data": {
+              "certificate_id": "87654321",
+              "issuer": "DigiCert",
+              "valid_from": "2024-01-01"
+            },
+            "confidence": 0.9,
+            "verification_status": "unverified"
+          }
+        ],
+        "confidence_score": 0.9,
+        "confidence_level": "verified",
+        "verification_attempts": 0,
+        "last_verified": null,
+        "first_seen": "2025-09-27T16:20:28.245344",
+        "last_seen": "2025-09-27T16:20:28.245344",
+        "discovery_count": 1,
+        "related_discoveries": [],
+        "risk_score": 2.7600000000000007,
+        "risk_rationale": "Additional subdomain expands attack surface",
+        "technical_details": {
+          "certificate_id": "87654321",
+          "issuer": "DigiCert",
+          "valid_from": "2024-01-01"
+        },
+        "context": {}
+      },
+      {
+        "id": "30a28411b309",
+        "target": "perforce.com",
+        "finding_type": "subdomain",
+        "finding_value": "support.perforce.com",
+        "description": "Discovered subdomain 'support.perforce.com' using search_engine",
+        "discovery_method": "DiscoveryMethod.SEARCH_ENGINE",
+        "primary_source": "google",
+        "evidence_chain": [
+          {
+            "source": "google",
+            "method": "DiscoveryMethod.SEARCH_ENGINE",
+            "timestamp": "2025-09-27T16:20:28.245352",
+            "raw_data": {
+              "search_query": "site:perforce.com",
+              "result_count": 1247,
+              "page_rank": 8
+            },
+            "confidence": 0.7,
+            "verification_status": "unverified"
+          }
+        ],
+        "confidence_score": 0.7,
+        "confidence_level": "high",
+        "verification_attempts": 0,
+        "last_verified": null,
+        "first_seen": "2025-09-27T16:20:28.245356",
+        "last_seen": "2025-09-27T16:20:28.245357",
+        "discovery_count": 1,
+        "related_discoveries": [],
+        "risk_score": 2.2800000000000002,
+        "risk_rationale": "Additional subdomain expands attack surface",
+        "technical_details": {
+          "search_query": "site:perforce.com",
+          "result_count": 1247,
+          "page_rank": 8
+        },
+        "context": {}
+      },
+      {
+        "id": "657f5eab1fdc",
+        "target": "perforce.com",
+        "finding_type": "subdomain",
+        "finding_value": "docs.perforce.com",
+        "description": "Discovered subdomain 'docs.perforce.com' during web content crawling",
+        "discovery_method": "DiscoveryMethod.WEB_CRAWLING",
+        "primary_source": "katana",
+        "evidence_chain": [
+          {
+            "source": "katana",
+            "method": "DiscoveryMethod.WEB_CRAWLING",
+            "timestamp": "2025-09-27T16:20:28.245365",
+            "raw_data": {
+              "discovered_via": "link_following",
+              "parent_url": "perforce.com/help",
+              "depth": 2
+            },
+            "confidence": 0.85,
+            "verification_status": "unverified"
+          }
+        ],
+        "confidence_score": 0.85,
+        "confidence_level": "high",
+        "verification_attempts": 0,
+        "last_verified": null,
+        "first_seen": "2025-09-27T16:20:28.245369",
+        "last_seen": "2025-09-27T16:20:28.245370",
+        "discovery_count": 1,
+        "related_discoveries": [],
+        "risk_score": 2.6400000000000006,
+        "risk_rationale": "Additional subdomain expands attack surface",
+        "technical_details": {
+          "discovered_via": "link_following",
+          "parent_url": "perforce.com/help",
+          "depth": 2
+        },
+        "context": {}
+      },
+      {
+        "id": "03b56ab7ff38",
+        "target": "perforce.com",
+        "finding_type": "port",
+        "finding_value": "80/HTTP",
+        "description": "Discovered port '80/HTTP' via network port scanning",
+        "discovery_method": "DiscoveryMethod.PORT_SCAN",
+        "primary_source": "naabu",
+        "evidence_chain": [
+          {
+            "source": "naabu",
+            "method": "DiscoveryMethod.PORT_SCAN",
+            "timestamp": "2025-09-27T16:20:28.245381",
+            "raw_data": {
+              "port": 80,
+              "service": "HTTP",
+              "banner": "nginx/1.18.0",
+              "response_time": "0.045s"
+            },
+            "confidence": 0.95,
+            "verification_status": "unverified"
+          }
+        ],
+        "confidence_score": 0.95,
+        "confidence_level": "verified",
+        "verification_attempts": 0,
+        "last_verified": null,
+        "first_seen": "2025-09-27T16:20:28.245385",
+        "last_seen": "2025-09-27T16:20:28.245386",
+        "discovery_count": 1,
+        "related_discoveries": [],
+        "risk_score": 3.84,
+        "risk_rationale": "Open port provides potential entry point",
+        "technical_details": {
+          "port": 80,
+          "service": "HTTP",
+          "banner": "nginx/1.18.0",
+          "response_time": "0.045s"
+        },
+        "context": {}
+      },
+      {
+        "id": "c372d4cd46cd",
+        "target": "perforce.com",
+        "finding_type": "port",
+        "finding_value": "443/HTTPS",
+        "description": "Discovered port '443/HTTPS' via network port scanning",
+        "discovery_method": "DiscoveryMethod.PORT_SCAN",
+        "primary_source": "naabu",
+        "evidence_chain": [
+          {
+            "source": "naabu",
+            "method": "DiscoveryMethod.PORT_SCAN",
+            "timestamp": "2025-09-27T16:20:28.245395",
+            "raw_data": {
+              "port": 443,
+              "service": "HTTPS",
+              "ssl_version": "TLSv1.3",
+              "cipher": "ECDHE-RSA-AES256-GCM-SHA384"
+            },
+            "confidence": 0.95,
+            "verification_status": "unverified"
+          }
+        ],
+        "confidence_score": 0.95,
+        "confidence_level": "verified",
+        "verification_attempts": 0,
+        "last_verified": null,
+        "first_seen": "2025-09-27T16:20:28.245398",
+        "last_seen": "2025-09-27T16:20:28.245399",
+        "discovery_count": 1,
+        "related_discoveries": [],
+        "risk_score": 3.84,
+        "risk_rationale": "Open port provides potential entry point",
+        "technical_details": {
+          "port": 443,
+          "service": "HTTPS",
+          "ssl_version": "TLSv1.3",
+          "cipher": "ECDHE-RSA-AES256-GCM-SHA384"
+        },
+        "context": {}
+      },
+      {
+        "id": "5afc7e3fb29c",
+        "target": "perforce.com",
+        "finding_type": "port",
+        "finding_value": "22/SSH",
+        "description": "Discovered port '22/SSH' via network port scanning",
+        "discovery_method": "DiscoveryMethod.PORT_SCAN",
+        "primary_source": "naabu",
+        "evidence_chain": [
+          {
+            "source": "naabu",
+            "method": "DiscoveryMethod.PORT_SCAN",
+            "timestamp": "2025-09-27T16:20:28.245407",
+            "raw_data": {
+              "port": 22,
+              "service": "SSH",
+              "banner": "OpenSSH_8.9p1",
+              "key_type": "rsa"
+            },
+            "confidence": 0.88,
+            "verification_status": "unverified"
+          }
+        ],
+        "confidence_score": 0.88,
+        "confidence_level": "high",
+        "verification_attempts": 0,
+        "last_verified": null,
+        "first_seen": "2025-09-27T16:20:28.245411",
+        "last_seen": "2025-09-27T16:20:28.245412",
+        "discovery_count": 1,
+        "related_discoveries": [],
+        "risk_score": 3.6160000000000005,
+        "risk_rationale": "Open port provides potential entry point",
+        "technical_details": {
+          "port": 22,
+          "service": "SSH",
+          "banner": "OpenSSH_8.9p1",
+          "key_type": "rsa"
+        },
+        "context": {}
+      },
+      {
+        "id": "432c31d1df34",
+        "target": "perforce.com",
+        "finding_type": "port",
+        "finding_value": "25/SMTP",
+        "description": "Discovered port '25/SMTP' via network port scanning",
+        "discovery_method": "DiscoveryMethod.PORT_SCAN",
+        "primary_source": "naabu",
+        "evidence_chain": [
+          {
+            "source": "naabu",
+            "method": "DiscoveryMethod.PORT_SCAN",
+            "timestamp": "2025-09-27T16:20:28.245419",
+            "raw_data": {
+              "port": 25,
+              "service": "SMTP",
+              "banner": "Postfix smtpd",
+              "response": "220 mail.perforce.com"
+            },
+            "confidence": 0.82,
+            "verification_status": "unverified"
+          }
+        ],
+        "confidence_score": 0.82,
+        "confidence_level": "high",
+        "verification_attempts": 0,
+        "last_verified": null,
+        "first_seen": "2025-09-27T16:20:28.245422",
+        "last_seen": "2025-09-27T16:20:28.245423",
+        "discovery_count": 1,
+        "related_discoveries": [],
+        "risk_score": 3.4240000000000004,
+        "risk_rationale": "Open port provides potential entry point",
+        "technical_details": {
+          "port": 25,
+          "service": "SMTP",
+          "banner": "Postfix smtpd",
+          "response": "220 mail.perforce.com"
+        },
+        "context": {}
+      },
+      {
+        "id": "d21b205acd4b",
+        "target": "perforce.com",
+        "finding_type": "vulnerability",
+        "finding_value": "Missing Security Headers",
+        "description": "Discovered vulnerability 'Missing Security Headers' through vulnerability assessment",
+        "discovery_method": "DiscoveryMethod.VULNERABILITY_SCAN",
+        "primary_source": "nuclei",
+        "evidence_chain": [
+          {
+            "source": "nuclei",
+            "method": "DiscoveryMethod.VULNERABILITY_SCAN",
+            "timestamp": "2025-09-27T16:20:28.245433",
+            "raw_data": {
+              "severity": "medium",
+              "missing_headers": [
+                "X-Content-Type-Options",
+                "X-Frame-Options"
+              ],
+              "url_tested": "https://perforce.com",
+              "response_code": 200
+            },
+            "confidence": 0.8,
+            "verification_status": "unverified"
+          }
+        ],
+        "confidence_score": 0.8,
+        "confidence_level": "high",
+        "verification_attempts": 0,
+        "last_verified": null,
+        "first_seen": "2025-09-27T16:20:28.245437",
+        "last_seen": "2025-09-27T16:20:28.245438",
+        "discovery_count": 1,
+        "related_discoveries": [],
+        "risk_score": 6.720000000000001,
+        "risk_rationale": "Security vulnerability requires immediate attention",
+        "technical_details": {
+          "severity": "medium",
+          "missing_headers": [
+            "X-Content-Type-Options",
+            "X-Frame-Options"
+          ],
+          "url_tested": "https://perforce.com",
+          "response_code": 200
+        },
+        "context": {}
+      },
+      {
+        "id": "78617949dcb5",
+        "target": "perforce.com",
+        "finding_type": "vulnerability",
+        "finding_value": "SSL Certificate Information Disclosure",
+        "description": "Discovered vulnerability 'SSL Certificate Information Disclosure' through vulnerability assessment",
+        "discovery_method": "DiscoveryMethod.VULNERABILITY_SCAN",
+        "primary_source": "nuclei",
+        "evidence_chain": [
+          {
+            "source": "nuclei",
+            "method": "DiscoveryMethod.VULNERABILITY_SCAN",
+            "timestamp": "2025-09-27T16:20:28.245446",
+            "raw_data": {
+              "severity": "low",
+              "certificate_details": "Subject Alternative Names exposed",
+              "san_count": 15,
+              "issuer": "Let's Encrypt"
+            },
+            "confidence": 0.75,
+            "verification_status": "unverified"
+          }
+        ],
+        "confidence_score": 0.75,
+        "confidence_level": "high",
+        "verification_attempts": 0,
+        "last_verified": null,
+        "first_seen": "2025-09-27T16:20:28.245450",
+        "last_seen": "2025-09-27T16:20:28.245451",
+        "discovery_count": 1,
+        "related_discoveries": [],
+        "risk_score": 6.4,
+        "risk_rationale": "Security vulnerability requires immediate attention",
+        "technical_details": {
+          "severity": "low",
+          "certificate_details": "Subject Alternative Names exposed",
+          "san_count": 15,
+          "issuer": "Let's Encrypt"
+        },
+        "context": {}
+      },
+      {
+        "id": "51cc267152ca",
+        "target": "perforce.com",
+        "finding_type": "vulnerability",
+        "finding_value": "Directory Listing Enabled",
+        "description": "Discovered vulnerability 'Directory Listing Enabled' through vulnerability assessment",
+        "discovery_method": "DiscoveryMethod.VULNERABILITY_SCAN",
+        "primary_source": "nuclei",
+        "evidence_chain": [
+          {
+            "source": "nuclei",
+            "method": "DiscoveryMethod.VULNERABILITY_SCAN",
+            "timestamp": "2025-09-27T16:20:28.245459",
+            "raw_data": {
+              "severity": "low",
+              "url": "https://api.perforce.com/docs/",
+              "status_code": 200,
+              "directory_entries": 12
+            },
+            "confidence": 0.65,
+            "verification_status": "unverified"
+          }
+        ],
+        "confidence_score": 0.65,
+        "confidence_level": "medium",
+        "verification_attempts": 0,
+        "last_verified": null,
+        "first_seen": "2025-09-27T16:20:28.245463",
+        "last_seen": "2025-09-27T16:20:28.245464",
+        "discovery_count": 1,
+        "related_discoveries": [],
+        "risk_score": 5.76,
+        "risk_rationale": "Security vulnerability requires immediate attention",
+        "technical_details": {
+          "severity": "low",
+          "url": "https://api.perforce.com/docs/",
+          "status_code": 200,
+          "directory_entries": 12
+        },
+        "context": {}
+      },
+      {
+        "id": "c1cbe1e80051",
+        "target": "perforce.com",
+        "finding_type": "endpoint",
+        "finding_value": "/api/v1/",
+        "description": "API endpoint",
+        "discovery_method": "DiscoveryMethod.WEB_CRAWLING",
+        "primary_source": "katana",
+        "evidence_chain": [
+          {
+            "source": "katana",
+            "method": "DiscoveryMethod.WEB_CRAWLING",
+            "timestamp": "2025-09-27T16:20:28.245474",
+            "raw_data": {
+              "response_code": 200,
+              "content_type": "application/json",
+              "api_version": "v1"
+            },
+            "confidence": 0.88,
+            "verification_status": "unverified"
+          }
+        ],
+        "confidence_score": 0.88,
+        "confidence_level": "high",
+        "verification_attempts": 0,
+        "last_verified": null,
+        "first_seen": "2025-09-27T16:20:28.245476",
+        "last_seen": "2025-09-27T16:20:28.245477",
+        "discovery_count": 1,
+        "related_discoveries": [
+          "c6aa612ecf54"
+        ],
+        "risk_score": 2.7120000000000006,
+        "risk_rationale": "Discovery adds to overall attack surface",
+        "technical_details": {
+          "response_code": 200,
+          "content_type": "application/json",
+          "api_version": "v1"
+        },
+        "context": {
+          "relationship_c6aa612ecf54": "api_relationship"
+        }
+      },
+      {
+        "id": "9868d4bc02fa",
+        "target": "perforce.com",
+        "finding_type": "endpoint",
+        "finding_value": "/admin/login",
+        "description": "Admin login page",
+        "discovery_method": "DiscoveryMethod.WEB_CRAWLING",
+        "primary_source": "katana",
+        "evidence_chain": [
+          {
+            "source": "katana",
+            "method": "DiscoveryMethod.WEB_CRAWLING",
+            "timestamp": "2025-09-27T16:20:28.245484",
+            "raw_data": {
+              "response_code": 200,
+              "form_fields": [
+                "username",
+                "password"
+              ],
+              "auth_method": "form_based"
+            },
+            "confidence": 0.85,
+            "verification_status": "unverified"
+          }
+        ],
+        "confidence_score": 0.85,
+        "confidence_level": "high",
+        "verification_attempts": 0,
+        "last_verified": null,
+        "first_seen": "2025-09-27T16:20:28.245487",
+        "last_seen": "2025-09-27T16:20:28.245488",
+        "discovery_count": 1,
+        "related_discoveries": [],
+        "risk_score": 2.6400000000000006,
+        "risk_rationale": "Discovery adds to overall attack surface",
+        "technical_details": {
+          "response_code": 200,
+          "form_fields": [
+            "username",
+            "password"
+          ],
+          "auth_method": "form_based"
+        },
+        "context": {}
+      },
+      {
+        "id": "8a59f2dcf1d8",
+        "target": "perforce.com",
+        "finding_type": "endpoint",
+        "finding_value": "/.well-known/security.txt",
+        "description": "Security contact info",
+        "discovery_method": "DiscoveryMethod.WEB_CRAWLING",
+        "primary_source": "katana",
+        "evidence_chain": [
+          {
+            "source": "katana",
+            "method": "DiscoveryMethod.WEB_CRAWLING",
+            "timestamp": "2025-09-27T16:20:28.245494",
+            "raw_data": {
+              "response_code": 200,
+              "contact": "security@perforce.com",
+              "expires": "2024-12-31"
+            },
+            "confidence": 0.92,
+            "verification_status": "unverified"
+          }
+        ],
+        "confidence_score": 0.92,
+        "confidence_level": "verified",
+        "verification_attempts": 0,
+        "last_verified": null,
+        "first_seen": "2025-09-27T16:20:28.245497",
+        "last_seen": "2025-09-27T16:20:28.245498",
+        "discovery_count": 1,
+        "related_discoveries": [],
+        "risk_score": 2.8080000000000007,
+        "risk_rationale": "Discovery adds to overall attack surface",
+        "technical_details": {
+          "response_code": 200,
+          "contact": "security@perforce.com",
+          "expires": "2024-12-31"
+        },
+        "context": {}
+      }
+    ],
+    "methodology_explanations": {
+      "dns_query": "Direct DNS queries to authoritative servers",
+      "certificate_transparency": "Public SSL certificate transparency logs",
+      "dns_bruteforce": "Dns Bruteforce",
+      "search_engine": "Search Engine",
+      "web_crawling": "Automated web content discovery and analysis",
+      "port_scan": "Network service discovery through port scanning",
+      "vulnerability_scan": "Security vulnerability pattern matching"
+    },
+    "risk_calculation_details": {},
+    "tool_configurations": {},
+    "data_quality_metrics": {
+      "total_discoveries": 16,
+      "verified_discoveries": 2,
+      "verification_rate": 12.5,
+      "multi_source_discoveries": 2,
+      "multi_source_rate": 12.5,
+      "average_evidence_per_discovery": 1.1875
+    }
+  }
+}
