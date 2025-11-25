@@ -84,7 +84,18 @@ jobs:
         if (Test-Path backend/requirements.txt) { python -m pip install -r backend/requirements.txt }
 
     - name: Compile/check Python files
-      run: python -m compileall backend/scr
+      shell: pwsh
+      run: |
+        python -V
+        python -m compileall backend/scr 2>&1 | Tee-Object -FilePath compile.log
+        if ($LASTEXITCODE -ne 0) { Get-Content compile.log; exit 1 }
+
+    - name: Upload compile log
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: compile-log-windows-3.11
+        path: compile.log
 
     - name: Run quick scanner on test input
       run: python backend/scr/core.py scan --debug --path backend/scr/test_input
