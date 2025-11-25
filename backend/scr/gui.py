@@ -58,6 +58,8 @@ if HAVE_TK:
     class RagnarokGUI(tk.Tk):
         def __init__(self):
             super().__init__()
+            # Hide main window until splash completes
+            self.withdraw()
             self.title('Ragnarok Scanner')
             self.geometry('1200x750')
             self.settings = read_settings()
@@ -84,9 +86,95 @@ if HAVE_TK:
             self.text_secondary = '#7d8590'
             
             self.configure(bg=self.bg_dark)
-            self.create_widgets()
-            self.setup_background()
-            self.bind('<Configure>', self.on_resize)
+            # Show splash first
+            try:
+                self.show_splash_and_then_init()
+            except Exception:
+                # Fallback directly to main UI
+                self.create_widgets()
+                self.setup_background()
+                self.bind('<Configure>', self.on_resize)
+
+        def show_splash_and_then_init(self):
+            if not HAVE_PIL or not BG_IMAGE.exists():
+                # No splash; init immediately
+                self.create_widgets()
+                self.setup_background()
+                self.bind('<Configure>', self.on_resize)
+                self.deiconify()
+                return
+
+            # Compose splash image 800x600 with rounded edges and overlay text
+            W, H = 800, 600
+            img = Image.open(str(BG_IMAGE)).convert('RGBA').resize((W, H), Image.Resampling.LANCZOS)
+            # Dark overlay for readability
+            overlay = Image.new('RGBA', (W, H), (0, 0, 0, 160))
+            img = Image.alpha_composite(img, overlay)
+
+            # Rounded mask
+            radius = 36
+            mask = Image.new('L', (W, H), 0)
+            d = ImageDraw.Draw(mask)
+            d.rounded_rectangle([(0, 0), (W, H)], radius=radius, fill=255)
+            img.putalpha(mask)
+
+            # Text overlay: title, version/creator, disclaimer
+            draw = ImageDraw.Draw(img)
+            try:
+                # Use default fonts; PIL ImageFont truetype is optional
+                from PIL import ImageFont
+                title_font = ImageFont.truetype("arial.ttf", 36)
+                sub_font = ImageFont.truetype("arial.ttf", 18)
+            except Exception:
+                title_font = None
+                sub_font = None
+            title = "⚡ RAGNAROK SCANNER"
+            creator = "Version: v1 • Creator: CptSyphilis"
+            disclaimer = (
+                "Warning: Encryption can permanently alter files.\n"
+                "Ensure backups and verify sources before proceeding."
+            )
+            # Draw centered title and text
+            def _draw_text_center(y, text, font, fill=(230, 237, 243, 255)):
+                # Approximate centering without font metrics
+                x = W // 2
+                draw.text((x, y), text, font=font, fill=fill, anchor='mm')
+
+            _draw_text_center(H//2 - 120, title, title_font)
+            _draw_text_center(H//2 - 70, creator, sub_font, fill=(136, 146, 156, 255))
+            _draw_text_center(H//2, disclaimer, sub_font, fill=(248, 81, 73, 255))
+
+            splash_img = ImageTk.PhotoImage(img)
+
+            # Create borderless splash window
+            splash = tk.Toplevel(self)
+            splash.overrideredirect(True)
+            splash.config(bg=self.bg_dark)
+            # Center on screen
+            sw = splash.winfo_screenwidth()
+            sh = splash.winfo_screenheight()
+            x = (sw - W) // 2
+            y = (sh - H) // 2
+            splash.geometry(f"{W}x{H}+{x}+{y}")
+
+            lbl = tk.Label(splash, image=splash_img, bg=self.bg_dark)
+            lbl.image = splash_img  # keep reference
+            lbl.pack(fill='both', expand=True)
+
+            # Dismiss on click or after timeout
+            def _dismiss(*_):
+                try:
+                    splash.destroy()
+                except Exception:
+                    pass
+                # Initialize main UI and show
+                self.create_widgets()
+                self.setup_background()
+                self.bind('<Configure>', self.on_resize)
+                self.deiconify()
+
+            lbl.bind('<Button-1>', _dismiss)
+            splash.after(2000, _dismiss)
 
         def create_widgets(self):
             # Left sidebar
