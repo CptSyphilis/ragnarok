@@ -202,9 +202,9 @@ func main() {
 	}
 
 	if authToken == "" {
-		fmt.Println("Warning: No GitHub token provided. API rate limits will be strict.")
-		fmt.Println("Set GITHUB_TOKEN (or GH_TOKEN) env var or use -token flag.")
+		fmt.Println("GitHub token required. Set GITHUB_TOKEN (or GH_TOKEN) env var or use -token flag.")
 		fmt.Println("If you use GitHub CLI, run: $env:GITHUB_TOKEN = (gh auth token)")
+		os.Exit(1)
 	}
 
 	ctx := context.Background()
