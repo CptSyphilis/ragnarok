@@ -38,7 +38,7 @@ jobs:
         set -euxo pipefail
         python -V
         python -m pip freeze | head -n 200
-        python -m compileall -v backend/scr
+        python -m compileall backend/scr
         ls -R backend/scr | head -n 200
 
     - name: Run quick scanner on test input
