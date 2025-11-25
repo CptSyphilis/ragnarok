@@ -1,0 +1,7 @@
+{
+  "signatures": [
+    "MALWARE_SIGNATURE_EXAMPLE",
+    "suspicious_function_call()",
+    "evil_payload"
+  ]
+}
