@@ -26,7 +26,10 @@ DEBUG = False
 
 DEFAULT_SIG_FILE = Path(__file__).with_name(SIGNATURES_FILENAME)
 LOG_DIR = Path(__file__).with_name(LOG_DIRNAME)
-from pathmanager import LOGS_DIR, SECURE_DIR
+try:
+    from .pathmanager import LOGS_DIR, SECURE_DIR
+except ImportError:
+    from pathmanager import LOGS_DIR, SECURE_DIR
 
 # load settings if present
 try:

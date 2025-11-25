@@ -4,10 +4,9 @@ from pathlib import Path
 
 
 def test_scan_writes_report(tmp_path):
-    # Ensure backend/scr is importable
+    # Import from backend.scr package
+    from backend.scr import core
     scr_dir = Path('backend/scr').resolve()
-    sys.path.insert(0, str(scr_dir))
-    import core
 
     # Load signatures and run a scan against the provided test_input
     sigs = core.load_signatures(scr_dir / 'signatures.json')

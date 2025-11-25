@@ -17,8 +17,12 @@ _SCR_DIR = Path(__file__).parent
 if str(_SCR_DIR) not in sys.path:
     sys.path.insert(0, str(_SCR_DIR))
 
-from pathmanager import SECURE_DIR
-from config_path import get_config_path
+try:
+    from .pathmanager import SECURE_DIR
+    from .config_path import get_config_path
+except ImportError:
+    from pathmanager import SECURE_DIR
+    from config_path import get_config_path
 
 # Prefer user-configured keystore location (outside repo) when available
 _config_dir = get_config_path()
