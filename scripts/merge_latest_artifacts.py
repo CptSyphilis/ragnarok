@@ -1,17 +1,23 @@
-"""Merge only the most recent scan and quarantine artifacts into a summary.
+"""Merge artifacts with selectable strategies.
 
-Usage:
-    python scripts/merge_latest_artifacts.py
+Strategies:
+  - latest: pick the single most recent scan and quarantine artifact (default)
+  - prefer-version: pick the most recent artifact from a preferred Python version (e.g. 3.12)
+  - per-version: pick the most recent artifact per-version and combine into a short summary
 
-Outputs:
-    - artifacts/merged_scan_summary_latest.json
-    - artifacts/merged_scan_summary_latest.md
+Usage examples:
+  python scripts/merge_latest_artifacts.py --strategy latest
+  python scripts/merge_latest_artifacts.py --strategy prefer-version --version 3.12
+  python scripts/merge_latest_artifacts.py --strategy per-version --dedupe
 """
 from pathlib import Path
 import json
 import re
+import argparse
+from collections import defaultdict
 
 ART = Path(__file__).parent.parent / 'artifacts'
+
 
 def load_json(p: Path):
     try:
@@ -26,7 +32,6 @@ def load_json(p: Path):
 
 
 def timestamp_key(d: dict):
-    # expects keys like 20251125T191838Z
     t = d.get('timestamp') if isinstance(d, dict) else None
     if not t:
         return ''
@@ -54,63 +59,134 @@ def gather_scan_info(p, d):
     return dict(artifact=str(p), timestamp=d.get('timestamp'), matches_count=len(matches), files=files, signatures=sigs)
 
 
-def main():
+def pick_by_strategy(strategy, prefer_version=None):
     scan_files = sorted(ART.rglob('scan_*.json'))
     q_files = sorted(ART.rglob('quarantine_encrypt_*.json'))
 
+    if strategy == 'latest':
+        latest_scan = find_latest(scan_files)
+        latest_q = find_latest(q_files)
+        return {'scans': [latest_scan] if latest_scan else [], 'quarantines': [latest_q] if latest_q else []}
+
+    if strategy == 'prefer-version' and prefer_version:
+        # prefer artifacts under directories that contain the version string
+        s_candidates = [p for p in scan_files if prefer_version in str(p.parent)]
+        q_candidates = [p for p in q_files if prefer_version in str(p.parent)]
+        latest_scan = find_latest(s_candidates) if s_candidates else find_latest(scan_files)
+        latest_q = find_latest(q_candidates) if q_candidates else find_latest(q_files)
+        return {'scans': [latest_scan] if latest_scan else [], 'quarantines': [latest_q] if latest_q else []}
+
+    if strategy == 'per-version':
+        # group by containing directory name (e.g., scan-logs-3.10) and pick latest per group
+        scans_by_group = defaultdict(list)
+        for p in scan_files:
+            group = p.parent.name
+            scans_by_group[group].append(p)
+        q_by_group = defaultdict(list)
+        for p in q_files:
+            group = p.parent.name
+            q_by_group[group].append(p)
+
+        scans = []
+        for group, plist in scans_by_group.items():
+            latest = find_latest(sorted(plist))
+            if latest:
+                scans.append(latest)
+
+        quars = []
+        for group, plist in q_by_group.items():
+            latest = find_latest(sorted(plist))
+            if latest:
+                quars.append(latest)
+
+        return {'scans': scans, 'quarantines': quars}
+
+    # fallback
     latest_scan = find_latest(scan_files)
     latest_q = find_latest(q_files)
+    return {'scans': [latest_scan] if latest_scan else [], 'quarantines': [latest_q] if latest_q else []}
 
-    result = {
-        'generated_at': '',
-        'latest_scan': None,
-        'latest_quarantine': None,
-    }
 
-    if latest_scan:
-        p, d = latest_scan
+def merge_selected(selected, dedupe=False, out_json=None, out_md=None):
+    result = {'generated_at': '', 'scans': [], 'quarantine_summary': {}}
+    sig_counts = defaultdict(int)
+    files_set = set()
+
+    scans = selected.get('scans', [])
+    quarantines = selected.get('quarantines', [])
+
+    for item in scans:
+        if not item:
+            continue
+        p, d = item
         info = gather_scan_info(p, d)
-        result['latest_scan'] = info
-        result['generated_at'] = d.get('timestamp')
+        result['scans'].append(info)
+        for s in info.get('signatures', []):
+            sig_counts[s] += 1
+        for f in info.get('files', []):
+            files_set.add(f)
+        if not result['generated_at']:
+            result['generated_at'] = info.get('timestamp')
 
-    if latest_q:
-        p, d = latest_q
-        result['latest_quarantine'] = {
-            'artifact': str(p),
-            'timestamp': d.get('timestamp'),
-            'matches': d.get('matches'),
-            'encrypted': d.get('encrypted'),
-            'entries': d.get('entries')
-        }
+    q_summary = {'total_quarantine_artifacts': 0, 'total_quarantined_entries': 0, 'total_encrypted': 0, 'quarantines': []}
+    for item in quarantines:
+        if not item:
+            continue
+        p, d = item
+        q_summary['total_quarantine_artifacts'] += 1
+        q_summary['total_quarantined_entries'] += d.get('matches', 0) or 0
+        q_summary['total_encrypted'] += d.get('encrypted', 0) or 0
+        q_summary['quarantines'].append({'artifact': str(p), 'timestamp': d.get('timestamp'), 'matches': d.get('matches'), 'encrypted': d.get('encrypted')})
         if not result['generated_at']:
             result['generated_at'] = d.get('timestamp')
 
-    out_json = ART / 'merged_scan_summary_latest.json'
-    out_md = ART / 'merged_scan_summary_latest.md'
+    result['quarantine_summary'] = q_summary
+    result['unique_files'] = sorted(files_set)
+    result['signatures'] = dict(sorted(sig_counts.items(), key=lambda x: -x[1]))
+
+    # write outputs
+    out_json = out_json or (ART / 'merged_scan_summary_latest.json')
+    out_md = out_md or (ART / 'merged_scan_summary_latest.md')
     out_json.write_text(json.dumps(result, indent=2), encoding='utf-8')
 
-    # write human readable
-    md_lines = [f"# Merged Latest Scan Summary\n\nGenerated: {result.get('generated_at') or 'unknown'}\n\n"]
-    if result['latest_scan']:
-        s = result['latest_scan']
-        md_lines.append('## Latest Scan\n')
-        md_lines.append(f"- Artifact: `{s['artifact']}`\n")
-        md_lines.append(f"- Timestamp: `{s['timestamp']}`\n")
-        md_lines.append(f"- Matches: {s['matches_count']}\n")
-        md_lines.append(f"- Files: {', '.join(s['files']) or 'none'}\n")
-        md_lines.append(f"- Signatures: {', '.join(s['signatures']) or 'none'}\n")
+    md_lines = [f"# Merged Scan Summary\n\nGenerated: {result.get('generated_at') or 'unknown'}\n\n"]
+    md_lines.append(f"- Total selected scan artifacts: {len(result['scans'])}\n")
+    md_lines.append(f"- Total quarantine artifacts: {q_summary['total_quarantine_artifacts']}\n")
+    md_lines.append(f"- Unique matched files: {', '.join(result.get('unique_files') or []) or 'none'}\n\n")
+    if result.get('signatures'):
+        md_lines.append('## Signatures (count)\n')
+        for sig, cnt in result['signatures'].items():
+            md_lines.append(f"- `{sig}`: {cnt}\n")
 
-    if result['latest_quarantine']:
-        q = result['latest_quarantine']
-        md_lines.append('\n## Latest Quarantine\n')
-        md_lines.append(f"- Artifact: `{q['artifact']}`\n")
-        md_lines.append(f"- Timestamp: `{q['timestamp']}`\n")
-        md_lines.append(f"- Matches: {q.get('matches')}\n")
-        md_lines.append(f"- Encrypted: {q.get('encrypted')}\n")
-        md_lines.append(f"- Entries: {len(q.get('entries') or [])}\n")
+    md_lines.append('\n## Selected Scans\n')
+    for s in result['scans']:
+        md_lines.append(f"- `{s['artifact']}` — {s['matches_count']} matches (timestamp `{s['timestamp']}`)\n")
+
+    md_lines.append('\n## Selected Quarantines\n')
+    for q in q_summary['quarantines']:
+        md_lines.append(f"- `{q['artifact']}` — matches: {q.get('matches')} encrypted: {q.get('encrypted')}\n")
 
     out_md.write_text('\n'.join(md_lines), encoding='utf-8')
+    return out_json, out_md
+
+
+def parse_args():
+    p = argparse.ArgumentParser()
+    p.add_argument('--strategy', choices=['latest', 'prefer-version', 'per-version'], default='latest')
+    p.add_argument('--version', help='Preferred version string to match in artifact paths (e.g. 3.12)')
+    p.add_argument('--dedupe', action='store_true', help='Deduplicate signatures/files across selected runs')
+    p.add_argument('--out-prefix', help='Output filename prefix under artifacts/', default='merged_scan_summary_latest')
+    return p.parse_args()
+
+
+def main():
+    args = parse_args()
+    selected = pick_by_strategy(args.strategy, prefer_version=args.version)
+    out_json, out_md = merge_selected(selected, dedupe=args.dedupe,
+                                      out_json=ART / (args.out_prefix + '.json'),
+                                      out_md=ART / (args.out_prefix + '.md'))
     print('Wrote', out_json, out_md)
+
 
 if __name__ == '__main__':
     main()
