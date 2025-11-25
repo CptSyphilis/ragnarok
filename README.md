@@ -46,11 +46,59 @@ Ragnarok is a minimal proof-of-concept malware scanner and supporting tools. It 
 
 ## Usage
 
+### Linux / macOS (Bash)
+
 Debug scan:
 
 ```bash
 python3 backend/scr/core.py scan --debug --path .
 ```
+
+Update signatures:
+
+```bash
+python3 backend/scr/signatures_updater.py /path/to/signatures.txt --merge
+```
+
+Scheduler worker:
+
+```bash
+python3 backend/scr/scheduler_worker.py
+```
+
+Scheduler with polling interval:
+
+```bash
+python3 backend/scr/scheduler_worker.py --poll 30
+```
+
+### Windows (PowerShell)
+
+Debug scan:
+
+```powershell
+python backend/scr/core.py scan --debug --path .
+```
+
+Update signatures:
+
+```powershell
+python backend/scr/signatures_updater.py C:\path\to\signatures.txt --merge
+```
+
+Scheduler worker:
+
+```powershell
+python backend/scr/scheduler_worker.py
+```
+
+Scheduler with polling interval:
+
+```powershell
+python backend/scr/scheduler_worker.py --poll 30
+```
+
+### Additional Operations (cross-platform)
 
 Encrypt:
 
@@ -64,28 +112,10 @@ Decrypt:
 python3 backend/scr/lettkrypt_cli.py decrypt -w PASSWORD
 ```
 
-Update signatures:
-
-```bash
-python3 backend/scr/signatures_updater.py /path/to/signatures.txt --merge
-```
-
 Scan and delete (DANGEROUS):
 
 ```bash
 python3 backend/scr/core.py scan --delete --yes --path /path/to/scan
-```
-
-Scheduler worker:
-
-```bash
-python3 backend/scr/scheduler_worker.py
-```
-
-With polling interval:
-
-```bash
-python3 backend/scr/scheduler_worker.py --poll 30
 ```
 
 Auto signature fetch:
