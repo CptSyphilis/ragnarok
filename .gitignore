@@ -51,7 +51,6 @@ installer/*.exe
 *.log
 TEST_RUNS.md
 intro.md
-backend/scr/signatures.json
 backend/scr/settings.json
 backend/scr/quarantine/
 backend/scr/schedules.json
