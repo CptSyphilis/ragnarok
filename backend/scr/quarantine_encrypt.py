@@ -52,6 +52,10 @@ def run_quarantine_encrypt(target: str, password: str, dry: bool = False, logger
 
     entries = []
 
+    logger(f"Found {len(matches)} match(es):")
+    for mm in matches:
+        logger(str(mm))
+
     for m in matches:
         src = Path(m['file'])
         if not src.exists():

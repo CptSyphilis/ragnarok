@@ -16,9 +16,16 @@ def test_quarantine_encrypt_flow(tmp_path):
     tmp_path.mkdir(parents=True, exist_ok=True)
     test_file.write_bytes(content)
 
+    # Ensure any existing keystore won't block test (tests control their own keystore)
+    try:
+        if encrypter.KEYSTORE_PATH.exists():
+            encrypter.KEYSTORE_PATH.unlink()
+    except Exception:
+        pass
+
     # run quarantine and encrypt
     password = 'testpassword'
-    report = quarantine_encrypt.run_quarantine_encrypt(str(tmp_path), password, dry=False, logger=lambda *a, **k: None)
+    report = quarantine_encrypt.run_quarantine_encrypt(str(tmp_path), password, dry=False, logger=print)
     assert report.get('matches', 0) >= 1
 
     # find encrypted file and attempt decryption
