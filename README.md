@@ -36,7 +36,7 @@ The project consists of:
 
 | Directory   | Description                                      |
 |-------------|--------------------------------------------------|
-| `backend/`  | Python scripts at `backend/scr/core.py`          |
+| `backend/`  | Python scripts including core scanning functionality at `backend/scr/` |
 | `frontend/` | Static demo files (HTML, CSS, JavaScript)        |
 | `installer/`| Inno Setup installer scripts (see [installer/README.md](installer/README.md)) |
 | `assets/`   | Project assets                                   |
@@ -113,7 +113,7 @@ Run the scheduler worker for automated scanning:
 python3 backend/scr/scheduler_worker.py
 ```
 
-With a custom polling interval:
+Optionally, specify a custom polling interval (in seconds):
 
 ```bash
 python3 backend/scr/scheduler_worker.py --poll 30
