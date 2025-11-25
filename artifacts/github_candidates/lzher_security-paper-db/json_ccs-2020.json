@@ -1226,4 +1226,388 @@
   {
     "title": "RTFM! Automatic Assumption Discovery and Verification Derivation from Library Document for API Misuse Detection",
     "author": "Lv, Tao and Li, Ruishi and Yang, Yi and Chen, Kai and Liao, Xiaojing and Wang, XiaoFeng and Hu, Peiwei and Xing, Luyi",
-    "abstract": "To use library APIs, a developer is supposed to follow guidance and respect some constraints, which we call integration assumptions (IAs). Violations of these assumptions can have serious consequences, introducing security-critical flaws such as use-after-free, NULL-dereference, and authentication errors. Analyzing a program for compliance with IAs involves significant effort and needs to be automated. A promising direction is to automatically recover IAs from a library document using Natural Language Processing (NLP) and then verify their consistency with the ways APIs are used in a program through code analysis. However, a practical solution along this line needs to overcome several key challenges, particularly the discovery of IAs fro
+    "abstract": "To use library APIs, a developer is supposed to follow guidance and respect some constraints, which we call integration assumptions (IAs). Violations of these assumptions can have serious consequences, introducing security-critical flaws such as use-after-free, NULL-dereference, and authentication errors. Analyzing a program for compliance with IAs involves significant effort and needs to be automated. A promising direction is to automatically recover IAs from a library document using Natural Language Processing (NLP) and then verify their consistency with the ways APIs are used in a program through code analysis. However, a practical solution along this line needs to overcome several key challenges, particularly the discovery of IAs from loosely formatted documents and interpretation of their informal descriptions to identify complicated constraints (e.g., data-/control-flow relations between different APIs).In this paper, we present a new technique for automated assumption discovery and verification derivation from library documents. Our approach, called Advance, utilizes a suite of innovations to address those challenges. More specifically, we leverage the observation that IAs tend to express a strong sentiment in emphasizing the importance of a constraint, particularly those security-critical, and utilize a new sentiment analysis model to accurately recover them from loosely formatted documents. These IAs are further processed to identify hidden references to APIs and parameters, through an embedding model, to identify the information-flow relations expected to be followed. Then our approach runs frequent subtree mining to discover the grammatical units in IA sentences that tend to indicate some categories of constraints that could have security implications. These components are mapped to verification code snippets organized in line with the IA sentence's grammatical structure, and can be assembled into verification code executed through CodeQL to discover misuses inside a program. We implemented this design and evaluated it on 5 popular libraries (OpenSSL, SQLite, libpcap, libdbus and libxml2) and 39 real-world applications. Our analysis discovered 193 API misuses, including 139 flaws never reported before.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3423360",
+    "comment": ""
+  },
+  {
+    "title": "Session details: Session 6C: Side Channels",
+    "author": "Zhang, Yinqian",
+    "abstract": "无摘要",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3432984",
+    "comment": ""
+  },
+  {
+    "title": "InSpectre: Breaking and Fixing Microarchitectural Vulnerabilities by Formal Analysis",
+    "author": "Guanciale, Roberto and Balliu, Musard and Dam, Mads",
+    "abstract": "The recent Spectre attacks have demonstrated the fundamental insecurity of current computer microarchitecture. The attacks use features like pipelining, out-of-order and speculation to extract arbitrary information about the memory contents of a process. A comprehensive formal microarchitectural model capable of representing the forms of out-of-order and speculative behavior that can meaningfully be implemented in a high performance pipelined architecture has not yet emerged. Such a model would be very useful, as it would allow the existence and non-existence of vulnerabilities, and soundness of countermeasures to be formally established. This paper presents such a model targeting single core processors. The model is intentionally very general and provides an infrastructure to define models of real CPUs. It incorporates microarchitectural features that underpin all known Spectre vulnerabilities. We use the model to elucidate the security of existing and new vulnerabilities, as well as to formally analyze the effectiveness of proposed countermeasures. Specifically, we discover three new (potential) vulnerabilities, including a new variant of Spectre v4, a vulnerability on speculative fetching, and a vulnerability on out-of-order execution, and analyze the effectiveness of existing countermeasures including constant time and serializing instructions.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3417246",
+    "comment": ""
+  },
+  {
+    "title": "Speculative Probing: Hacking Blind in the Spectre Era",
+    "author": "G\\\"{o}ktas, Enes and Razavi, Kaveh and Portokalidis, Georgios and Bos, Herbert and Giuffrida, Cristiano",
+    "abstract": "To defeat ASLR or more advanced fine-grained and leakage-resistant code randomization schemes, modern software exploits rely on information disclosure to locate gadgets inside the victim's code. In the absence of such info-leak vulnerabilities, attackers can still hack blind and derandomize the address space by repeatedly probing the victim's memory while observing crash side effects, but doing so is only feasible for crash-resistant programs. However, high-value targets such as the Linux kernel are not crash-resistant. Moreover, the anomalously large number of crashes is often easily detectable. In this paper, we show that the Spectre era enables an attacker armed with a single memory corruption vulnerability to hack blind without triggering any crashes. Using speculative execution for crash suppression allows the elevation of basic memory write vulnerabilities into powerful speculative probing primitives that leak through microarchitectural side effects. Such primitives can repeatedly probe victim memory and break strong randomization schemes without crashes and bypass all deployed mitigations against Spectre-like attacks. The key idea behind speculative probing is to break Spectre mitigations using memory corruption and resurrect Spectre-style disclosure primitives to mount practical blind software exploits. To showcase speculative probing, we target the Linux kernel, a crash-sensitive victim that has so far been out of reach of blind attacks, mount end-to-end exploits that compromise the system with just-in-time code reuse and data-only attacks from a single memory write vulnerability, and bypass strong Spectre and strong randomization defenses. Our results show that it is crucial to consider synergies between different (Spectre vs. code reuse) threat models to fully comprehend the attack surface of modern systems.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3417289",
+    "comment": ""
+  },
+  {
+    "title": "D\\'{e}j\\`{a} Vu: Side-Channel Analysis of Mozilla's NSS",
+    "author": "Hassan, Sohaib ul and Gridin, Iaroslav and Delgado-Lozano, Ignacio M. and Garc\\'{\\i}a, Cesar Pereida and Chi-Dom\\'{\\i}nguez, Jes\\'{u}s-Javier and Aldaya, Alejandro Cabrera and Brumley, Billy Bob",
+    "abstract": "Recent work on Side Channel Analysis (SCA) targets old, well-known vulnerabilities, even previously exploited, reported, and patched in high-profile cryptography libraries. Nevertheless, researchers continue to find and exploit the same vulnerabilities in old and new products, highlighting a big issue among vendors: effectively tracking and fixing security vulnerabilities when disclosure is not done directly to them. In this work, we present another instance of this issue by performing the first library-wide SCA security evaluation of Mozilla's NSS security library. We use a combination of two independently-developed SCA security frameworks to identify and test security vulnerabilities. Our evaluation uncovers several new vulnerabilities in NSS affecting DSA, ECDSA, and RSA cryptosystems. We exploit said vulnerabilities and implement key recovery attacks using signals---extracted through different techniques such as timing, microarchitecture, and EM---and improved lattice methods.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3421761",
+    "comment": ""
+  },
+  {
+    "title": "TRUSTORE: Side-Channel Resistant Storage for SGX using Intel Hybrid CPU-FPGA",
+    "author": "Oh, Hyunyoung and Ahmad, Adil and Park, Seonghyun and Lee, Byoungyoung and Paek, Yunheung",
+    "abstract": "Intel SGX is a security solution promising strong and practical security guarantees for trusted computing. However, recent reports demonstrated that such security guarantees of SGX are broken due to access pattern based side-channel attacks, including page fault, cache, branch prediction, and speculative execution. In order to stop these side-channel attackers, Oblivious RAM (ORAM) has gained strong attention from the security community as it provides cryptographically proven protection against access pattern based side-channels. While several proposed systems have successfully applied ORAM to thwart side-channels, those are severely limited in performance and its scalability due to notorious performance issues of ORAM. This paper presents TrustOre, addressing these issues that arise when using ORAM with Intel SGX. TrustOre leverages an external device, FPGA, to implement a trusted storage service within a completed isolated environment secure from side-channel attacks. TrustOre tackles several challenges in achieving such a goal: extending trust from SGX to FPGA without imposing architectural changes, providing a verifiably-secure connection between SGX applications and FPGA, and seamlessly supporting various access operations from SGX applications to FPGA.We implemented TrustOre on the commodity Intel Hybrid CPU-FPGA architecture. Then we evaluated with three state-of-the-art ORAM-based SGX applications, ZeroTrace, Obliviate, and Obfuscuro, as well as an end-to-end key-value store application. According to our evaluation, TrustOre-based applications outperforms ORAM-based original applications ranging from 10x to 43x, while also showing far better scalability than ORAM-based ones. We emphasize that since TrustOre can be deployed as a simple plug-in to SGX machine's PCIe slot, it is readily used to thwart side-channel attacks in SGX, arguably one of the most cryptic and critical security holes today.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3417265",
+    "comment": ""
+  },
+  {
+    "title": "Session details: Session 6D: Web Security",
+    "author": "Doupe, Adam",
+    "abstract": "无摘要",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3432985",
+    "comment": ""
+  },
+  {
+    "title": "DECO: Liberating Web Data Using Decentralized Oracles for TLS",
+    "author": "Zhang, Fan and Maram, Deepak and Malvai, Harjasleen and Goldfeder, Steven and Juels, Ari",
+    "abstract": "Thanks to the widespread deployment of TLS, users can access private data over channels with end-to-end confidentiality and integrity. What they cannot do, however, is prove to third parties the provenance of such data, i.e., that it genuinely came from a particular website. Existing approaches either introduce undesirable trust assumptions or require server-side modifications. Users' private data is thus locked up at its point of origin. Users cannot export data in an integrity-protected way to other applications without help and permission from the current data holder. We propose DECO (short for decentralized oracle) to address the above problems. DECO allows users to prove that a piece of data accessed via TLS came from a particular website and optionally prove statements about such data in zero-knowledge, keeping the data itself secret. DECO is the first such system that works without trusted hardware or server-side modifications. DECO can liberate private data from centralized web-service silos, making it accessible to a rich spectrum of applications. To demonstrate the power of DECO, we implement three applications that are hard to achieve without it: a private financial instrument using smart contracts, converting legacy credentials to anonymous credentials, and verifiable claims against price discrimination.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3417239",
+    "comment": ""
+  },
+  {
+    "title": "Talking with Familiar Strangers: An Empirical Study on HTTPS Context Confusion Attacks",
+    "author": "Zhang, Mingming and Zheng, Xiaofeng and Shen, Kaiwen and Kong, Ziqiao and Lu, Chaoyi and Wang, Yu and Duan, Haixin and Hao, Shuang and Liu, Baojun and Yang, Min",
+    "abstract": "HTTPS is principally designed for secure end-to-end communication, which adds confidentiality and integrity to sensitive data transmission. While several man-in-the-middle attacks (e.g., SSL Stripping) are available to break the secured connections, state-of-the-art security policies (e.g., HSTS) have significantly increased the cost of successful attacks. However, the TLS certificates shared by multiple domains make HTTPS hijacking attacks possible again.In this paper, we term the HTTPS MITM attacks based on the shared TLS certificates as HTTPS Context Confusion Attack (SCC Attack). Despite a known threat, it has not yet been studied thoroughly. We aim to fill this gap with an in-depth empirical assessment of SCC Attack. We find the attack can succeed even for servers that have deployed current best practice of security policies. By rerouting encrypted traffic to another flawed server that shares the TLS certificate, attackers can bypass the security practices, hijack the ongoing HTTPS connections, and subsequently launch additional attacks including phishing and payment hijacking. Particularly, vulnerable HTTP headers from a third-party server are exploitable for this attack, and it is possible to hijack an already-established secure connection.Through tests on popular websites, we find vulnerable subdomains under 126 apex domains in Alexa top 500 sites, including large vendors like Alibaba, JD, and Microsoft. Meanwhile, through a large-scale measurement, we find that TLS certificate sharing is prominent, which uncovers the high potential of such attacks, and we summarize the security dependencies among different parties. For responsible disclosure, we have reported the issues to affected vendors and received positive feedback. Our study sheds light on an influential attack surface of the HTTPS ecosystem and calls for proper mitigation against MITM attacks.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3417252",
+    "comment": ""
+  },
+  {
+    "title": "The Cookie Hunter: Automated Black-box Auditing for Web Authentication and Authorization Flaws",
+    "author": "Drakonakis, Kostas and Ioannidis, Sotiris and Polakis, Jason",
+    "abstract": "In this paper, we focus on authentication and authorization flaws in web apps that enable partial or full access to user accounts. Specifically, we develop a novel fully automated black-box auditing framework that analyzes web apps by exploring their susceptibility to various cookie-hijacking attacks while also assessing their deployment of pertinent security mechanisms (e.g., HSTS). Our modular framework is driven by a custom browser automation tool developed to transparently offer fault-tolerance during extended interactions with web apps. We use our framework to conduct the first automated large-scale study of cookie-based account hijacking in the wild. As our framework handles every step of the auditing process in a completely automated manner, including the challenging process of account creation, we are able to fully audit 25K domains. Our framework detects more than 10K domains that expose authentication cookies over unencrypted connections, and over 5K domains that do not protect authentication cookies from JavaScript access while also embedding third party scripts that execute in the first party's origin. Our system also automatically identifies the privacy loss caused by exposed cookies and detects 9,324 domains where sensitive user data can be accessed by attackers (e.g., address, phone number, password). Overall, our study demonstrates that cookie-hijacking is a severe and prevalent threat, as deployment of even basic countermeasures (e.g., cookie security flags) is absent or incomplete, while developers struggle to correctly deploy more demanding mechanisms.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3417869",
+    "comment": ""
+  },
+  {
+    "title": "TrafficSliver: Fighting Website Fingerprinting Attacks with Traffic Splitting",
+    "author": "De la Cadena, Wladimir and Mitseva, Asya and Hiller, Jens and Pennekamp, Jan and Reuter, Sebastian and Filter, Julian and Engel, Thomas and Wehrle, Klaus and Panchenko, Andriy",
+    "abstract": "Website fingerprinting (WFP) aims to infer information about the content of encrypted and anonymized connections by observing patterns of data flows based on the size and direction of packets. By collecting traffic traces at a malicious Tor entry node --- one of the weakest adversaries in the attacker model of Tor --- a passive eavesdropper can leverage the captured meta-data to reveal the websites visited by a Tor user. As recently shown, WFP is significantly more effective and realistic than assumed. Concurrently, former WFP defenses are either infeasible for deployment in real-world settings or defend against specific WFP attacks only.To limit the exposure of Tor users to WFP, we propose novel lightweight WFP defenses, TrafficSliver, which successfully counter today's WFP classifiers with reasonable bandwidth and latency overheads and, thus, make them attractive candidates for adoption in Tor. Through user-controlled splitting of traffic over multiple Tor entry nodes, TrafficSliver limits the data a single entry node can observe and distorts repeatable traffic patterns exploited by WFP attacks. We first propose a network-layer defense, in which we apply the concept of multipathing entirely within the Tor network. We show that our network-layer defense reduces the accuracy from more than 98\\% to less than 16\\% for all state-of-the-art WFP attacks without adding any artificial delays or dummy traffic. We further suggest an elegant client-side application-layer defense, which is independent of the underlying anonymization network. By sending single HTTP requests for different web objects over distinct Tor entry nodes, our application-layer defense reduces the detection rate of WFP classifiers by almost 50 percentage points. Although it offers lower protection than our network-layer defense, it provides a security boost at the cost of a very low implementation overhead and is fully compatible with today's Tor network.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3423351",
+    "comment": ""
+  },
+  {
+    "title": "Session details: Session 6E: Zero Knowledge",
+    "author": "Bootle, Jonathan",
+    "abstract": "无摘要",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3432986",
+    "comment": ""
+  },
+  {
+    "title": "Lift-and-Shift: Obtaining Simulation Extractable Subversion and Updatable SNARKs Generically",
+    "author": "Abdolmaleki, Behzad and Ramacher, Sebastian and Slamanig, Daniel",
+    "abstract": "Zero-knowledge proofs and in particular succinct non-interactive zero-knowledge proofs (so called zk-SNARKs) are getting increasingly used in real-world applications, with cryptocurrencies being the prime example. Simulation extractability (SE) is a strong security notion for zk-SNARKs which informally ensures non-malleability of proofs. The high importance of this property is acknowledged by leading companies in this field such as Zcash and underpinned by various attacks against the malleability of cryptographic primitives in the past. Another problematic issue for the practical use of zk-SNARKs is the requirement of a fully trusted setup, as especially for large-scale decentralized applications finding a trusted party that runs the setup is practically impossible. Quite recently, the study of approaches to relax or even remove the trust in the setup procedure, and in particular subversion as well as updatable zk-SNARKs (with latter being the most promising approach), has been initiated and received considerable attention since then. Unfortunately, so far SE-SNARKs with the aforementioned properties are only constructed in an ad-hoc manner and no generic techniques are available.In this paper, we are interested in such generic techniques and therefore firstly revisit the only available lifting technique due to Kosba et al. (called COCO) to generically obtain SE-SNARKs. By exploring the design space of many recently proposed SNARK- and STARK-friendly symmetric-key primitives we thereby achieve significant improvements in the prover computation and proof size. Unfortunately, the COCO framework as well as our improved version (called OCOCO) is not compatible with updatable SNARKs. Consequently, we propose a novel generic lifting transformation called LAMASSU. It is built using different underlying ideas compared to COCO (and OCOCO). In contrast to COCO it only requires key-homomorphic signatures (which allow to shift keys) covering well studied schemes such as Schnorr or ECDSA. This makes LAMASSU highly interesting, as by using the novel concept of so called updatable signatures, which we introduce in this paper, we can prove that LAMASSU preserves the subversion and in particular updatable properties of the underlying zk-SNARK. This makes LAMASSU the first technique to also generically obtain SE subversion and updatable SNARKs. As its performance compares favorably to OCOCO, LAMASSU is an attractive alternative that in contrast to COCO is only based on well established cryptographic assumptions.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3417228",
+    "comment": ""
+  },
+  {
+    "title": "Pointproofs: Aggregating Proofs for Multiple Vector Commitments",
+    "author": "Gorbunov, Sergey and Reyzin, Leonid and Wee, Hoeteck and Zhang, Zhenfei",
+    "abstract": "Vector commitments enable a user to commit to a sequence of values and provably reveal one or many values at specific posi- tions at a later time. In this work, we construct Pointproofs? a new vector commitment scheme that supports non-interactive aggregation of proofs across multiple commitments. Our construction enables any third party to aggregate a collection of proofs with respect to different, independently computed commitments into a single proof represented by an elliptic curve point of 48-bytes. In addition, our scheme is hiding: a commitment and proofs for some values reveal no information about the remaining values. We build Pointproofs and demonstrate how to apply them to blockchain smart contracts. In our example application, Pointproofs reduce bandwidth overheads for propagating a block of transactions by at least 60\\% compared to prior state- of-art vector commitments. Pointproofs are also efficient: on a single-thread, it takes 0.08 seconds to generate a proof for 8 values with respect to one commitment, 0.25 seconds to aggregate 4000 such proofs across multiple commitments into one proof, and 23 seconds (0.7 ms per value proven) to verify the aggregated proof.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3417244",
+    "comment": ""
+  },
+  {
+    "title": "Ligero++: A New Optimized Sublinear IOP",
+    "author": "Bhadauria, Rishabh and Fang, Zhiyong and Hazay, Carmit and Venkitasubramaniam, Muthuramakrishnan and Xie, Tiancheng and Zhang, Yupeng",
+    "abstract": "This paper follows the line of works that design concretely efficient transparent sublinear zero-knowledge Interactive Oracle Proofs (IOP). Arguments obtained via this paradigm have the advantages of not relying on public-key cryptography, not requiring a trusted setup, and resistance to known quantum attacks. In the realm of transparent systems, Ligero and Aurora stand out with incomparable advantages where the former has a fast prover algorithm somewhat succinct proofs and the latter has somewhat fast prover and succinct proofs. In this work, we introduce Ligero++ that combines the best features of both approaches to achieve the best of both worlds. We implement our protocol and benchmark the results.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3417893",
+    "comment": ""
+  },
+  {
+    "title": "Zero Knowledge Proofs for Decision Tree Predictions and Accuracy",
+    "author": "Zhang, Jiaheng and Fang, Zhiyong and Zhang, Yupeng and Song, Dawn",
+    "abstract": "Machine learning has become increasingly prominent and is widely used in various applications in practice. Despite its great success, the integrity of machine learning predictions and accuracy is a rising concern. The reproducibility of machine learning models that are claimed to achieve high accuracy remains challenging, and the correctness and consistency of machine learning predictions in real products lack any security guarantees. In this paper, we initiate the study of zero knowledge machine learning and propose protocols for zero knowledge decision tree predictions and accuracy tests. The protocols allow the owner of a decision tree model to convince others that the model computes a prediction on a data sample, or achieves a certain accuracy on a public dataset, without leaking any information about the model itself. We develop approaches to efficiently turn decision tree predictions and accuracy into statements of zero knowledge proofs. We implement our protocols and demonstrate their efficiency in practice. For a decision tree model with 23 levels and 1,029 nodes, it only takes 250 seconds to generate a zero knowledge proof proving that the model achieves high accuracy on a dataset of 5,000 samples and 54 attributes, and the proof size is around 287 kilobytes.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3417278",
+    "comment": ""
+  },
+  {
+    "title": "A 2.1 KHz Zero-Knowledge Processor with BubbleRAM",
+    "author": "Heath, David and Kolesnikov, Vladimir",
+    "abstract": "Zero-Knowledge (ZK) proofs (ZKP) are foundational in cryptography. Most recent ZK research focuses on non-interactive proofs (NIZK) of small statements, useful in blockchain scenarios. Another line, and our focus, instead targets proofs of large statements that are useful, e.g., in proving properties of programs in ZK. We specify a zero-knowledge processor that executes arbitrary programs written in a simple instruction set, and proves in ZK the correctness of the execution. Such an approach is well-suited for constructing ZK proofs of large statements as it efficiently supports complex programming constructs, such as loops and RAM access. Critically, we propose several novel ZK improvements that make our approach concretely efficient: (1) an efficient arithmetic representation with conversions to/from Boolean, (2) an efficient read-only memory that uses $2\\l{}og n$ OTs per access, and (3) an efficient read-write memory, \\o{}urram, which uses $frac1 2 \\l{}og^2 n$ OTs per access. \\o{}urram beats linear scan for RAM of size $>3$ elements! Prior ZK systems used generic ORAM costing orders of magnitude more. We cast our system as a garbling scheme that can be plugged into the ZK protocol of [Jawurek et al, CCS'13]. Put together, our system is concretely efficient: for a processor instantiated with $512$KB of main memory, each processor cycle costs $24$KB of communication. We implemented our approach in textttC++. On a 1Gbps LAN our implementation realizes a $2.1$KHz processor.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3417283",
+    "comment": ""
+  },
+  {
+    "title": "Realistic Threats and Realistic Users: Lessons from the Election",
+    "author": "Stamos, Alex",
+    "abstract": "The speaker will utilize his experience from inside one of the world's largest social networks during the 2016 and 2018 elections, and running an election integrity war room in 2020 to discuss the ways that technology fails the people we try so hard to serve. We will discuss the realistic assumptions we can make about threats, and the expectations we should have of users, and try to chart a path forward for how cutting-edge security research might better inform the engineers and product designers who end up putting computing technologies in the hands of billions.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3424553",
+    "comment": ""
+  },
+  {
+    "title": "PhishBench 2.0: A Versatile and Extendable Benchmarking Framework for Phishing",
+    "author": "Zeng, Victor and Zhou, Xin and Baki, Shahryar and Verma, Rakesh M.",
+    "abstract": "We describe version 2.0 of our benchmarking framework, PhishBench. With the addition of the ability to dynamically load features, metrics, and classifiers, our new and improved framework allows researchers to rapidly evaluate new features and methods for machine-learning based phishing detection. Researchers can compare under identical circumstances their contributions with numerous built-in features, ranking methods, and classifiers used in the literature with the right evaluation metrics. We will demonstrate PhishBench 2.0 and compare it against at least two other automated ML systems.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3420017",
+    "comment": ""
+  },
+  {
+    "title": "Benchmarking Label Dynamics of VirusTotal Engines",
+    "author": "Zhu, Shuofei and Zhang, Ziyi and Yang, Limin and Song, Linhai and Wang, Gang",
+    "abstract": "VirusTotal is the largest online anti-malware scanning service. It is widely used by security researchers for labeling malware data or serving as a comparison baseline. However, several important challenges of using VirusTotal are left unaddressed (e.g., whether VirusTotal labels are already stable, when VirusTotal labels can be trusted), severely harming the correctness of research projects depending on VirusTotal.In this paper, we present VTSet, which contains daily VirusTotal labels on more than 14,000 files over one year. VTSet can be used to build and evaluate various tools to tackle the existing challenges and facilitate the usage of VirusTotal. Besides the data, VTSet also provides a demonstration tool to display many measurement results and a query tool to ease the access of its data. A video demonstration of VTSet is located at the following link: https://youtu.be/aSVaUGHxFi4.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3420013",
+    "comment": ""
+  },
+  {
+    "title": "VRLifeTime -- An IDE Tool to Avoid Concurrency and Memory Bugs in Rust",
+    "author": "Zhang, Ziyi and Qin, Boqin and Chen, Yilun and Song, Linhai and Zhang, Yiying",
+    "abstract": "As a young programming language designed for systems software development, Rust aims to provide safety guarantees like high-level languages and performance efficiency like low-level languages. Lifetime is a core concept in Rust, and it is key to both safety checks and automated resource management conducted by the Rust compiler. However, Rust's lifetime rules are very complex. In reality, it is not uncommon that Rust programmers fail to infer the correct lifetime, causing severe concurrency and memory bugs. In this paper, we present VRLifeTime, an IDE tool that can visualize lifetime for Rust programs and help programmers avoid lifetime-related mistakes. Moreover, VRLifeTime can help detect some lifetime-related bugs (i.e., double locks) with detailed debugging information. A demo video is available at https://youtu.be/L5F_XCOrJTQ.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3420024",
+    "comment": ""
+  },
+  {
+    "title": "LPET -- Mining MS-Windows Software Privilege Escalation Vulnerabilities by Monitoring Interactive Behavior",
+    "author": "Huang, Can and Han, Xinhui and Yu, Guorui",
+    "abstract": "Local Privilege Escalation (LPE) is a common attack vector used by attackers to gain higher-level permissions. In this poster, we present a system called LPET to mine LPE vulnerabilities of third-party software in MS-Windows. Our insight is that the LPE is often caused by the interactions between high-privilege processes and user-controllable files. The interactions include creating a file, starting a process and others. Based on this observation, LPET first monitors software behaviors and constructs a directed interaction graph to abstract entities, such as files and processes, and their interactions. Then LPET analyzes exploiting paths from the graph by extracting user-controllable entities and checking their privileges. Finally, LPET verifies the exploiting paths using replacement or hijacking attacks. In the preliminary experiments, LPET found vulnerabilities in various software. Moreover, we discovered a common weakness pattern that some components were executed by software with high privilege after being released in the user-controllable temporary directory during installation, update, and uninstallation. By replacing the components, attackers with low privilege can hijack the execution flow of software to execute their codes with high privilege. We found that a wide range of software suffers from this weakness pattern, including Cisco AnyConnect, Dropbox, Notepad++.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3420014",
+    "comment": ""
+  },
+  {
+    "title": "Towards Using Source Code Repositories to Identify Software Supply Chain Attacks",
+    "author": "Vu, Duc Ly and Pashchenko, Ivan and Massacci, Fabio and Plate, Henrik and Sabetta, Antonino",
+    "abstract": "Increasing popularity of third-party package repositories, like NPM, PyPI, or RubyGems, makes them an attractive target for software supply chain attacks. By injecting malicious code into legitimate packages, attackers were known to gain more than 100,000 downloads of compromised packages. Current approaches for identifying malicious payloads are resource demanding. Therefore, they might not be applicable for the on-the-fly detection of suspicious artifacts being uploaded to the package repository. In this respect, we propose to use source code repositories (e.g., those in Github) for detecting injections into the distributed artifacts of a package. Our preliminary evaluation demonstrates that the proposed approach captures known attacks when malicious code was injected into PyPI packages. The analysis of the 2666 software artifacts (from all versions of the top ten most downloaded Python packages in PyPI) suggests that the technique is suitable for lightweight analysis of real-world packages.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3420015",
+    "comment": ""
+  },
+  {
+    "title": "Cybersecurity Research and Training for Power Distribution Grids -- A Blueprint",
+    "author": "Henze, Martin and Bader, Lennart and Filter, Julian and Lamberts, Olav and Ofner, Simon and van der Velde, Dennis",
+    "abstract": "Mitigating cybersecurity threats in power distribution grids requires a testbed for cybersecurity, e.g., to evaluate the (physical) impact of cyberattacks, generate datasets, test and validate security approaches, as well as train technical personnel. In this paper, we present a blueprint for such a testbed that relies on network emulation and power flow computation to couple real network applications with a simulated power grid. We discuss the benefits of our approach alongside preliminary results and various use cases for cybersecurity research and training for power distribution grids.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3420016",
+    "comment": ""
+  },
+  {
+    "title": "Continuous and Multiregional Monitoring of Malicious Hosts",
+    "author": "Fujii, Shota and Sato, Takayuki and Aoki, Sho and Tsuda, Yu and Okano, Yusuke and Shigemoto, Tomohiro and Kawaguchi, Nobutaka and Terada, Masato",
+    "abstract": "The number of cybersecurity threats has been increasing, and these threats have become more sophisticated year after year. Malicious hosts play a large role in modern cyberattacks, e.g., as a launcher of remote-control attacks or as a receiver of stolen information. In such circumstances, continuous monitoring of malicious hosts (URL/IP addresses) is indispensable to reveal cyberattack activities, and many studies have been conducted on that. However, many of them have limitations: they help only in the short-term or they help only a few regions and/or a few organizations. Therefore, we cannot effectively monitor attacks that are active for only a short time or that change their behavior depending on where the victims are from (e.g., country/organization). In this paper, we propose Stargazer, a program that monitors malicious hosts from multiple points on a long-term basis. Multiregional monitoring sensors and inter-organizational collaboration are conducted to achieve this surveillance. In this paper, we describe an implementation of the Stargazer prototype and how monitoring was carried out using multiregional sensors starting in Dec. 2018 of 1,050 malicious hosts; 10,929,418 measurements were obtained. Case studies on (1) revived hosts, (2) hosts that only respond to specific regions, and (3) the behavior of attack preparation were created.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3420018",
+    "comment": ""
+  },
+  {
+    "title": "Facilitating Protocol-independent Industrial Intrusion Detection Systems",
+    "author": "Wolsing, Konrad and Wagner, Eric and Henze, Martin",
+    "abstract": "Cyber-physical systems are increasingly threatened by sophisticated attackers, also attacking the physical aspect of systems. Supplementing protective measures, industrial intrusion detection systems promise to detect such attacks. However, due to industrial protocol diversity and lack of standard interfaces, great efforts are required to adapt these technologies to a large number of different protocols. To address this issue, we identify existing universally applicable intrusion detection approaches and propose a transcription for industrial protocols to realize protocol-independent semantic intrusion detection on top of different industrial protocols.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3420019",
+    "comment": ""
+  },
+  {
+    "title": "Bento: Bringing Network Function Virtualization to Tor",
+    "author": "Reininger, Michael and Arora, Arushi and Herwig, Stephen and Francino, Nicholas and Garman, Christina and Levin, Dave",
+    "abstract": "Tor is a powerful and important tool for providing anonymity and censorship resistance to users around the world. Yet it is surprisingly difficult to deploy new services in Tor---it is largely relegated to proxies and hidden services---or to nimbly react to new forms of attack. Conversely, \"non-anonymous\" Internet services are thriving like never before because of recent advances in programmable networks, such as Network Function Virtualization (NFV) which provides programmable in-network middleboxes.This work seeks to close this gap by introducing programmable middleboxes into the Tor network. In this architecture, users can install and run sophisticated \"functions\" on willing Tor routers,further improving anonymity, resilience to attack, performance of hidden services, and more. We present the design of an architecture, Bento, that protects middlebox nodes from the functions they run and protects the functions from the middleboxes they run on. Bento does not require modifications to Tor, and can run on the live Tor network. Additionally, we give an overview of how we can significantly extend the capabilities of Tor to meet users' anonymity needs and nimbly react to new threats.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3420020",
+    "comment": ""
+  },
+  {
+    "title": "RIPT -- An Efficient Multi-Core Record-Replay System",
+    "author": "Liang, Jiashuo and Li, Guancheng and Zhang, Chao and Yuan, Ming and Chen, Xingman and Han, Xinhui",
+    "abstract": "Given the same input, a program may not behave the same in two runs due to some non-deterministic features, e.g., context switch and randomization. Such behaviors would cause non-deterministic program bugs which are hard to discover or diagnose. Record-and-replay is a promising technique to address such issues, however, performance and transparency are the main obstacles of existing works. In this poster, we propose a novel record-and-replay system named RIPT. RIPT utilizes Intel Processor Trace to record control flow information with very low overhead, and transparently captures non-deterministic sources such as system calls and signals with a kernel module. During replay, RIPT recovers the effect of non-deterministic events from the collected information, and makes target programs behave the same as recorded. We evaluate it with real-world program bugs and show that RIPT works well in practice.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3420021",
+    "comment": ""
+  },
+  {
+    "title": "Impact of Energy Consumption Attacks on LoRaWAN-Enabled Devices in Industrial Context",
+    "author": "Nafees, Muhammad Nouman and Saxena, Neetesh and Burnap, Pete and Choi, Bong Jun",
+    "abstract": "Successful deployment of Long-Range Wide Area Network (LoRaWAN) technology in several Industrial Internet of Things (IIoT) scenarios, such as Outage Management System (OMS) in smart metering, rely on low energy consumption of the end device. In this work, we conducted an experiment to demonstrate an on-off Denial-of-Service (DoS) attack to analyze the impact on the energy consumption of the LoRaWAN end device. We implemented the attack that manipulates the end device to remain in packet retransmission mode for several seconds. The conducted experiments show that the configurable parameters of LoRaWAN that are required for applications, like OMS, are susceptible to energy consumption attacks. In summary, our results show that when an on-off DoS attack is performed, the end device utilizing the Spreading Factor (SF) 12 consumes 92 times more energy due to packet retransmissions as compared to the end node using SF 7 under no attack.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3420022",
+    "comment": ""
+  },
+  {
+    "title": "A Multi-phased Multi-faceted IoT Honeypot Ecosystem",
+    "author": "Ziaie Tabari, Armin and Ou, Xinming",
+    "abstract": "The rapid growth of Internet of Things (IoT) devices makes it vitally important to understand real-world cybersecurity threats to them. Traditionally, honeypots have been used as decoys to mimic real devices on a network and help researchers/organizations understand the dynamic of threats. A crucial condition for a honeypot to yield useful insights is to let attackers believe they are real systems used by humans and organizations. However, IoT devices pose unique challenges in this respect, due to the large variety of device types and the physical-connectedness nature. In this work, we (1) presented an approach to create a multi-phased multi-faceted honeypot ecosystem, where researchers gradually increase the sophistication of a low-interaction IoT honeypot by observing real-world attackers' behaviors, (2) built a low-interaction honeypot for IoT cameras that allowed researchers to gain a concrete understanding of what attackers were going after on IoT camera devices, and (3) designed a proxy instance, called ProxyPot, that sits between IoT devices and the external network and helps researchers study the IoT devices' inbound/outbound communication. We used PorxyPot as a means to understanding attacks against IoT cameras and increasing the honeypot's sophistication. We deployed honeypots for more than two years. Our preliminary results showed that we were able to attract increasingly sophisticated attack data in each new phase. Moreover, we captured activities that appeared to involve direct human interactions rather than purely automated scripts.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3420023",
+    "comment": ""
+  },
+  {
+    "title": "Voice-Indistinguishability -- Protecting Voiceprint with Differential Privacy under an Untrusted Server",
+    "author": "Han, Yaowei and Cao, Yang and Li, Sheng and Ma, Qiang and Yoshikawa, Masatoshi",
+    "abstract": "With the rising adoption of advanced voice-based technology together with increasing consumer demand for smart devices, voice-controlled \"virtual assistants\" such as Apple's Siri and Google Assistant have been integrated into people's daily lives. However, privacy and security concerns may hinder the development of such voice-based applications since speech data contain the speaker's biometric identifier, i.e., voiceprint (as analogous to fingerprint). To alleviate privacy concerns in speech data collection, we propose a fast speech data de-identification system that allows a user to share her speech data with formal privacy guarantee to an untrusted server. Our open-sourced system can be easily integrated into other speech processing systems for collecting users' voice data in a privacy-preserving way. Experiments on public datasets verify the effectiveness and efficiency of the proposed system.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3420025",
+    "comment": ""
+  },
+  {
+    "title": "rProfiler -- Assessing Insider Influence on Enterprise Assets",
+    "author": "Shukla, Manish and Lodha, Sachin",
+    "abstract": "Insider threat is a well-recognized problem in the cyber-security domain. There is good amount of research on detecting and predicting an insider attack. However, none of them addresses the influence of an insider over other individuals, and the spread of impact due to direct and indirect access to enterprise assets by having such influence. In this work, we propose a graph-based influence profiling solution called rProfiler that analyzes the data from multiple sources to determine the influence spread and calculate the probability of loss of data from an affected device using pertinent graph features. We also highlight multiple enterprise scenarios that may benefit from this work.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3420026",
+    "comment": ""
+  },
+  {
+    "title": "CCSW'20: 2020 Cloud Computing Security Workshop",
+    "author": "Sion, Radu and Zhang, Yinqian",
+    "abstract": "Clouds and massive-scale computing infrastructures are starting to dominate computing and will likely continue to do so for the foreseeable future. Major cloud operators are now comprising millions of cores hosting substantial fractions of corporate and government IT infrastructure.CCSW is the world's premier forum bringing together researchers and practitioners in all security aspects of cloud-centric and outsourced computing, including: Side channel attacks; Practical cryptographic protocols for cloud security; Secure cloud resource virtualization mechanisms; Secure data management outsourcing (e.g., database as a service); Practical privacy and integrity mechanisms for outsourcing; Foundations of cloud-centric threat models; Secure computation outsourcing; Remote attestation mechanisms in clouds; Sandboxing and VM-based enforcements; Trust and policy management in clouds; Secure identity management mechanisms; New cloud-aware web service security paradigms and mechanisms; Cloud-centric regulatory compliance issues and mechanisms; Business and security risk models and clouds; Cost and usability models and their interaction with security in clouds; Scalability of security in global-size clouds; Trusted computing technology and clouds; Binary analysis of software for remote attestation and cloud protection; Network security (DOS, IDS etc.) mechanisms for cloud contexts; Security for emerging cloud programming models; Energy/cost/efficiency of security in clouds; Machine learning for cloud protection CCSW especially encourages novel paradigms and controversial ideas that are not on the above list. The workshop has historically acted as a fertile ground for creative debate and interaction in security-sensitive areas of computing impacted by clouds.This year marked the 11th anniversary of CCSW. In the past decade, CCSW has had a significant impact in our research community. As of August 2019, in the Google Scholar Metrics entry for ACM CCS (which encompasses CCSW), 20\\% of the top 20 cited papers come from CCSW. One way to look at it is that authors are as likely or perhaps more likely to have a top-20 paper publishing in CCSW than in CCS!This year, CCSW received 40 submissions out of which 12 full papers (30\\%) and 5 blitz abstracts were accepted.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3416242",
+    "comment": ""
+  },
+  {
+    "title": "CPSIOTSEC'20: 2020 Joint Workshop on CPS&IoT Security and Privacy",
+    "author": "Maniatakos, Michail and Zhang, Yuqing",
+    "abstract": "There is a rapidly growing interest in the security of cyber-physical systems (CPS) and internet-of-things (IoT) in industry, government and academia. NIST recently created a Cyber-Physical Systems group and it is leading a public-private initiative to identify a general architecture, design principles, solutions, and challenges ahead. In Europe, the Horizon 2020 research program has targeted security issues relating to cyber-physical infrastructures and Internet of Things, while the fundamental science program CHIST-ERA launched calls for research projects on resilient trustworthy cyber-physical systems (2015) and user-centered security and privacy in the Internet of Things (2016). In the US, grant calls such as the 2019 CPS grant call by NSF (total of 50M USD) show the significance of CPS&IoT and their security.In 2019, CCS accepted two workshops: One on CPS security and privacy (running 5 times in the past) and one on IoT security and privacy (running 2 times in the past). Since the topics are connected and there is some significant overlap, the Steering Committees of the two workshops have decided to merge towards delivering a world-class event on CPS&IoT security and privacy.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3416243",
+    "comment": ""
+  },
+  {
+    "title": "MTD'20: 7th ACM Workshop on Moving Target Defense",
+    "author": "Okhravi, Hamed and Wang, Cliff",
+    "abstract": "The seventh ACM Workshop on Moving Target Defense (MTD) Workshop is held virtually on November 9, 2020, in conjunction with the ACM Conference on Computer and Communications Security (CCS). The main objective of the workshop is to discuss novel randomization, diversification, and dynamism techniques for computer systems and network, new metric and analysis frameworks to assess and quantify the effectiveness of MTD, and discuss challenges and opportunities that such defenses provide. New this year the workshop has incorporated a number of invited papers to capture systematization of knowledge (SoK) from experts in this field that investigate the past ten years of MTD and discuss the way forward. We have constructed an exciting and diverse program of three refereed papers, five invited papers, and two invited keynote talks that will provide the participant with a vibrant and thought-provoking set of ideas and insights.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3416244",
+    "comment": ""
+  },
+  {
+    "title": "PPMLP 2020: Workshop on Privacy-Preserving Machine Learning In Practice",
+    "author": "Zhang, Benyu and Zaharia, Matei and Ji, Shouling and Ada Popa, Raluca and Gu, Guofei",
+    "abstract": "With the rapid development of technology, data is becoming ubiquitous. User privacy and data security are drawing much attention over the recent years, especially with the European Union's General Data Protection Regulation (GDPR) and other laws coming into force. On one hand, from the customers' perspective, how to protect user privacy while making use of customers? data is a challenging task. On the other hand, data silos are becoming one of the most prominent issues for the society. From the business? perspective, how to bridge these isolated data islands to build better AI systems while meeting the data privacy and regulatory compliance requirements has imposed great challenges to the traditional machine learning paradigm. PPMLP will provide an opportunity to connect researchers from both CCS community and machine learning community to tackle these challenges.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3416245",
+    "comment": ""
+  },
+  {
+    "title": "19th Workshop on Privacy in the Electronic Society (WPES 2020)",
+    "author": "Lueks, Wouter and Syverson, Paul",
+    "abstract": "The 19th Workshop on Privacy in the Electronic Society (WPES 2020) was held as a virtual conference on 9 November, 2020, in conjunction with the 27th ACM Conference on Computer and Communication Security (CCS 2020). The goal of WPES is to bring together privacy researchers and practitioners to discuss the privacy problems that arise in an interconnected society and solutions to those problems. The program for the workshop contains 12 full papers and 3 short papers selected from a total of 34 submissions. Specific topics covered in the program include but are not limited to: communication privacy, data anonymization, differential privacy, medical privacy, mobile privacy, privacy engineering, privacy policies, user perception of privacy, and Web privacy.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3416246",
+    "comment": ""
+  },
+  {
+    "title": "AISec'20: 13th Workshop on Artificial Intelligence and Security",
+    "author": "Afroz, Sadia and Carlini, Nicholas and Demontis, Ambra",
+    "abstract": "Recent years have seen a dramatic increase in applications of Artificial Intelligence (AI), Machine Learning (ML), and data mining to security and privacy problems. The analytic tools and intelligent behavior provided by these techniques make AI and ML increasingly important for autonomous real-time analysis and decision making in domains with a wealth of data or that require quick reactions to constantly changing situations. The use of learning methods in security-sensitive domains, in which adversaries may attempt to mislead or evade intelligent machines, creates new frontiers for security research. The recent widespread adoption of \"deep learning'' techniques, whose security properties are difficult to reason about directly, has only added to the importance of this research. In addition, data mining and machine learning techniques create a wealth of privacy issues, due to the abundance and accessibility of data. The AISec workshop provides a venue for presenting and discussing new developments in the intersection of security and privacy with AI and machine learning.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3416247",
+    "comment": ""
+  },
+  {
+    "title": "ASHES 2020: 4th Workshop on Attacks and Solutions in Hardware Security",
+    "author": "Chang, Chip Hong and Katzenbeisser, Stefan and R\\\"{u}hrmair, Ulrich and Schaumont, Patrick",
+    "abstract": "The workshop on \"Attacks and Solutions in HardwarE Security\"(ASHES) welcomes any theoretical and practical works on hardware security, including attacks, solutions, countermeasures, proofs, classification, formalization, and implementations. Besides mainstream research, ASHES puts some focus on new and emerging scenarios: This includes the internet of things (IoT), nuclear weapons inspections, arms control, consumer and infrastructure security, or supply chain security, among others. ASHES also welcomes dedicated works on special purpose hardware, such as lightweight, low-cost, and energy-efficient devices, or non-electronic security systems. The workshop hosts four different paper categories: Apart from regular and short papers, this includes works that systematize and structure a certain (sub-)area (so-called \"Systematization of Knowledge\" (SoK) papers), and so-termed \"Wild and Crazy\" (WaC) papers, which distribute seminal ideas at an early conceptual stage. This summary gives a brief overview of the fourth edition of the workshop, which will take place virtually on November 13, 2020, as a post-conference satellite workshop of ACM CCS.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3416249",
+    "comment": ""
+  },
+  {
+    "title": "2nd Workshop on Cyber-Security Arms Race (CYSARM 2020)",
+    "author": "Giannetsos, Thanassis and Sgandurra, Daniele",
+    "abstract": "The goal of CYSARM workshop is to foster collaboration among researchers and practitioners to discuss the various facets and trade-offs of cyber-security. In particular, how new technologies and algorithms might impact the cyber-security of existing or future models and systems.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3416250",
+    "comment": ""
+  },
+  {
+    "title": "FEAST'20: Fifth Workshop on Forming an Ecosystem Around Software Transformation",
+    "author": "Hamlen, Kevin W. and Lu, Long",
+    "abstract": "The Fifth Workshop on Forming an Ecosystem Around Software Transformation (FEAST) provides a forum for presentation and discussion of new tools, methodologies, and techniques facilitating the automated or semi-automated transformation and analysis of software executables for improving their security and efficiency without the benefit of any original source code whence they were developed. Late-stage software customization of this form is of particular benefit to security-conscious software consumers who must use closed-source or source-free binary software components in mission-critical settings, or who must harden software against newly emerging attacks not anticipated during the software's original design and development. However, code analysis and transformation becomes much more difficult without the aid of source-level information to provide a context for its intended operation. This outstanding challenge motivates the FEAST Workshop's goal of forming a robust ecosystem of strategies and tools for accomplishing source-free binary code transformation reliably and on-demand.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3416251",
+    "comment": ""
+  },
+  {
+    "title": "PLAS'20: 15th Workshop on Programming Languages and Analysis for Security",
+    "author": "Stoughton, Alley and Vassena, Marco",
+    "abstract": "The 15th ACM SIGSAC Workshop on Programming Languages and Analysis for Security (PLAS 2020) is co-located with the 27th ACM Conference on Computer and Communications Security (ACM CCS 2020). Over its now more than ten-year history, PLAS has provided a unique forum for researchers and practitioners to exchange ideas about programming language and program analysis techniques with the goal of improving the security of software systems. Strongly encouraged are proposals of new, speculative ideas, evaluations of new or known techniques in practical settings, and discussions of emerging threats and important problems.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3416252",
+    "comment": ""
+  },
+  {
+    "title": "TPDP'20: 6th Workshop on Theory and Practice of Differential Privacy",
+    "author": "Cummings, Rachel and Hay, Michael",
+    "abstract": "Differential privacy is a rigorous mathematical model of privacy protection that has been the subject of deep theoretical research and also been deployed in real-world systems. This workshop aims to bring together a diverse array of researchers and practitioners to provoke stimulating discussion about the current state of differential privacy, in theory and practice. TPDP aims to be an inclusive forum that seeks to grow and diversify the differential privacy community.",
+    "year": "2020",
+    "publication": "ccs",
+    "link": "https://doi.org/10.1145/3372297.3416253",
+    "comment": ""
+  }
+]
