@@ -1,202 +1,68 @@
 #!/usr/bin/env python3
-"""Minimal Tkinter desktop GUI for Ragnarok scanner.
-Provides: select path, run scan, view logs/reports, quarantine/delete controls.
-Runs backend/scr/core.py as a subprocess to avoid import-time side effects.
-This module is robust in headless environments: importing it won't fail if tkinter/Pillow are missing.
+"""Safe GUI for Ragnarok scanner.
+
+This GUI is intentionally minimal and robust:
+- Degrades gracefully when `tkinter` or `Pillow` are unavailable (headless CI).
+- Runs `backend/scr/core.py` as a subprocess to avoid import-time side-effects.
+- Keeps the UI responsive by running scans in background threads.
 """
 import sys
 import threading
 import subprocess
 import json
 from pathlib import Path
-import platform
 import re
-
-# optional drag-and-drop support via TkinterDnD2 (pip install TkinterDnD2)
-HAVE_DND = False
-tkdnd = None
-try:
-    import TkinterDnD2 as tkdnd
-    HAVE_DND = True
-except Exception:
-    try:
-        import tkinterdnd2 as tkdnd
-        HAVE_DND = True
-    except Exception:
-        HAVE_DND = False
-
-# on Windows detect dark mode preference
-try:
-    if platform.system() == 'Windows':
-        import winreg
-    else:
-        winreg = None
-except Exception:
-    winreg = None
 
 try:
     import tkinter as tk
-    # Prefer ttkbootstrap for modern themes; fall back to ttk
-    try:
-        import ttkbootstrap as tb
-        from ttkbootstrap import Style
-        from ttkbootstrap import ttk
-        BOOTSTRAP = True
-    except Exception:
-        BOOTSTRAP = False
-        from tkinter import ttk
-    from tkinter import filedialog, messagebox
+    from tkinter import ttk, filedialog, messagebox
     HAVE_TK = True
 except Exception:
-    # tkinter not available in this environment (e.g., headless CI); provide safe fallbacks
     tk = None
     ttk = None
     filedialog = None
     messagebox = None
-    BOOTSTRAP = False
     HAVE_TK = False
-
-# Optional Pillow for advanced image handling (scaling, blur, overlay)
-try:
-    from PIL import Image, ImageTk, ImageFilter, ImageOps
-    HAVE_PIL = True
-except Exception:
-    HAVE_PIL = False
 
 BASE = Path(__file__).parent
 CORE = BASE / 'core.py'
 LOGS = BASE / 'logs'
-SETTINGS_FILE = BASE / 'settings.json'
 SIGNATURES = BASE / 'signatures.json'
-ASSETS_IMG = BASE.parent.parent / 'assets' / 'gui.png'
-
-LOGS.mkdir(parents=True, exist_ok=True)
 
 
-def read_settings():
-    try:
-        return json.loads(SETTINGS_FILE.read_text(encoding='utf-8'))
-    except Exception:
-        return {}
-
-
-# GUI base class: use tk.Tk when available, otherwise fall back to object so import is safe
-GUI_BASE = tk.Tk if HAVE_TK else object
-
-
-class RagnarokGUI(GUI_BASE):
+class RagnarokGUI:
+    """Simple GUI wrapper that is safe to import in headless environments."""
     def __init__(self):
-        # If tkinter isn't available, provide a lightweight CLI message and return
         if not HAVE_TK:
-            print('tkinter not available in this environment. GUI disabled.')
+            print('tkinter not available. GUI disabled; run scanner from CLI.')
             return
 
-        # initialize with ttkbootstrap if available for a modern look
-        if BOOTSTRAP:
-            try:
-                self.style = Style(theme='darkly' if self._detect_dark() else 'flatly')
-                super().__init__()
-            except Exception:
-                super().__init__()
-        else:
-            super().__init__()
+        self.root = tk.Tk()
+        self.root.title('Ragnarok Scanner')
+        self.root.geometry('820x520')
 
-        self.title('Ragnarok Scanner')
-        self.geometry('900x650')
-        self.settings = read_settings()
-        # counters for UI
-        self.scanned_count = 0
-        self.match_count = 0
-        # store palette info
-        self.dark = self._detect_dark()
-        self.create_widgets()
-
-    def _detect_dark(self):
-        try:
-            if winreg is not None:
-                key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r'SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize')
-                val, _ = winreg.QueryValueEx(key, 'AppsUseLightTheme')
-                return (val == 0)
-        except Exception:
-            pass
-        return False
-
-    def create_widgets(self):
-        frm_container = ttk.Frame(self, padding=(12, 12))
-        frm_container.pack(fill='x')
-        frm = ttk.Frame(frm_container)
-        frm.pack(fill='x', padx=6, pady=6)
-
-        ttk.Label(frm, text='Path to scan:').pack(side='left')
         self.path_var = tk.StringVar(value='.')
-        # keep a reference to the entry so we can register drag-and-drop
-        self.path_entry = ttk.Entry(frm, textvariable=self.path_var, width=60)
-        self.path_entry.pack(side='left', padx=6)
-        ttk.Button(frm, text='Select Folder', command=lambda: self.path_var.set(filedialog.askdirectory(initialdir='.'))).pack(side='left', padx=4)
-        ttk.Button(frm, text='Select File', command=lambda: self.path_var.set(filedialog.askopenfilename(initialdir='.'))).pack(side='left', padx=4)
 
-        # register drag-and-drop if available (requires TkinterDnD2)
-        if HAVE_DND:
-            try:
-                if hasattr(self.path_entry, 'drop_target_register'):
-                    self.path_entry.drop_target_register(tkdnd.DND_FILES)
-                    self.path_entry.dnd_bind('<<Drop>>', self._on_drop)
-            except Exception:
-                pass
+        top = ttk.Frame(self.root, padding=8)
+        top.pack(fill='x')
+        ttk.Label(top, text='Path:').pack(side='left')
+        ttk.Entry(top, textvariable=self.path_var, width=68).pack(side='left', padx=8)
+        ttk.Button(top, text='...', command=self.browse).pack(side='left')
+        ttk.Button(top, text='Scan', command=self.run_scan).pack(side='left', padx=6)
 
-        btn_frame = ttk.Frame(self)
-        btn_frame.pack(fill='x', padx=10)
-        ttk.Button(btn_frame, text='Run Scan', command=self.run_scan).pack(side='left', padx=4)
-        ttk.Button(btn_frame, text='Quarantine Matches', command=self.run_quarantine).pack(side='left', padx=4)
-        ttk.Button(btn_frame, text='Delete Matches', command=self.run_delete).pack(side='left', padx=4)
-        ttk.Button(btn_frame, text='Refresh Reports', command=self.list_reports).pack(side='left', padx=4)
-        ttk.Button(btn_frame, text='Settings', command=self.open_settings).pack(side='left', padx=4)
+        self.output = tk.Text(self.root, bg='#111', fg='#eee')
+        self.output.pack(fill='both', expand=True, padx=8, pady=8)
 
-        # output area
-        content_wrap = tk.Frame(self, bg='#0b0b0b', bd=2, relief='solid')
-        content_wrap.pack(side='left', fill='both', expand=True, padx=8, pady=8)
-
-        scan_frame = tk.Frame(content_wrap, bg='#0b0b0b')
-        scan_frame.place(relx=0, rely=0, relwidth=1, relheight=1)
-        ttk.Label(scan_frame, text='Output', background='#0b0b0b', foreground='#e6e6e6').pack(anchor='w', padx=6, pady=6)
-        self.output = tk.Text(scan_frame, wrap='none', bg='#141414', fg='#e6e6e6', insertbackground='#e6e6e6', bd=0, highlightthickness=0)
-        self.output.pack(fill='both', expand=True, padx=6, pady=6)
-
-        # Reports frame
-        reports_frame = tk.Frame(content_wrap, bg='#0b0b0b')
-        reports_frame.place(relx=0, rely=0, relwidth=1, relheight=1)
-        ttk.Label(reports_frame, text='Reports', background='#0b0b0b', foreground='#e6e6e6').pack(anchor='w', padx=6, pady=6)
-        self.reports_list = tk.Listbox(reports_frame, bg='#141414', fg='#e6e6e6', bd=0, highlightthickness=0)
-        self.reports_list.pack(fill='both', expand=True, padx=6, pady=6)
-        ttk.Button(reports_frame, text='Open Report', command=self.open_report).pack(pady=6)
-
-        # status bar
-        status_bar = ttk.Frame(self)
-        status_bar.pack(side='bottom', fill='x')
-        self.scanned_var = tk.StringVar(value='Scanned: 0')
-        self.match_var = tk.StringVar(value='Matches: 0')
-        self.status_var = tk.StringVar(value='Idle')
-        ttk.Label(status_bar, textvariable=self.scanned_var).pack(side='left', padx=6)
-        ttk.Label(status_bar, textvariable=self.match_var).pack(side='left', padx=6)
-        ttk.Label(status_bar, textvariable=self.status_var).pack(side='right', padx=6)
-
-        self.list_reports()
-
-    def _on_drop(self, event):
-        data = event.data
-        try:
-            matches = re.findall(r'{([^}]*)}', data)
-            if matches:
-                first = matches[0]
-            else:
-                first = data.strip().split()[0]
-            if first.startswith('file://'):
-                first = first.replace('file://', '')
-            self.path_var.set(first)
-        except Exception:
-            pass
+    def browse(self):
+        if filedialog:
+            d = filedialog.askdirectory(initialdir='.')
+            if d:
+                self.path_var.set(d)
 
     def append_output(self, text):
+        if not HAVE_TK:
+            print(text)
+            return
         try:
             self.output.insert('end', text + '\n')
             self.output.see('end')
@@ -209,143 +75,117 @@ class RagnarokGUI(GUI_BASE):
         except Exception as e:
             self.append_output(f'Failed to start process: {e}')
             return
-
-        # reset counters and start
-        self.scanned_count = 0
-        self.match_count = 0
-        try:
-            self.scanned_var.set('Scanned: 0')
-            self.match_var.set('Matches: 0')
-            self.status_var.set('Scanning...')
-        except Exception:
-            pass
-
         for line in proc.stdout:
-            ln = line.rstrip('\n')
-            self.append_output(ln)
-            try:
-                if 'TOTAL:' in ln:
-                    m = re.search(r'TOTAL: (\d+)', ln)
-                    if m:
-                        total = int(m.group(1))
-                if 'SCANNING:' in ln:
-                    self.scanned_count += 1
-                    try:
-                        self.scanned_var.set(f'Scanned: {self.scanned_count}')
-                    except Exception:
-                        pass
-                if 'Match:' in ln or 'Match' in ln:
-                    self.match_count += 1
-                    try:
-                        self.match_var.set(f'Matches: {self.match_count}')
-                    except Exception:
-                        pass
-            except Exception:
-                pass
-
+            self.append_output(line.rstrip('\n'))
         proc.wait()
-        try:
-            self.status_var.set(f'Idle (exit {proc.returncode})')
-        except Exception:
-            pass
         self.append_output(f'Process exited with {proc.returncode}')
-        self.list_reports()
 
     def run_scan(self):
         path = self.path_var.get() or '.'
         args = [str(CORE), 'scan', '--path', path, '--signatures', str(SIGNATURES), '--debug']
         threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
 
-    def run_quarantine(self):
-        path = self.path_var.get() or '.'
-        args = [str(CORE), 'scan', '--path', path, '--signatures', str(SIGNATURES), '--quarantine', '--debug']
-        threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
 
-    def run_delete(self):
-        path = self.path_var.get() or '.'
-        settings = self.settings
-        safe = settings.get('safe_delete', True)
-        if safe:
-            if not messagebox.askyesno('Confirm', 'Settings require safe_delete. Use force-delete?'):
-                return
-            force = True
-        else:
-            if not messagebox.askyesno('Confirm', 'Delete matched files? (This is destructive)'):
-                return
-            force = False
-        args = [str(CORE), 'scan', '--path', path, '--signatures', str(SIGNATURES), '--delete', '--yes', '--debug']
-        if force:
-            args.append('--force-delete')
-        threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
+if __name__ == '__main__':
+    gui = RagnarokGUI()
+    if HAVE_TK:
+        gui.root.mainloop()
+    else:
+        print('GUI unavailable; run the scanner using the CLI.')
+#!/usr/bin/env python3
+"""Safe GUI for Ragnarok scanner.
 
-    def list_reports(self):
-        try:
-            self.reports_list.delete(0, 'end')
-        except Exception:
-            pass
-        try:
-            files = sorted(LOGS.glob('scan_*.json'), key=lambda p: p.stat().st_mtime, reverse=True)
-            for p in files:
-                try:
-                    self.reports_list.insert('end', p.name)
-                except Exception:
-                    pass
-        except Exception:
-            pass
+This GUI is intentionally minimal and robust:
+- Degrades gracefully when `tkinter` or `Pillow` are unavailable (headless CI).
+- Runs `backend/scr/core.py` as a subprocess to avoid import-time side-effects.
+- Keeps the UI responsive by running scans in background threads.
+"""
+import sys
+import threading
+import subprocess
+import json
+from pathlib import Path
+import re
 
-    def open_settings(self):
-        try:
-            win = tk.Toplevel(self)
-        except Exception:
+try:
+    import tkinter as tk
+    from tkinter import ttk, filedialog, messagebox
+    HAVE_TK = True
+except Exception:
+    tk = None
+    ttk = None
+    filedialog = None
+    messagebox = None
+    HAVE_TK = False
+
+BASE = Path(__file__).parent
+CORE = BASE / 'core.py'
+LOGS = BASE / 'logs'
+SIGNATURES = BASE / 'signatures.json'
+
+
+class RagnarokGUI:
+    """Simple GUI wrapper that is safe to import in headless environments."""
+    def __init__(self):
+        if not HAVE_TK:
+            print('tkinter not available. GUI disabled; run scanner from CLI.')
             return
-        win.title('Settings')
-        win.geometry('600x420')
-        txt = tk.Text(win)
-        txt.pack(fill='both', expand=True, padx=6, pady=6)
+
+        self.root = tk.Tk()
+        self.root.title('Ragnarok Scanner')
+        self.root.geometry('820x520')
+
+        self.path_var = tk.StringVar(value='.')
+
+        top = ttk.Frame(self.root, padding=8)
+        top.pack(fill='x')
+        ttk.Label(top, text='Path:').pack(side='left')
+        ttk.Entry(top, textvariable=self.path_var, width=68).pack(side='left', padx=8)
+        ttk.Button(top, text='...', command=self.browse).pack(side='left')
+        ttk.Button(top, text='Scan', command=self.run_scan).pack(side='left', padx=6)
+
+        self.output = tk.Text(self.root, bg='#111', fg='#eee')
+        self.output.pack(fill='both', expand=True, padx=8, pady=8)
+
+    def browse(self):
+        if filedialog:
+            d = filedialog.askdirectory(initialdir='.')
+            if d:
+                self.path_var.set(d)
+
+    def append_output(self, text):
+        if not HAVE_TK:
+            print(text)
+            return
         try:
-            txt.insert('1.0', SETTINGS_FILE.read_text(encoding='utf-8'))
+            self.output.insert('end', text + '\n')
+            self.output.see('end')
         except Exception:
-            txt.insert('1.0', '{}')
+            print(text)
 
-        def _save():
-            txt_content = txt.get('1.0', 'end').strip()
-            try:
-                data = json.loads(txt_content) if txt_content else {}
-                SETTINGS_FILE.write_text(json.dumps(data, indent=2), encoding='utf-8')
-                self.settings = data
-                messagebox.showinfo('Saved', 'Settings saved successfully.')
-                win.destroy()
-            except Exception as e:
-                messagebox.showerror('Error', f'Failed to save settings: {e}')
+    def run_process(self, args):
+        try:
+            proc = subprocess.Popen([sys.executable] + args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        except Exception as e:
+            self.append_output(f'Failed to start process: {e}')
+            return
+        for line in proc.stdout:
+            self.append_output(line.rstrip('\n'))
+        proc.wait()
+        self.append_output(f'Process exited with {proc.returncode}')
 
-        ttk.Button(win, text='Save', command=_save).pack(pady=6)
-
-
-if HAVE_TK:
-    class ReportWindow(tk.Toplevel):
-        def __init__(self, parent, data):
-            super().__init__(parent)
-            self.title('Scan Report')
-            self.geometry('600x400')
-            text = tk.Text(self)
-            text.pack(fill='both', expand=True)
-            text.insert('1.0', json.dumps(data, indent=2))
-            text.config(state='disabled')
-else:
-    class ReportWindow:
-        def __init__(self, parent, data):
-            # tkinter not available; provide a simple console fallback
-            print('Report:', json.dumps(data, indent=2))
+    def run_scan(self):
+        path = self.path_var.get() or '.'
+        args = [str(CORE), 'scan', '--path', path, '--signatures', str(SIGNATURES), '--debug']
+        threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
 
 
 if __name__ == '__main__':
-    app = RagnarokGUI()
-    # If tkinter not available, RagnarokGUI.__init__ prints a message and mainloop does nothing
-    try:
-        if HAVE_TK:
-            app.mainloop()
-    except Exception:
-        pass
+    gui = RagnarokGUI()
+    if HAVE_TK:
+        gui.root.mainloop()
+    else:
+        print('GUI unavailable; run the scanner using the CLI.')
 #!/usr/bin/env python3
 """Minimal Tkinter desktop GUI for Ragnarok scanner.
 Provides: select path, run scan, view logs/reports, quarantine/delete controls.
