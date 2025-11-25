@@ -28,6 +28,14 @@ DEFAULT_SIG_FILE = Path(__file__).with_name(SIGNATURES_FILENAME)
 LOG_DIR = Path(__file__).with_name(LOG_DIRNAME)
 from pathmanager import LOGS_DIR, SECURE_DIR
 
+# Prefer the centralized `LOGS_DIR` from pathmanager when available
+# (keeps log storage consistent across modules). Override the local
+# `LOG_DIR` with the canonical one.
+try:
+    LOG_DIR = LOGS_DIR
+except Exception:
+    pass
+
 # load settings if present
 try:
     import json as _json
