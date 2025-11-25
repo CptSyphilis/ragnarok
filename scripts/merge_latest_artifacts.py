@@ -55,7 +55,7 @@ def find_latest(files):
 
 def gather_scan_info(p, d):
     matches = d.get('matches', [])
-    files = sorted([m.get('file') for m in matches if isinstance(m, dict) and m.get('file')])
+    files = sorted([f for m in matches if isinstance(m, dict) and (f := m.get('file')) is not None])
     sigs = [m.get('signature') for m in matches if isinstance(m, dict) and m.get('signature')]
     return dict(artifact=str(p), timestamp=d.get('timestamp'), matches_count=len(matches), files=files, signatures=sigs)
 
@@ -158,10 +158,15 @@ def merge_selected(selected, dedupe=False, out_json=None, out_md=None):
             continue
         info = gather_scan_info(p, d)
         result['scans'].append(info)
-        for s in info.get('signatures', []):
+        signatures = info.get('signatures', [])
+        if not isinstance(signatures, list):
+            signatures = []
+        for s in signatures:
             sig_counts[s] += 1
-        for f in info.get('files', []):
-            files_set.add(f)
+        files = info.get('files', [])
+        if isinstance(files, list):
+            for f in files:
+                files_set.add(f)
         if not result['generated_at']:
             result['generated_at'] = info.get('timestamp')
 

@@ -1,0 +1,1204 @@
+{
+  "generated_at": "2025-11-25T21:33:35.548258Z",
+  "total_files": 118,
+  "relevant_files": 0,
+  "total_size_bytes": 0,
+  "by_type": {
+    "unrelated": 118
+  },
+  "by_repo": {
+    "esculapeso/QuantumAlgorithmToolkit": 52,
+    "CptSyphilis/ragnarok": 13,
+    "Aries-Serpent/gh_COPILOT": 5,
+    "Tecnocrat/AIOS": 4,
+    "Tecnocrat/aios-cell-alpha": 4,
+    "EHT1SHAM/AI-Driven-Vulnerability-Prioritization-and-Remediation-System-for-Network-and-OS-Layers-": 2,
+    "majpuzik/airport81-hybrid-system": 2,
+    "Sheldan/OnePlusBot": 2,
+    "Sheldan/Sissi": 2,
+    "skpavan3513/malware_scanner": 2
+  },
+  "version_mappings": {},
+  "files": [
+    {
+      "file": "artifacts\\github_candidates\\alchikeev_kiosk_project\\kiosk_core_scan_sessions.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "alchikeev/kiosk_project",
+        "path": "artifacts\\github_candidates\\alchikeev_kiosk_project\\kiosk_core_scan_sessions.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\Aries-Serpent_gh_COPILOT\\config_database_consistency_report_final.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "Aries-Serpent/gh_COPILOT",
+        "path": "artifacts\\github_candidates\\Aries-Serpent_gh_COPILOT\\config_database_consistency_report_final.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\Aries-Serpent_gh_COPILOT\\reports_archive_migration_report_20250716_144412.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "Aries-Serpent/gh_COPILOT",
+        "path": "artifacts\\github_candidates\\Aries-Serpent_gh_COPILOT\\reports_archive_migration_report_20250716_144412.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\Aries-Serpent_gh_COPILOT\\reports_archive_migration_report_corrected.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "Aries-Serpent/gh_COPILOT",
+        "path": "artifacts\\github_candidates\\Aries-Serpent_gh_COPILOT\\reports_archive_migration_report_corrected.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\Aries-Serpent_gh_COPILOT\\reports_documentation_modularization_report_20250710_162514.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "Aries-Serpent/gh_COPILOT",
+        "path": "artifacts\\github_candidates\\Aries-Serpent_gh_COPILOT\\reports_documentation_modularization_report_20250710_162514.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\Aries-Serpent_gh_COPILOT\\reports_manual_routing_correction_report_20250716_164918.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "Aries-Serpent/gh_COPILOT",
+        "path": "artifacts\\github_candidates\\Aries-Serpent_gh_COPILOT\\reports_manual_routing_correction_report_20250716_164918.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_merged_scan_summary.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "CptSyphilis/ragnarok",
+        "path": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_merged_scan_summary.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_merged_scan_summary_auto.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "CptSyphilis/ragnarok",
+        "path": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_merged_scan_summary_auto.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_merged_scan_summary_latest.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "CptSyphilis/ragnarok",
+        "path": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_merged_scan_summary_latest.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_merged_scan_summary_perversion.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "CptSyphilis/ragnarok",
+        "path": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_merged_scan_summary_perversion.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_merged_scan_summary_userdb.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "CptSyphilis/ragnarok",
+        "path": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_merged_scan_summary_userdb.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_scan-logs-3.10_quarantine_encrypt_20251125T190944Z.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "CptSyphilis/ragnarok",
+        "path": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_scan-logs-3.10_quarantine_encrypt_20251125T190944Z.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_scan-logs-3.10_quarantine_encrypt_20251125T191842Z.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "CptSyphilis/ragnarok",
+        "path": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_scan-logs-3.10_quarantine_encrypt_20251125T191842Z.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_scan-logs-3.11_quarantine_encrypt_20251125T190948Z.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "CptSyphilis/ragnarok",
+        "path": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_scan-logs-3.11_quarantine_encrypt_20251125T190948Z.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_scan-logs-3.11_quarantine_encrypt_20251125T191839Z.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "CptSyphilis/ragnarok",
+        "path": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_scan-logs-3.11_quarantine_encrypt_20251125T191839Z.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_scan-logs-3.12_quarantine_encrypt_20251125T190950Z.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "CptSyphilis/ragnarok",
+        "path": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_scan-logs-3.12_quarantine_encrypt_20251125T190950Z.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_scan-logs-3.12_quarantine_encrypt_20251125T191839Z.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "CptSyphilis/ragnarok",
+        "path": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_scan-logs-3.12_quarantine_encrypt_20251125T191839Z.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_scan-logs_quarantine_encrypt_20251125T190718Z.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "CptSyphilis/ragnarok",
+        "path": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\artifacts_scan-logs_quarantine_encrypt_20251125T190718Z.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\scripts_artifact_versions.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "CptSyphilis/ragnarok",
+        "path": "artifacts\\github_candidates\\CptSyphilis_ragnarok\\scripts_artifact_versions.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\CrisisCore-Systems_Autotrader\\schemas_notebook_scan_output_v1_0_0.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "CrisisCore-Systems/Autotrader",
+        "path": "artifacts\\github_candidates\\CrisisCore-Systems_Autotrader\\schemas_notebook_scan_output_v1_0_0.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\daemonX10_gajshield-app\\scan_history_scan_20250413_145339.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "daemonX10/gajshield-app",
+        "path": "artifacts\\github_candidates\\daemonX10_gajshield-app\\scan_history_scan_20250413_145339.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\dvbondoy_capscan\\output_summary.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "dvbondoy/capscan",
+        "path": "artifacts\\github_candidates\\dvbondoy_capscan\\output_summary.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\EHT1SHAM_AI-Driven-Vulnerability-Prioritization-and-Remediation-System-for-Network-and-OS-Layers-\\Project_data_scan_20250503_210840.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "EHT1SHAM/AI-Driven-Vulnerability-Prioritization-and-Remediation-System-for-Network-and-OS-Layers-",
+        "path": "artifacts\\github_candidates\\EHT1SHAM_AI-Driven-Vulnerability-Prioritization-and-Remediation-System-for-Network-and-OS-Layers-\\Project_data_scan_20250503_210840.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\EHT1SHAM_AI-Driven-Vulnerability-Prioritization-and-Remediation-System-for-Network-and-OS-Layers-\\Project_data_scan_20250504_155822.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "EHT1SHAM/AI-Driven-Vulnerability-Prioritization-and-Remediation-System-for-Network-and-OS-Layers-",
+        "path": "artifacts\\github_candidates\\EHT1SHAM_AI-Driven-Vulnerability-Prioritization-and-Remediation-System-for-Network-and-OS-Layers-\\Project_data_scan_20250504_155822.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_10_9q_100tp_d0.9_20250516-222434_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_10_9q_100tp_d0.9_20250516-222434_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_12_10q_100tp_d0.9_20250516-222502_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_12_10q_100tp_d0.9_20250516-222502_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_1_7q_100tp_d0.9_20250516-201955_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_1_7q_100tp_d0.9_20250516-201955_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_1_8q_100tp_d0.9_20250516-200732_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_1_8q_100tp_d0.9_20250516-200732_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_1_8q_100tp_d0.9_20250516-203122_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_1_8q_100tp_d0.9_20250516-203122_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_1_8q_100tp_d0.9_20250516-221021_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_1_8q_100tp_d0.9_20250516-221021_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_1_8q_100tp_d0.9_20250516-222232_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_1_8q_100tp_d0.9_20250516-222232_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_2_8q_100tp_d0.9_20250516-202006_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_2_8q_100tp_d0.9_20250516-202006_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_2_8q_100tp_d0.9_20250516-203134_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_2_8q_100tp_d0.9_20250516-203134_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_2_8q_100tp_d0.9_20250516-221034_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_2_8q_100tp_d0.9_20250516-221034_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_2_8q_100tp_d0.9_20250516-222245_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_2_8q_100tp_d0.9_20250516-222245_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_2_9q_100tp_d0.9_20250516-200747_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_2_9q_100tp_d0.9_20250516-200747_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_3_10q_100tp_d0.9_20250516-200800_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_3_10q_100tp_d0.9_20250516-200800_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_3_8q_100tp_d0.9_20250516-203148_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_3_8q_100tp_d0.9_20250516-203148_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_3_8q_100tp_d0.9_20250516-221048_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_3_8q_100tp_d0.9_20250516-221048_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_3_8q_100tp_d0.9_20250516-222258_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_3_8q_100tp_d0.9_20250516-222258_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_3_9q_100tp_d0.9_20250516-202019_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_3_9q_100tp_d0.9_20250516-202019_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_4_8q_100tp_d0.9_20250516-222311_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_4_8q_100tp_d0.9_20250516-222311_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_4_9q_100tp_d0.9_20250516-221103_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_4_9q_100tp_d0.9_20250516-221103_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_5_8q_100tp_d0.9_20250516-222325_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_5_8q_100tp_d0.9_20250516-222325_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_5_9q_100tp_d0.9_20250516-221119_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_5_9q_100tp_d0.9_20250516-221119_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_6_9q_100tp_d0.9_20250516-221135_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_6_9q_100tp_d0.9_20250516-221135_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_6_9q_100tp_d0.9_20250516-222339_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_6_9q_100tp_d0.9_20250516-222339_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_7_10q_100tp_d0.9_20250516-221154_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_7_10q_100tp_d0.9_20250516-221154_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_7_9q_100tp_d0.9_20250516-222352_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_7_9q_100tp_d0.9_20250516-222352_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_8_10q_100tp_d0.9_20250516-221209_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_8_10q_100tp_d0.9_20250516-221209_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_8_9q_100tp_d0.9_20250516-222407_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_8_9q_100tp_d0.9_20250516-222407_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_9_10q_100tp_d0.9_20250516-221223_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_9_10q_100tp_d0.9_20250516-221223_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_9_9q_100tp_d0.9_20250516-222421_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250516_9_9q_100tp_d0.9_20250516-222421_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_1_8q_100tp_d0.9_20250517-095709_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_1_8q_100tp_d0.9_20250517-095709_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_1_8q_100tp_d0.9_20250517-100158_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_1_8q_100tp_d0.9_20250517-100158_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_1_8q_100tp_d0.9_20250517-100600_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_1_8q_100tp_d0.9_20250517-100600_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_1_8q_100tp_d0.9_20250517-104125_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_1_8q_100tp_d0.9_20250517-104125_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_1_8q_100tp_d0.9_20250517-113809_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_1_8q_100tp_d0.9_20250517-113809_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_1_8q_50tp_d0.9_20250517-114125_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_1_8q_50tp_d0.9_20250517-114125_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_2_8q_100tp_d0.9_20250517-113822_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_2_8q_100tp_d0.9_20250517-113822_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_2_8q_175tp_d0.9_20250517-114201_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_2_8q_175tp_d0.9_20250517-114201_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_2_9q_100tp_d0.9_20250517-095722_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_2_9q_100tp_d0.9_20250517-095722_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_2_9q_100tp_d0.9_20250517-100212_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_2_9q_100tp_d0.9_20250517-100212_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_2_9q_100tp_d0.9_20250517-100615_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_2_9q_100tp_d0.9_20250517-100615_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_2_9q_100tp_d0.9_20250517-104138_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_2_9q_100tp_d0.9_20250517-104138_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_3_10q_100tp_d0.9_20250517-095737_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_3_10q_100tp_d0.9_20250517-095737_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_3_10q_100tp_d0.9_20250517-100225_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_3_10q_100tp_d0.9_20250517-100225_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_3_10q_100tp_d0.9_20250517-100633_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_3_10q_100tp_d0.9_20250517-100633_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_3_10q_100tp_d0.9_20250517-104151_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_3_10q_100tp_d0.9_20250517-104151_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_3_8q_100tp_d0.9_20250517-113835_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_parameter_scan_20250517_3_8q_100tp_d0.9_20250517-113835_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_penrose_parameter_scan_20250517_20250517-111319_analysis_results.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_penrose_parameter_scan_20250517_20250517-111319_analysis_results.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_penrose_parameter_scan_20250517_20250517-111319_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_penrose_penrose_parameter_scan_20250517_20250517-111319_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_qft_basic_parameter_scan_20250516_2_9q_100tp_d0.9_20250516-203632_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_qft_basic_parameter_scan_20250516_2_9q_100tp_d0.9_20250516-203632_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_qft_basic_parameter_scan_20250517_2_9q_100tp_d0.9_20250517-103006_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_qft_basic_parameter_scan_20250517_2_9q_100tp_d0.9_20250517-103006_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_qft_basic_qft_basic_parameter_scan_20250517_20250517-111333_analysis_results.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_qft_basic_qft_basic_parameter_scan_20250517_20250517-111333_analysis_results.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_qft_basic_qft_basic_parameter_scan_20250517_20250517-111333_result_data.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "esculapeso/QuantumAlgorithmToolkit",
+        "path": "artifacts\\github_candidates\\esculapeso_QuantumAlgorithmToolkit\\results_qft_basic_qft_basic_parameter_scan_20250517_20250517-111333_result_data.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\fxbin_bubble\\bubble-ai_bubble-ai-starters_bubble-ai-starter-lightrag_src_main_resources_lightrag-openapi.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "fxbin/bubble",
+        "path": "artifacts\\github_candidates\\fxbin_bubble\\bubble-ai_bubble-ai-starters_bubble-ai-starter-lightrag_src_main_resources_lightrag-openapi.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\GenesisAeon_Feldtheorie\\docs_utac_v2_activation_tracker_2026-05.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "GenesisAeon/Feldtheorie",
+        "path": "artifacts\\github_candidates\\GenesisAeon_Feldtheorie\\docs_utac_v2_activation_tracker_2026-05.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\HoussemDellai_ai-course\\611_ai_red_teaming_agent_.scan_Intermediary-Model-Target-Scan_20250626_220218_redteam_info.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "HoussemDellai/ai-course",
+        "path": "artifacts\\github_candidates\\HoussemDellai_ai-course\\611_ai_red_teaming_agent_.scan_Intermediary-Model-Target-Scan_20250626_220218_redteam_info.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\ivyn-yak_tiktok-techjam\\lightrag_rag_storage_kv_store_doc_status.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "ivyn-yak/tiktok-techjam",
+        "path": "artifacts\\github_candidates\\ivyn-yak_tiktok-techjam\\lightrag_rag_storage_kv_store_doc_status.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\jimjrxieb_GP-Copilot\\GP-DATA_active_.jade_state.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "jimjrxieb/GP-Copilot",
+        "path": "artifacts\\github_candidates\\jimjrxieb_GP-Copilot\\GP-DATA_active_.jade_state.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\jrheisler_jazira-light\\documents_index.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "jrheisler/jazira-light",
+        "path": "artifacts\\github_candidates\\jrheisler_jazira-light\\documents_index.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\kpernyer_tech-europe-hackathon\\living-twin-synthetic-data_id_registry_message_ids.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "kpernyer/tech-europe-hackathon",
+        "path": "artifacts\\github_candidates\\kpernyer_tech-europe-hackathon\\living-twin-synthetic-data_id_registry_message_ids.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\kyousuke10000_TriHexPhi\\trihex_manifest.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "kyousuke10000/TriHexPhi",
+        "path": "artifacts\\github_candidates\\kyousuke10000_TriHexPhi\\trihex_manifest.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\lamontzoe_MelGUI\\profile_scans_fc04580160824d53aecd1fd07a7477bf_scans.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "lamontzoe/MelGUI",
+        "path": "artifacts\\github_candidates\\lamontzoe_MelGUI\\profile_scans_fc04580160824d53aecd1fd07a7477bf_scans.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\LemonTeatw1_NextGenPentest\\results_agent_state_turn_1.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "LemonTeatw1/NextGenPentest",
+        "path": "artifacts\\github_candidates\\LemonTeatw1_NextGenPentest\\results_agent_state_turn_1.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\majpuzik_airport81-hybrid-system\\mbw_final_analysis_20250824_154805.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "majpuzik/airport81-hybrid-system",
+        "path": "artifacts\\github_candidates\\majpuzik_airport81-hybrid-system\\mbw_final_analysis_20250824_154805.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\majpuzik_airport81-hybrid-system\\n8n_pdfco_working.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "majpuzik/airport81-hybrid-system",
+        "path": "artifacts\\github_candidates\\majpuzik_airport81-hybrid-system\\n8n_pdfco_working.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\OleksandrKucherenko_lightrag\\docs_lightrag.openapi.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "OleksandrKucherenko/lightrag",
+        "path": "artifacts\\github_candidates\\OleksandrKucherenko_lightrag\\docs_lightrag.openapi.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\panacea-icono_biblioteca-kuchiuya\\data_catalog_catalog.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "panacea-icono/biblioteca-kuchiuya",
+        "path": "artifacts\\github_candidates\\panacea-icono_biblioteca-kuchiuya\\data_catalog_catalog.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\PCSmilesAI_pcs-ui\\pcs_ai_data_invoice_queue.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "PCSmilesAI/pcs-ui",
+        "path": "artifacts\\github_candidates\\PCSmilesAI_pcs-ui\\pcs_ai_data_invoice_queue.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\PlasticF00dz_Network-Mapper\\src_scan_data_scans_smart_scan_20250705_153308.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "PlasticF00dz/Network-Mapper",
+        "path": "artifacts\\github_candidates\\PlasticF00dz_Network-Mapper\\src_scan_data_scans_smart_scan_20250705_153308.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\pradeepkumboju-coder_scanning-platform\\v3_reports_scan_20250923_161620_json_metrics.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "pradeepkumboju-coder/scanning-platform",
+        "path": "artifacts\\github_candidates\\pradeepkumboju-coder_scanning-platform\\v3_reports_scan_20250923_161620_json_metrics.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\Prashant918_Sec-AV\\config_default_config.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "Prashant918/Sec-AV",
+        "path": "artifacts\\github_candidates\\Prashant918_Sec-AV\\config_default_config.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\Ravarentoren_Sanjprema-Agape-Core\\modules_expansion_learned_scan_2025-11-15_16-14-18.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "Ravarentoren/Sanjprema-Agape-Core",
+        "path": "artifacts\\github_candidates\\Ravarentoren_Sanjprema-Agape-Core\\modules_expansion_learned_scan_2025-11-15_16-14-18.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\Ready2k_Project3\\security_scans_scan_20250824_201405_b9597291.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "Ready2k/Project3",
+        "path": "artifacts\\github_candidates\\Ready2k_Project3\\security_scans_scan_20250824_201405_b9597291.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\rickballard_CoCivium\\admin_index_sitemap.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "rickballard/CoCivium",
+        "path": "artifacts\\github_candidates\\rickballard_CoCivium\\admin_index_sitemap.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\Sanayume_MLflow\\agent_workspace_execution_logs_environment_scan_20250611_223516_289368_environment_scan_20250611_223516_289368.meta.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "Sanayume/MLflow",
+        "path": "artifacts\\github_candidates\\Sanayume_MLflow\\agent_workspace_execution_logs_environment_scan_20250611_223516_289368_environment_scan_20250611_223516_289368.meta.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\SaudiLinux_No\\auto_run_results_20250911_184226.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "SaudiLinux/No",
+        "path": "artifacts\\github_candidates\\SaudiLinux_No\\auto_run_results_20250911_184226.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\Sheldan_OnePlusBot\\deployment_image-packaging_src_main_docker_db-data_config_artifact_versions.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "Sheldan/OnePlusBot",
+        "path": "artifacts\\github_candidates\\Sheldan_OnePlusBot\\deployment_image-packaging_src_main_docker_db-data_config_artifact_versions.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\Sheldan_OnePlusBot\\deployment_image-packaging_src_main_docker_template-data_config_artifact_versions.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "Sheldan/OnePlusBot",
+        "path": "artifacts\\github_candidates\\Sheldan_OnePlusBot\\deployment_image-packaging_src_main_docker_template-data_config_artifact_versions.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\Sheldan_Sissi\\deployment_image-packaging_src_main_docker_db-data_config_artifact_versions.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "Sheldan/Sissi",
+        "path": "artifacts\\github_candidates\\Sheldan_Sissi\\deployment_image-packaging_src_main_docker_db-data_config_artifact_versions.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\Sheldan_Sissi\\deployment_image-packaging_src_main_docker_template-data_config_artifact_versions.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "Sheldan/Sissi",
+        "path": "artifacts\\github_candidates\\Sheldan_Sissi\\deployment_image-packaging_src_main_docker_template-data_config_artifact_versions.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\skpavan3513_malware_scanner\\reports_scan_2025-07-16_18-33-50.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "skpavan3513/malware_scanner",
+        "path": "artifacts\\github_candidates\\skpavan3513_malware_scanner\\reports_scan_2025-07-16_18-33-50.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\skpavan3513_malware_scanner\\reports_scan_2025-07-16_19-44-35.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "skpavan3513/malware_scanner",
+        "path": "artifacts\\github_candidates\\skpavan3513_malware_scanner\\reports_scan_2025-07-16_19-44-35.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\SudhamshKalakonda_NmapDiffReporter\\run_OLD.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "SudhamshKalakonda/NmapDiffReporter",
+        "path": "artifacts\\github_candidates\\SudhamshKalakonda_NmapDiffReporter\\run_OLD.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\SuperFunStudio_treasure-hunt-sdk\\sample-scan.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "SuperFunStudio/treasure-hunt-sdk",
+        "path": "artifacts\\github_candidates\\SuperFunStudio_treasure-hunt-sdk\\sample-scan.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\Tecnocrat_AIOS\\tachyonic_cellular_reports_.aios_spatial_metadata.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "Tecnocrat/AIOS",
+        "path": "artifacts\\github_candidates\\Tecnocrat_AIOS\\tachyonic_cellular_reports_.aios_spatial_metadata.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\Tecnocrat_AIOS\\tachyonic_cellular_reports_CELLULAR_STRUCTURE_SCAN_20250905_152410.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "Tecnocrat/AIOS",
+        "path": "artifacts\\github_candidates\\Tecnocrat_AIOS\\tachyonic_cellular_reports_CELLULAR_STRUCTURE_SCAN_20250905_152410.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\Tecnocrat_AIOS\\tachyonic_cellular_reports_CELLULAR_STRUCTURE_SCAN_20250905_154002.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "Tecnocrat/AIOS",
+        "path": "artifacts\\github_candidates\\Tecnocrat_AIOS\\tachyonic_cellular_reports_CELLULAR_STRUCTURE_SCAN_20250905_154002.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\Tecnocrat_AIOS\\tachyonic_discovery_indexes_UPDATED_GLOBAL_INDEX.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "Tecnocrat/AIOS",
+        "path": "artifacts\\github_candidates\\Tecnocrat_AIOS\\tachyonic_discovery_indexes_UPDATED_GLOBAL_INDEX.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\Tecnocrat_aios-cell-alpha\\tachyonic_cellular_reports_.aios_spatial_metadata.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "Tecnocrat/aios-cell-alpha",
+        "path": "artifacts\\github_candidates\\Tecnocrat_aios-cell-alpha\\tachyonic_cellular_reports_.aios_spatial_metadata.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\Tecnocrat_aios-cell-alpha\\tachyonic_cellular_reports_CELLULAR_STRUCTURE_SCAN_20250905_152410.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "Tecnocrat/aios-cell-alpha",
+        "path": "artifacts\\github_candidates\\Tecnocrat_aios-cell-alpha\\tachyonic_cellular_reports_CELLULAR_STRUCTURE_SCAN_20250905_152410.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\Tecnocrat_aios-cell-alpha\\tachyonic_cellular_reports_CELLULAR_STRUCTURE_SCAN_20250905_154002.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "Tecnocrat/aios-cell-alpha",
+        "path": "artifacts\\github_candidates\\Tecnocrat_aios-cell-alpha\\tachyonic_cellular_reports_CELLULAR_STRUCTURE_SCAN_20250905_154002.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\Tecnocrat_aios-cell-alpha\\tachyonic_discovery_indexes_UPDATED_GLOBAL_INDEX.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "Tecnocrat/aios-cell-alpha",
+        "path": "artifacts\\github_candidates\\Tecnocrat_aios-cell-alpha\\tachyonic_discovery_indexes_UPDATED_GLOBAL_INDEX.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\threathunter333_cybernova_cli\\output_cybernova_easm_perforce.com_scan_2025-09-27_16-20-28Z.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "threathunter333/cybernova_cli",
+        "path": "artifacts\\github_candidates\\threathunter333_cybernova_cli\\output_cybernova_easm_perforce.com_scan_2025-09-27_16-20-28Z.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\viniciuslks7_Ferramentas-de-pentest\\logs_pentest.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "viniciuslks7/Ferramentas-de-pentest",
+        "path": "artifacts\\github_candidates\\viniciuslks7_Ferramentas-de-pentest\\logs_pentest.json",
+        "size_bytes": 0
+      }
+    },
+    {
+      "file": "artifacts\\github_candidates\\wiktorjl_powerstocksearch\\reports_manifest.json",
+      "type": "unrelated",
+      "confidence": 0.0,
+      "metadata": {
+        "repo": "wiktorjl/powerstocksearch",
+        "path": "artifacts\\github_candidates\\wiktorjl_powerstocksearch\\reports_manifest.json",
+        "size_bytes": 0
+      }
+    }
+  ]
+}

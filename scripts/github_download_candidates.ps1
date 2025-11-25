@@ -101,14 +101,23 @@ foreach ($k in $candidates.Keys) {
 
     try {
         if ($useGh) {
-            # use gh api to fetch raw content
-            gh api -H "Accept: application/vnd.github.v3.raw" $urlPath --silent > $localFile
+            # use gh api to fetch raw content and save with Out-File
+            $content = gh api -H "Accept: application/vnd.github.v3.raw" $urlPath 2>&1
+            if ($LASTEXITCODE -eq 0) {
+                $content | Out-File -FilePath $localFile -Encoding utf8 -NoNewline
+            } else {
+                Write-Warning "  gh api returned exit code $LASTEXITCODE"
+            }
         } else {
             $rawHdr = @{ Authorization = "token $token"; Accept = "application/vnd.github.v3.raw"; 'User-Agent' = 'ragnarok-script' }
             $rawUrl = "https://api.github.com/repos/$repo/contents/$path"
             Invoke-RestMethod -Uri $rawUrl -Method Get -Headers $rawHdr -OutFile $localFile
         }
-        Write-Host "  saved -> $localFile"
+        if ((Get-Item $localFile).Length -gt 0) {
+            Write-Host "  saved -> $localFile"
+        } else {
+            Write-Warning "  file downloaded but is empty: $localFile"
+        }
     } catch {
         Write-Warning "  failed to download $repo/$path : $_"
     }
