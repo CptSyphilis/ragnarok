@@ -54,6 +54,7 @@ Quickstart (Windows - PowerShell):
    python backend/scr/scheduler_worker.py
 
 Notes:
+
 - For Windows, use the appropriate python command (python or python3) based on your environment.
 - Encryption examples exist under `backend/scr` (encrypter / decrypter). Keystore handling prefers a user-configured path via `backend/scr/config_path.py`.
 - Deleting matched files is destructive; use `--delete --yes` only when you understand the consequences.
