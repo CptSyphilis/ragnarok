@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+import argparse
+import sys
+from pathlib import Path
+
+from decrypter import run_decryption
+
+
+def main():
+    parser = argparse.ArgumentParser(prog='decrypter')
+    parser.add_argument('--password', '-w', required=True, help='Password to unlock master key')
+    parser.add_argument('--dry', action='store_true', help='Dry run')
+    args = parser.parse_args()
+
+    ok = run_decryption(args.password, dry=args.dry)
+    sys.exit(0 if ok else 2)
+
+if __name__ == '__main__':
+    main()

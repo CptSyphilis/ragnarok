@@ -1,0 +1,58 @@
+# Ragnarok .gitignore
+# Created: 2025-11-25T10:30:13.805Z
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+venv/
+.venv/
+.env
+.env*
+pip-wheel-metadata/
+*.egg
+*.pyc
+
+# Runtime / app artifacts
+backend/scr/logs/
+backend/scr/backups/
+backend/scr/restored/
+backend/scr/secure/
+backend/scr/secure/keystore.json
+
+# User-level config and keystore
+.letkrypt/
+*.key
+*.pem
+
+# Editor / OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+*.iml
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+# Installer outputs
+installer/RagnarokInstaller.exe
+installer/*.exe
+
+# Test / temp
+/tmp/
+*.log
+TEST_RUNS.md
+intro.md
+backend/scr/signatures.json
+backend/scr/settings.json
+backend/scr/quarantine/
+backend/scr/schedules.json
+backend/scr/schedules_state.json

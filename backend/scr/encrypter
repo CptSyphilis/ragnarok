@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+import argparse
+import sys
+from pathlib import Path
+
+# ensure package imports use local directory
+from encrypter import encrypt_path
+
+
+def main():
+    parser = argparse.ArgumentParser(prog='encrypter')
+    parser.add_argument('--path', '-p', default='.', help='Path to encrypt')
+    parser.add_argument('--password', '-w', required=True, help='Password to protect master key')
+    parser.add_argument('--dry', action='store_true', help='Dry run')
+    args = parser.parse_args()
+
+    ok = encrypt_path(args.path, args.password, dry=args.dry)
+    sys.exit(0 if ok else 2)
+
+if __name__ == '__main__':
+    main()
