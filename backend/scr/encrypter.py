@@ -2,6 +2,12 @@
 import os
 import sys
 from pathlib import Path
+import sys
+
+# ensure local scr package directory is importable when loaded as a script
+_SCR_DIR = Path(__file__).parent
+if str(_SCR_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCR_DIR))
 from cryptography.fernet import Fernet
 from typing import Callable
 from encrypter_config import load_master_key, generate_new_master_key, save_master_key, KEYSTORE_PATH

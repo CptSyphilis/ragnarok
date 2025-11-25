@@ -51,8 +51,18 @@ installer/*.exe
 *.log
 TEST_RUNS.md
 intro.md
-backend/scr/signatures.json
 backend/scr/settings.json
 backend/scr/quarantine/
 backend/scr/schedules.json
 backend/scr/schedules_state.json
+
+<current_datetime>2025-11-25T15:15:43.972Z
+
+# Pytest results / cache
+.pytest_cache/
+.cache/
+.ipynb_checkpoints/
+pytest-results.xml
+pytest.xml
+
+<current_datetime>2025-11-25T15:32:48.602Z

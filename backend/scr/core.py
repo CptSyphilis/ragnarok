@@ -14,6 +14,12 @@ import json
 import argparse
 import datetime
 from pathlib import Path
+import re
+
+# ensure local scr package directory is importable when loaded as a script
+_SCR_DIR = Path(__file__).parent
+if str(_SCR_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCR_DIR))
 
 # Enable runtime debug support; can be toggled via --debug on the scan command
 DEBUG = False
@@ -47,10 +53,59 @@ def load_signatures(path=None):
         if DEBUG:
             print(f"[DEBUG] Failed to read/parse signatures file {path}: {e}", file=sys.stderr)
         return []
-    sigs = data.get('signatures', [])
+    raw_sigs = data.get('signatures', [])
+
+    def _compile_sig(s):
+        # If signature is wrapped in slashes, treat as a raw regex optionally with flags.
+        # Examples: "/foo.*bar/" or "/foo.*bar/i" for case-insensitive.
+        # Support dict form for binary/hex signatures: {"type":"hex", "pattern":"DE AD BE EF"}
+        if isinstance(s, dict):
+            if s.get('type') == 'hex' and 'pattern' in s:
+                raw = str(s.get('pattern'))
+                try:
+                    cleaned = raw.replace(' ', '').replace('\n', '').replace('0x', '').replace('0X', '')
+                    b = bytes.fromhex(cleaned)
+                    return {'kind': 'bytes', 'pattern': b, 'source': raw}
+                except Exception:
+                    return None
+            # unknown dict form -> skip
+            return None
+
+        if isinstance(s, str) and len(s) >= 2 and s.startswith('/') and '/' in s[1:]:
+            # find last slash
+            last = s.rfind('/')
+            pattern = s[1:last]
+            flags = 0
+            suffix = s[last+1:]
+            if 'i' in suffix:
+                flags |= re.IGNORECASE
+            try:
+                return {'kind': 'regex', 'pattern': re.compile(pattern, flags | re.MULTILINE | re.DOTALL), 'source': s}
+            except re.error:
+                # fallback to escaped literal if regex fails
+                return {'kind': 'regex', 'pattern': re.compile(re.escape(s), re.MULTILINE | re.DOTALL), 'source': s}
+
+        # hex:... or 0x:... prefix for quick hex literals
+        if isinstance(s, str) and (s.startswith('hex:') or s.startswith('0x:')):
+            raw = s.split(':', 1)[1]
+            try:
+                cleaned = raw.replace(' ', '').replace('\n', '').replace('0x', '').replace('0X', '')
+                b = bytes.fromhex(cleaned)
+                return {'kind': 'bytes', 'pattern': b, 'source': s}
+            except Exception:
+                pass
+
+        # By default, treat signature as a literal string and escape regex metacharacters.
+        return {'kind': 'regex', 'pattern': re.compile(re.escape(str(s)), re.MULTILINE | re.DOTALL), 'source': str(s)}
+
+    compiled = []
+    for s in raw_sigs:
+        entry = _compile_sig(s)
+        if entry:
+            compiled.append(entry)
     if DEBUG:
-        print(f"[DEBUG] Loaded {len(sigs)} signatures from {path}")
-    return sigs
+        print(f"[DEBUG] Loaded {len(compiled)} signatures from {path}")
+    return compiled
 
 
 def scan_path(root, signatures, max_size=5 * 1024 * 1024):
@@ -84,18 +139,35 @@ def scan_path(root, signatures, max_size=5 * 1024 * 1024):
                 if DEBUG:
                     print(f"[DEBUG] Error reading {p}: {e}", file=sys.stderr)
                 continue
-            for sig in signatures:
+            # prepare both byte and text views of the content
+            content_bytes = content
+            try:
+                content_text = content.decode('utf-8', errors='ignore')
+            except Exception:
+                content_text = ''
+
+            for sigobj in signatures:
+                kind = sigobj.get('kind')
+                pattern = sigobj.get('pattern')
+                src = sigobj.get('source', str(pattern))
                 try:
-                    sig_bytes = sig.encode('utf-8')
-                except Exception:
-                    sig_bytes = None
-                if sig_bytes and sig_bytes in content:
+                    if kind == 'bytes' and isinstance(pattern, (bytes, bytearray)):
+                        if pattern in content_bytes:
+                            if DEBUG:
+                                print(f"[DEBUG] Match: file={p} signature={src}")
+                            matches.append({'file': str(p), 'signature': src})
+                    elif kind == 'regex' and hasattr(pattern, 'search'):
+                        if pattern.search(content_text):
+                            if DEBUG:
+                                print(f"[DEBUG] Match: file={p} signature={src}")
+                            matches.append({'file': str(p), 'signature': src})
+                    else:
+                        # unknown kind - skip
+                        continue
+                except Exception as e:
                     if DEBUG:
-                        print(f"[DEBUG] Match: file={p} signature={sig}")
-                    matches.append({
-                        'file': str(p),
-                        'signature': sig,
-                    })
+                        print(f"[DEBUG] Pattern error for {src}: {e}", file=sys.stderr)
+                    continue
     if DEBUG:
         print(f"[DEBUG] Scan complete. Found {len(matches)} matches")
     return matches
@@ -104,7 +176,7 @@ def scan_path(root, signatures, max_size=5 * 1024 * 1024):
 def write_report(matches, out_dir=None):
     out_dir = Path(out_dir) if out_dir else LOG_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
-    ts = datetime.datetime.utcnow().strftime('%Y%m%dT%H%M%SZ')
+    ts = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     out_path = out_dir / f'scan_{ts}.json'
     report = {
         'timestamp': ts,
@@ -152,7 +224,7 @@ def schedule_scan(cron_expr, path='.', signatures=None):
         'when': cron_expr,
         'path': path,
         'signatures': signatures or str(Path(__file__).with_name('signatures.json')),
-        'created_at': datetime.datetime.utcnow().isoformat() + 'Z'
+        'created_at': datetime.datetime.now(datetime.timezone.utc).isoformat()
     }
     data = []
     if sched_file.exists():
