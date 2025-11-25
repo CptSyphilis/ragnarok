@@ -1,1 +1,9 @@
 # minimal requirements for development
+# Testing
+pytest>=7.0
+
+# Crypto
+cryptography>=41.0
+
+# Optional (GUI / image handling)
+Pillow>=10.0

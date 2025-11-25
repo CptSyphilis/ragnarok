@@ -14,6 +14,12 @@ import json
 import argparse
 import datetime
 from pathlib import Path
+import re
+
+# ensure local scr package directory is importable when loaded as a script
+_SCR_DIR = Path(__file__).parent
+if str(_SCR_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCR_DIR))
 
 # Enable runtime debug support; can be toggled via --debug on the scan command
 DEBUG = False
@@ -47,7 +53,28 @@ def load_signatures(path=None):
         if DEBUG:
             print(f"[DEBUG] Failed to read/parse signatures file {path}: {e}", file=sys.stderr)
         return []
-    sigs = data.get('signatures', [])
+    raw_sigs = data.get('signatures', [])
+
+    def _compile_sig(s: str):
+        # If signature is wrapped in slashes, treat as a raw regex optionally with flags.
+        # Examples: "/foo.*bar/" or "/foo.*bar/i" for case-insensitive.
+        if isinstance(s, str) and len(s) >= 2 and s.startswith('/') and '/' in s[1:]:
+            # find last slash
+            last = s.rfind('/')
+            pattern = s[1:last]
+            flags = 0
+            suffix = s[last+1:]
+            if 'i' in suffix:
+                flags |= re.IGNORECASE
+            try:
+                return re.compile(pattern, flags | re.MULTILINE | re.DOTALL)
+            except re.error:
+                # fallback to escaped literal if regex fails
+                return re.compile(re.escape(s), re.MULTILINE | re.DOTALL)
+        # By default, treat signature as a literal string and escape regex metacharacters.
+        return re.compile(re.escape(s), re.MULTILINE | re.DOTALL)
+
+    sigs = [_compile_sig(s) for s in raw_sigs]
     if DEBUG:
         print(f"[DEBUG] Loaded {len(sigs)} signatures from {path}")
     return sigs
@@ -84,18 +111,32 @@ def scan_path(root, signatures, max_size=5 * 1024 * 1024):
                 if DEBUG:
                     print(f"[DEBUG] Error reading {p}: {e}", file=sys.stderr)
                 continue
+            # search using compiled regex patterns. Accept either compiled patterns
+            # or raw strings (which will be compiled on-the-fly).
+            try:
+                content_text = content.decode('utf-8', errors='ignore')
+            except Exception:
+                content_text = ''
             for sig in signatures:
+                pattern = sig
+                if isinstance(sig, str):
+                    try:
+                        pattern = re.compile(re.escape(sig), re.MULTILINE | re.DOTALL)
+                    except re.error:
+                        continue
                 try:
-                    sig_bytes = sig.encode('utf-8')
-                except Exception:
-                    sig_bytes = None
-                if sig_bytes and sig_bytes in content:
+                    if pattern.search(content_text):
+                        sig_repr = getattr(pattern, 'pattern', str(sig))
+                        if DEBUG:
+                            print(f"[DEBUG] Match: file={p} signature={sig_repr}")
+                        matches.append({
+                            'file': str(p),
+                            'signature': sig_repr,
+                        })
+                except Exception as e:
                     if DEBUG:
-                        print(f"[DEBUG] Match: file={p} signature={sig}")
-                    matches.append({
-                        'file': str(p),
-                        'signature': sig,
-                    })
+                        print(f"[DEBUG] Pattern error for {sig}: {e}", file=sys.stderr)
+                    continue
     if DEBUG:
         print(f"[DEBUG] Scan complete. Found {len(matches)} matches")
     return matches

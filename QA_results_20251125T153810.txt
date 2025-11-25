@@ -1,0 +1,64 @@
+QA run started: 2025-11-25T15:38:45.084024Z
+user timestamp: 2025-11-25T15:38:10.254Z
+
+=== pytest ===
+returncode: 1
+
+stderr:
+/usr/bin/python3: No module named pytest
+
+
+=== compileall backend/scr ===
+compile_dir returned: True
+
+=== per-file import checks ===
+-- config_path.py --
+import OK
+-- core.py --
+IMPORT ERROR: ModuleNotFoundError: No module named 'pathmanager'
+-- decrypter.py --
+IMPORT ERROR: ModuleNotFoundError: No module named 'encrypter_config'
+-- encrypter.py --
+IMPORT ERROR: ModuleNotFoundError: No module named 'encrypter_config'
+-- encrypter_config.py --
+import OK
+-- encrypter_settings.py --
+import OK
+-- encrypter_stats.py --
+import OK
+-- gui.py --
+IMPORT ERROR: ModuleNotFoundError: No module named 'tkinter'
+-- pathmanager.py --
+import OK
+-- scheduler.py --
+import OK
+-- scheduler_worker.py --
+import OK
+-- signatures_autoupdater.py --
+import OK
+-- signatures_updater.py --
+import OK
+import successes: 9, failures: 4
+
+=== core.py scan on test_input ===
+returncode: 0
+[DEBUG] Loaded 3 signatures from backend/scr/signatures.json
+[DEBUG] Starting scan of backend/scr/test_input with max_size=5242880 and 3 signatures
+[DEBUG] TOTAL: 1
+[DEBUG] SCANNING: backend/scr/test_input/test_sample.txt
+[DEBUG] Scan complete. Found 0 matches
+[DEBUG] Report written to /mnt/d/Coding/website/ragnarok/backend/scr/logs/scan_20251125T153845Z.json
+[DEBUG] Summary: {'files_found': 0}
+Scan complete. Report written to: /mnt/d/Coding/website/ragnarok/backend/scr/logs/scan_20251125T153845Z.json
+
+
+=== dry encrypt/decrypt ===
+Generated master key
+E: Encrypted: test_sample.txt -> test_sample.txt.enc
+Encrypted: tmp_qa_encrypt/backups/test_sample.txt.enc
+D:Decrypted: test_sample.txt.enc -> test_sample.txt
+D:Removed original file: test_sample.txt.enc
+Decrypted to: tmp_qa_encrypt/restored/test_sample.txt
+match: True
+
+QA run finished: 2025-11-25T15:38:45.822747Z
