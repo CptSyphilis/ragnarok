@@ -17,6 +17,7 @@ import argparse
 from collections import defaultdict
 
 ART = Path(__file__).parent.parent / 'artifacts'
+VERSION_DB = Path(__file__).parent / 'artifact_versions.json'
 
 
 def load_json(p: Path):
@@ -54,7 +55,7 @@ def find_latest(files):
 
 def gather_scan_info(p, d):
     matches = d.get('matches', [])
-    files = sorted({m.get('file') for m in matches if isinstance(m, dict) and m.get('file')})
+    files = sorted([m.get('file') for m in matches if isinstance(m, dict) and m.get('file')])
     sigs = [m.get('signature') for m in matches if isinstance(m, dict) and m.get('signature')]
     return dict(artifact=str(p), timestamp=d.get('timestamp'), matches_count=len(matches), files=files, signatures=sigs)
 
@@ -62,6 +63,30 @@ def gather_scan_info(p, d):
 def pick_by_strategy(strategy, prefer_version=None):
     scan_files = sorted(ART.rglob('scan_*.json'))
     q_files = sorted(ART.rglob('quarantine_encrypt_*.json'))
+
+    # load or initialize version DB
+    try:
+        version_db = json.loads(VERSION_DB.read_text(encoding='utf-8'))
+    except Exception:
+        version_db = {}
+
+    def detect_version(p: Path):
+        # first check known mappings by parent folder name
+        group = p.parent.name
+        if group in version_db:
+            return version_db[group]
+        # try to find a semantic version-like substring in path
+        m = re.search(r"(\d+\.\d+)", str(p))
+        if m:
+            ver = m.group(1)
+            # record mapping for this group to the discovered version
+            try:
+                version_db[group] = ver
+                VERSION_DB.write_text(json.dumps(version_db, indent=2), encoding='utf-8')
+            except Exception:
+                pass
+            return ver
+        return 'unknown'
 
     if strategy == 'latest':
         latest_scan = find_latest(scan_files)
@@ -77,29 +102,30 @@ def pick_by_strategy(strategy, prefer_version=None):
         return {'scans': [latest_scan] if latest_scan else [], 'quarantines': [latest_q] if latest_q else []}
 
     if strategy == 'per-version':
-        # group by containing directory name (e.g., scan-logs-3.10) and pick latest per group
-        scans_by_group = defaultdict(list)
+        # group by detected version and pick latest per-version
+        scans_by_version = defaultdict(list)
         for p in scan_files:
-            group = p.parent.name
-            scans_by_group[group].append(p)
-        q_by_group = defaultdict(list)
+            ver = detect_version(p)
+            scans_by_version[ver].append(p)
+        q_by_version = defaultdict(list)
         for p in q_files:
-            group = p.parent.name
-            q_by_group[group].append(p)
+            ver = detect_version(p)
+            q_by_version[ver].append(p)
 
         scans = []
-        for group, plist in scans_by_group.items():
+        for ver, plist in scans_by_version.items():
             latest = find_latest(sorted(plist))
             if latest:
-                scans.append(latest)
+                scans.append((ver, latest))
 
         quars = []
-        for group, plist in q_by_group.items():
+        for ver, plist in q_by_version.items():
             latest = find_latest(sorted(plist))
             if latest:
-                quars.append(latest)
+                quars.append((ver, latest))
 
-        return {'scans': scans, 'quarantines': quars}
+        # return structure uses tuples (version, (path, data)) for clarity
+        return {'scans': scans, 'quarantines': quars, 'version_db': version_db}
 
     # fallback
     latest_scan = find_latest(scan_files)
@@ -118,7 +144,22 @@ def merge_selected(selected, dedupe=False, out_json=None, out_md=None):
     for item in scans:
         if not item:
             continue
-        p, d = item
+        # support multiple item formats:
+        # - (p, d) tuple
+        # - (version, (p, d)) tuple when using per-version strategy
+        p = None
+        d = None
+        ver = None
+        if isinstance(item, tuple) and len(item) == 2:
+            first, second = item
+            if isinstance(second, tuple) and len(second) == 2:
+                ver = first
+                p, d = second
+            else:
+                p, d = item
+        else:
+            # unexpected format; skip
+            continue
         info = gather_scan_info(p, d)
         result['scans'].append(info)
         for s in info.get('signatures', []):
@@ -132,7 +173,17 @@ def merge_selected(selected, dedupe=False, out_json=None, out_md=None):
     for item in quarantines:
         if not item:
             continue
-        p, d = item
+        # support (p,d) or (version, (p,d)) tuple
+        p = None
+        d = None
+        if isinstance(item, tuple) and len(item) == 2:
+            first, second = item
+            if isinstance(second, tuple) and len(second) == 2:
+                p, d = second
+            else:
+                p, d = item
+        else:
+            continue
         q_summary['total_quarantine_artifacts'] += 1
         q_summary['total_quarantined_entries'] += d.get('matches', 0) or 0
         q_summary['total_encrypted'] += d.get('encrypted', 0) or 0
