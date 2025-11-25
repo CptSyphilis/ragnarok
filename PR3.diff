@@ -1,0 +1,133 @@
+diff --git a/backend/__init__.py b/backend/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/backend/scr/__init__.py b/backend/scr/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/backend/scr/core.py b/backend/scr/core.py
+index a1c7f84..e6a3da3 100644
+--- a/backend/scr/core.py
++++ b/backend/scr/core.py
+@@ -26,7 +26,10 @@
+ 
+ DEFAULT_SIG_FILE = Path(__file__).with_name(SIGNATURES_FILENAME)
+ LOG_DIR = Path(__file__).with_name(LOG_DIRNAME)
+-from pathmanager import LOGS_DIR, SECURE_DIR
++try:
++    from .pathmanager import LOGS_DIR, SECURE_DIR
++except ImportError:
++    from pathmanager import LOGS_DIR, SECURE_DIR
+ 
+ # load settings if present
+ try:
+diff --git a/backend/scr/decrypter.py b/backend/scr/decrypter.py
+index e2ec0ed..622299e 100644
+--- a/backend/scr/decrypter.py
++++ b/backend/scr/decrypter.py
+@@ -8,9 +8,14 @@
+     sys.path.insert(0, str(_SCR_DIR))
+ from cryptography.fernet import Fernet
+ from typing import Callable
+-from encrypter_config import load_master_key
+-from encrypter_settings import BACKUP_ROOT, RESTORE_DIR
+-from encrypter_stats import StatsManager
++try:
++    from .encrypter_config import load_master_key
++    from .encrypter_settings import BACKUP_ROOT, RESTORE_DIR
++    from .encrypter_stats import StatsManager
++except ImportError:
++    from encrypter_config import load_master_key
++    from encrypter_settings import BACKUP_ROOT, RESTORE_DIR
++    from encrypter_stats import StatsManager
+ 
+ RESTORE_DIR.mkdir(parents=True, exist_ok=True)
+ 
+diff --git a/backend/scr/encrypter.py b/backend/scr/encrypter.py
+index e5784b2..7177e79 100644
+--- a/backend/scr/encrypter.py
++++ b/backend/scr/encrypter.py
+@@ -10,9 +10,14 @@
+     sys.path.insert(0, str(_SCR_DIR))
+ from cryptography.fernet import Fernet
+ from typing import Callable
+-from encrypter_config import load_master_key, generate_new_master_key, save_master_key, KEYSTORE_PATH
+-from encrypter_settings import BACKUP_ROOT
+-from encrypter_stats import StatsManager
++try:
++    from .encrypter_config import load_master_key, generate_new_master_key, save_master_key, KEYSTORE_PATH
++    from .encrypter_settings import BACKUP_ROOT
++    from .encrypter_stats import StatsManager
++except ImportError:
++    from encrypter_config import load_master_key, generate_new_master_key, save_master_key, KEYSTORE_PATH
++    from encrypter_settings import BACKUP_ROOT
++    from encrypter_stats import StatsManager
+ 
+ BACKUP_ROOT.mkdir(parents=True, exist_ok=True)
+ 
+diff --git a/backend/scr/encrypter_config.py b/backend/scr/encrypter_config.py
+index 79d4ccb..005bcaf 100644
+--- a/backend/scr/encrypter_config.py
++++ b/backend/scr/encrypter_config.py
+@@ -17,8 +17,12 @@
+ if str(_SCR_DIR) not in sys.path:
+     sys.path.insert(0, str(_SCR_DIR))
+ 
+-from pathmanager import SECURE_DIR
+-from config_path import get_config_path
++try:
++    from .pathmanager import SECURE_DIR
++    from .config_path import get_config_path
++except ImportError:
++    from pathmanager import SECURE_DIR
++    from config_path import get_config_path
+ 
+ # Prefer user-configured keystore location (outside repo) when available
+ _config_dir = get_config_path()
+diff --git a/backend/scr/encrypter_settings.py b/backend/scr/encrypter_settings.py
+index febdfc9..4ca0735 100644
+--- a/backend/scr/encrypter_settings.py
++++ b/backend/scr/encrypter_settings.py
+@@ -5,4 +5,7 @@
+ if str(_SCR_DIR) not in sys.path:
+     sys.path.insert(0, str(_SCR_DIR))
+ 
+-from pathmanager import BACKUPS_DIR as BACKUP_ROOT, RESTORE_DIR
++try:
++    from .pathmanager import BACKUPS_DIR as BACKUP_ROOT, RESTORE_DIR
++except ImportError:
++    from pathmanager import BACKUPS_DIR as BACKUP_ROOT, RESTORE_DIR
+diff --git a/tests/test_core_regex.py b/tests/test_core_regex.py
+index 7617f92..4031565 100644
+--- a/tests/test_core_regex.py
++++ b/tests/test_core_regex.py
+@@ -3,10 +3,9 @@
+ 
+ 
+ def test_regex_signature_detection(tmp_path):
+-    # Ensure backend/scr is importable
++    # Import from backend.scr package
++    from backend.scr import core
+     scr_dir = Path('backend/scr').resolve()
+-    sys.path.insert(0, str(scr_dir))
+-    import core
+ 
+     # Prepare a temporary file containing the known signature strings so the test
+     # does not depend on repository test_input state.
+diff --git a/tests/test_core_scan.py b/tests/test_core_scan.py
+index 1fd4cf0..2b70971 100644
+--- a/tests/test_core_scan.py
++++ b/tests/test_core_scan.py
+@@ -4,10 +4,9 @@
+ 
+ 
+ def test_scan_writes_report(tmp_path):
+-    # Ensure backend/scr is importable
++    # Import from backend.scr package
++    from backend.scr import core
+     scr_dir = Path('backend/scr').resolve()
+-    sys.path.insert(0, str(scr_dir))
+-    import core
+ 
+     # Load signatures and run a scan against the provided test_input
+     sigs = core.load_signatures(scr_dir / 'signatures.json')
+
