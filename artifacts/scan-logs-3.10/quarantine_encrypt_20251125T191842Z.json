@@ -1,0 +1,14 @@
+{
+  "timestamp": "20251125T191842Z",
+  "matches": 1,
+  "encrypted": 1,
+  "entries": [
+    {
+      "original": "/tmp/pytest-of-runner/pytest-0/test_quarantine_encrypt_flow0/bad.txt",
+      "quarantine": "/home/runner/work/ragnarok/ragnarok/backend/scr/quarantine/bad.txt",
+      "backup": "/home/runner/work/ragnarok/ragnarok/backend/scr/backups/bad.txt",
+      "sha256": "9fdee57aeb1a3b5654f6b0ab45b20f07defcd87427f94cdd1e75a6d7f85a3764",
+      "encrypted": "/home/runner/work/ragnarok/ragnarok/backend/scr/backups/encrypted/bad.txt.enc"
+    }
+  ]
+}
