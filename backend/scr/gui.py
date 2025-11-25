@@ -33,18 +33,28 @@ try:
 except Exception:
     winreg = None
 
-import tkinter as tk
-# Prefer ttkbootstrap for modern themes; fall back to ttk
 try:
-    import ttkbootstrap as tb
-    from ttkbootstrap.constants import *
-    from ttkbootstrap import Style
-    from ttkbootstrap import ttk
-    BOOTSTRAP = True
+    import tkinter as tk
+    # Prefer ttkbootstrap for modern themes; fall back to ttk
+    try:
+        import ttkbootstrap as tb
+        from ttkbootstrap.constants import *
+        from ttkbootstrap import Style
+        from ttkbootstrap import ttk
+        BOOTSTRAP = True
+    except Exception:
+        BOOTSTRAP = False
+        from tkinter import ttk
+    from tkinter import filedialog, messagebox
+    HAVE_TK = True
 except Exception:
+    # tkinter not available in this environment (e.g., headless CI); provide safe fallbacks
+    tk = None
+    ttk = None
+    filedialog = None
+    messagebox = None
     BOOTSTRAP = False
-    from tkinter import ttk
-from tkinter import filedialog, messagebox
+    HAVE_TK = False
 
 # Optional Pillow for advanced image handling (scaling, blur, overlay)
 try:

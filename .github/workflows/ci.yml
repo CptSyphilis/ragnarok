@@ -1,0 +1,41 @@
+name: CI - Ragnarok
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: [3.10, 3.11]
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Upgrade pip
+      run: python -m pip install --upgrade pip
+
+    - name: Install dependencies
+      run: |
+        if [ -f backend/requirements.txt ]; then
+          python -m pip install -r backend/requirements.txt;
+        fi
+
+    - name: Compile/check Python files
+      run: python -m compileall backend/scr
+
+    - name: Run quick scanner on test input
+      run: python backend/scr/core.py scan --debug --path backend/scr/test_input
+
+    - name: Run pytest
+      run: pytest -q
