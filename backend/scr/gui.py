@@ -96,15 +96,12 @@ def read_settings():
 
 
 # GUI base class: use tk.Tk when available, otherwise fall back to object so import is safe
-GUI_BASE = tk.Tk if HAVE_TK else object
+GUI_BASE = tk.Tk if HAVE_TK and tk is not None else object
 
 
-class RagnarokGUI(GUI_BASE):
-    def __init__(self):
-        # If tkinter isn't available, provide a lightweight CLI message and return
-        if not HAVE_TK:
-            print('tkinter not available in this environment. GUI disabled.')
-            return
+if HAVE_TK:
+    class RagnarokGUI(GUI_BASE):
+        def __init__(self):
 
         # initialize with ttkbootstrap if available for a modern look
         if BOOTSTRAP:
@@ -151,16 +148,13 @@ class RagnarokGUI(GUI_BASE):
         ttk.Button(frm, text='Select File', command=lambda: self.path_var.set(filedialog.askopenfilename(initialdir='.'))).pack(side='left', padx=4)
 
         # register drag-and-drop if available (requires TkinterDnD2)
-        if HAVE_DND:
+        if HAVE_DND and tkdnd is not None:
             try:
                 if hasattr(self.path_entry, 'drop_target_register'):
                     self.path_entry.drop_target_register(tkdnd.DND_FILES)
                     self.path_entry.dnd_bind('<<Drop>>', self._on_drop)
             except Exception:
                 pass
-
-        btn_frame = ttk.Frame(self)
-        btn_frame.pack(fill='x', padx=10)
         ttk.Button(btn_frame, text='Run Scan', command=self.run_scan).pack(side='left', padx=4)
         ttk.Button(btn_frame, text='Quarantine Matches', command=self.run_quarantine).pack(side='left', padx=4)
         ttk.Button(btn_frame, text='Delete Matches', command=self.run_delete).pack(side='left', padx=4)
@@ -348,23 +342,46 @@ class ReportWindow(tk.Toplevel) if HAVE_TK else object:
             text.config(state='disabled')
 
 
-if __name__ == '__main__':
-    app = RagnarokGUI()
-    # If tkinter not available, RagnarokGUI.__init__ prints a message and mainloop does nothing
-    try:
-        if HAVE_TK:
-            app.mainloop()
-    except Exception:
-        pass
- 
+if HAVE_TK:
+    def open_report(self):
+        sel = self.reports_list.curselection()
+        if not sel:
+            return
+        name = self.reports_list.get(sel[0])
+        p = LOGS / name
+        try:
+            data = json.loads(p.read_text(encoding='utf-8'))
+            ReportWindow(self, data)
+        except Exception as e:
+            messagebox.showerror('Error', f'Failed to open report: {e}')
 
-        btn_frame = ttk.Frame(self)
-        btn_frame.pack(fill='x', padx=10)
-        ttk.Button(btn_frame, text='Run Scan', command=self.run_scan).pack(side='left', padx=4)
-        ttk.Button(btn_frame, text='Quarantine Matches', command=self.run_quarantine).pack(side='left', padx=4)
-        ttk.Button(btn_frame, text='Delete Matches', command=self.run_delete).pack(side='left', padx=4)
-        ttk.Button(btn_frame, text='Refresh Reports', command=self.list_reports).pack(side='left', padx=4)
-        ttk.Button(btn_frame, text='Settings', command=self.open_settings).pack(side='left', padx=4)
+
+class ReportWindow(tk.Toplevel) if HAVE_TK else object:
+    if HAVE_TK:
+        def __init__(self, parent, data):
+            super().__init__(parent)
+            self.title('Scan Report')
+            self.geometry('600x400')
+            text = tk.Text(self)
+            text.pack(fill='both', expand=True)
+            text.insert('1.0', json.dumps(data, indent=2))
+            text.config(state='disabled')
+
+    text.config(state='disabled')
+
+def open_report(self):
+sel = self.reports_list.curselection()
+if not sel:
+    return
+name = self.reports_list.get(sel[0])
+p = LOGS / name
+try:
+    data = json.loads(p.read_text(encoding='utf-8'))
+    ReportWindow(self, data)
+except Exception as e:
+    messagebox.showerror('Error', f'Failed to open report: {e}')
+
+ttk.Button(btn_frame, text='Delete Matches', command=self.run_delete).pack(side='left', padx=4)
 
         # background image (if available) - will be updated on resize
         self.bg_label = None

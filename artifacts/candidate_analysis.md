@@ -1,9 +1,7 @@
 # GitHub Candidates Analysis Report
-
-Generated: 2025-11-25T21:33:35.548258Z
+Generated: 2025-11-25T21:52:43.703951Z
 
 ## Summary
-
 - **Total files analyzed:** 118
 - **Relevant files (confidence ≥ 0.7):** 0
 - **Total size:** 0 bytes
