@@ -16,3 +16,24 @@ Write-Host "Run ID: $runId"
 ```powershell
 gh run view $runId --repo CptSyphilis/ragnarok --json artifacts -q '.artifacts[].name'
 ```
+
+## 3 Download public candidates via Go (optional)
+
+For fast GitHub code search candidate downloads, see `scripts/GO_DOWNLOADER_README.md`.
+
+Quick start (PowerShell, from repo root):
+
+```powershell
+# Ensure you're authenticated with GitHub CLI and export token
+gh auth status
+$env:GITHUB_TOKEN = (gh auth token)
+
+# Run the downloader with 12 workers
+./scripts/download_candidates.exe -dest "artifacts/github_candidates" -workers 12
+
+# Analyze and produce reports
+python scripts/analyze_github_candidates.py
+
+# Optional: write a focused summary of scan/quarantine files
+python scripts/filter_candidates.py
+```
