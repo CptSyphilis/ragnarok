@@ -8,6 +8,7 @@ on:
 
 jobs:
   build:
+    name: Linux build (primary)
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -44,5 +45,42 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: scan-logs
+        path: backend/scr/logs
+        if-no-files-found: warn
+
+  windows_fallback:
+    name: Windows fallback (runs if Linux build failed)
+    runs-on: windows-latest
+    needs: build
+    if: needs.build.result == 'failure'
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python 3.14.0
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.14.0'
+
+    - name: Upgrade pip
+      run: python -m pip install --upgrade pip
+
+    - name: Install dependencies
+      run: |
+        if (Test-Path backend/requirements.txt) { python -m pip install -r backend/requirements.txt }
+
+    - name: Compile/check Python files
+      run: python -m compileall backend/scr
+
+    - name: Run quick scanner on test input
+      run: python backend/scr/core.py scan --debug --path backend/scr/test_input
+
+    - name: Run pytest
+      run: pytest -q
+
+    - name: Upload scan logs
+      uses: actions/upload-artifact@v4
+      with:
+        name: scan-logs-windows
         path: backend/scr/logs
         if-no-files-found: warn
