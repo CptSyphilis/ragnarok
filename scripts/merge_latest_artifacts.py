@@ -64,7 +64,7 @@ def pick_by_strategy(strategy, prefer_version=None):
     scan_files = sorted(ART.rglob('scan_*.json'))
     q_files = sorted(ART.rglob('quarantine_encrypt_*.json'))
 
-    # load or initialize version DB
+    # load or initialize version DB (default path from VERSION_DB variable)
     try:
         version_db = json.loads(VERSION_DB.read_text(encoding='utf-8'))
     except Exception:
@@ -79,12 +79,8 @@ def pick_by_strategy(strategy, prefer_version=None):
         m = re.search(r"(\d+\.\d+)", str(p))
         if m:
             ver = m.group(1)
-            # record mapping for this group to the discovered version
-            try:
-                version_db[group] = ver
-                VERSION_DB.write_text(json.dumps(version_db, indent=2), encoding='utf-8')
-            except Exception:
-                pass
+            # record mapping for this group to the discovered version (written later by caller)
+            version_db[group] = ver
             return ver
         return 'unknown'
 
@@ -227,12 +223,90 @@ def parse_args():
     p.add_argument('--version', help='Preferred version string to match in artifact paths (e.g. 3.12)')
     p.add_argument('--dedupe', action='store_true', help='Deduplicate signatures/files across selected runs')
     p.add_argument('--out-prefix', help='Output filename prefix under artifacts/', default='merged_scan_summary_latest')
+    p.add_argument('--db-path', help='Path to artifact_versions.json (local DB). If not provided, uses scripts/artifact_versions.json or Windows Documents path.', default=None)
+    p.add_argument('--db-remote-url', help='Optional remote JSON URL to fetch version mappings from.', default=None)
+    p.add_argument('--db-update-policy', choices=['auto', 'suggest', 'disabled'], default='auto', help="Policy for updating the local DB: 'auto' writes new mappings, 'suggest' prints suggestions, 'disabled' never writes.")
     return p.parse_args()
 
 
 def main():
     args = parse_args()
+    # determine DB path
+    db_path = None
+    if args.db_path:
+        db_path = Path(args.db_path)
+    else:
+        # prefer a Windows Documents location if it exists
+        try:
+            docs = Path('C:/Users/andre/Documents')
+            if docs.exists():
+                db_path = docs / 'artifact_versions.json'
+        except Exception:
+            db_path = None
+    if not db_path:
+        db_path = Path(__file__).parent / 'artifact_versions.json'
+
+    # if remote provided, try to fetch it
+    if args.db_remote_url:
+        try:
+            from urllib.request import urlopen
+            with urlopen(args.db_remote_url) as r:
+                txt = r.read().decode('utf-8')
+                remote_db = json.loads(txt)
+        except Exception as e:
+            print('Failed to fetch remote DB:', e)
+            remote_db = {}
+    else:
+        remote_db = {}
+
+    # ensure local DB exists (read or initialize)
+    local_db = {}
+    try:
+        if db_path.exists():
+            local_db = json.loads(db_path.read_text(encoding='utf-8'))
+    except Exception:
+        local_db = {}
+
+    # merge remote into local (but don't write until policy decision)
+    merged_db = dict(local_db)
+    for k, v in (remote_db or {}).items():
+        merged_db.setdefault(k, v)
+
+    # pass chosen DB into pick_by_strategy by temporarily overriding VERSION_DB variable
+    global VERSION_DB
+    old_version_db = VERSION_DB
+    VERSION_DB = db_path
+
     selected = pick_by_strategy(args.strategy, prefer_version=args.version)
+
+    # after discovery, detect any new mappings in-memory (pick_by_strategy fills version_db in returned structure for per-version)
+    found_version_db = None
+    if isinstance(selected, dict) and 'version_db' in selected:
+        found_version_db = selected.pop('version_db')
+
+    # apply update policy: auto writes merged mapping, suggest prints suggestions, disabled does nothing
+    if found_version_db:
+        new_mappings = {k: v for k, v in found_version_db.items() if k not in local_db}
+        if new_mappings:
+            if args.db_update_policy == 'auto':
+                try:
+                    final = dict(local_db)
+                    final.update(new_mappings)
+                    db_path.parent.mkdir(parents=True, exist_ok=True)
+                    db_path.write_text(json.dumps(final, indent=2), encoding='utf-8')
+                    print('Wrote updated DB to', db_path)
+                except Exception as e:
+                    print('Failed to write DB:', e)
+            elif args.db_update_policy == 'suggest':
+                print('New version mappings discovered (not written). Run with --db-update-policy auto to persist:')
+                for k, v in new_mappings.items():
+                    print('  ', k, '->', v)
+            else:
+                print('New mappings discovered but DB update is disabled')
+
+    # restore VERSION_DB
+    VERSION_DB = old_version_db
+
     out_json, out_md = merge_selected(selected, dedupe=args.dedupe,
                                       out_json=ART / (args.out_prefix + '.json'),
                                       out_md=ART / (args.out_prefix + '.md'))
