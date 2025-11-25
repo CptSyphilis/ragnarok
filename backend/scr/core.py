@@ -229,7 +229,18 @@ def schedule_scan(cron_expr, path='.', signatures=None):
     # store a schedule entry to schedules.json; actual scheduling/daemon not implemented
     sched_file = Path(__file__).with_name('schedules.json')
     entry = {
-        'when': cron_expr,
+          # from repo root
+        $runId = gh run list --repo CptSyphilis/ragnarok -L 1 --json id -q '.[0].id'
+        if (-not $runId) { Write-Error 'No workflow runs found'; exit 1 }
+        $names = gh run view $runId --repo CptSyphilis/ragnarok --json artifacts -q '.artifacts[].name'
+        foreach ($n in $names) {
+          $name = $n.Trim()
+          $target = Join-Path .\artifacts $name
+          if (-not (Test-Path $target)) { New-Item -ItemType Directory -Path $target | Out-Null }
+          Write-Host "Downloading artifact '$name' -> $target"
+          gh run download $runId --repo CptSyphilis/ragnarok --name $name -D $target
+        }
+        Write-Host "Done. Artifacts saved under .\artifacts\<artifact-name>"      'when': cron_expr,
         'path': path,
         'signatures': signatures or str(Path(__file__).with_name('signatures.json')),
         'created_at': datetime.datetime.now(datetime.timezone.utc).isoformat()
