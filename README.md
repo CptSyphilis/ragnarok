@@ -1,97 +1,88 @@
 # Ragnarok
 
-A minimal, educational malware-scanner demo written in Python with a small static frontend. Ragnarok is intended for learning and experimentation — do not use it on systems without explicit permission.
+Minimal malware scanner demonstration project implemented in Python with a static frontend demo.
 
-Status: prototype / demo
+## Overview
 
-Maintainers should treat any keystore or secrets as sensitive and never commit them to the repository. See SECURITY and LICENSE sections below.
-
----
+Ragnarok is a minimal proof-of-concept malware scanner and supporting tools. It demonstrates signature-based scanning, signature management, basic scheduling, and a simple file encryption/decryption CLI utility. This repository is intended for research, education, and demonstration purposes only.
 
 ## Features
 
-- File scanning by byte-signature matching (configurable signatures)
-- Non-destructive reporting (writes JSON reports to backend/scr/logs)
-- Optional quarantine or destructive delete (delete requires explicit flags and confirmation)
-- Simple encryption/decryption utilities (LettKrypt) for demonstration purposes
-- Scheduler stubs and signature updaters (local and remote)
-- Minimal Tkinter-based GUI demo and static frontend demo
+- Signature-based scanning of files by SHA-256
+- Local and remote signature update utilities
+- Example scheduler worker for periodic scanning
+- Example CLI utilities for file encryption and decryption (demo only)
+- Inno Setup installer script (Windows) under installer/
 
----
+## Repository layout
 
-## Quickstart (developer)
+- backend/ - core Python scanner and supporting scripts
+  - backend/scr/core.py - main scanner entrypoint
+  - backend/scr/lettkrypt_cli.py - example encrypt/decrypt CLI
+  - backend/scr/signatures_updater.py - update signatures from local file
+  - backend/scr/signatures_autoupdater.py - fetch signatures from remote JSON
+  - backend/scr/scheduler_worker.py - demo scheduler worker
+  - backend/scr/secure/keystore.json (optional) - packaged by installer if present
+- frontend/ - static demo frontend
+- installer/ - Inno Setup installer script and instructions
 
-Requirements: Python 3.10+ and pip packages listed in `backend/requirements.txt`.
+## Requirements
 
-Quickstart (Linux / macOS - Bash):
+- Python 3.8+ (or a recent Python 3 runtime)
+- On Windows, Inno Setup (for building the installer)
 
-1. Open a terminal, change to the project directory and run a debug scan:
+## Installation
 
-   cd /path/to/repo
-   python3 backend/scr/core.py scan --debug --path .
+Clone the repository and ensure Python dependencies (if any) are available in your environment. This project is primarily a collection of standalone scripts; no packaging is required to run the examples.
 
-2. Update signatures from a local file:
+## Usage examples
 
-   python3 backend/scr/signatures_updater.py /path/to/signatures.txt --merge
+Run a debug scan:
 
-3. Run the scheduler worker (demo):
+    python3 backend/scr/core.py scan --debug --path .
 
-   python3 backend/scr/scheduler_worker.py
+Encrypt files (example):
 
-Quickstart (Windows - PowerShell):
+    python3 backend/scr/lettkrypt_cli.py encrypt --path /some/dir -w PASSWORD
 
-1. Open PowerShell, change to the project directory and run a debug scan:
+Decrypt files (example):
 
-   Set-Location 'D:\Coding\website\ragnarok'
-   python backend/scr/core.py scan --debug --path .
+    python3 backend/scr/lettkrypt_cli.py decrypt -w PASSWORD
 
-2. Update signatures from a local file:
+Update signatures from a local source:
 
-   python backend/scr/signatures_updater.py C:\path\to\signatures.txt --merge
+    python3 backend/scr/signatures_updater.py /path/to/signatures.txt --merge
 
-3. Run the scheduler worker (demo):
+Scan and delete matched files (DANGEROUS):
 
-   python backend/scr/scheduler_worker.py
+    python3 backend/scr/core.py scan --delete --yes --path /path/to/scan
 
-Notes:
-- For Windows, use the appropriate python command (python or python3) based on your environment.
-- Encryption examples exist under `backend/scr` (encrypter / decrypter). Keystore handling prefers a user-configured path via `backend/scr/config_path.py`.
-- Deleting matched files is destructive; use `--delete --yes` only when you understand the consequences.
+Run scheduler worker (demo):
 
----
+    python3 backend/scr/scheduler_worker.py
 
-## WARNING: Reckless encryption is dangerous
+Run automatic signature fetch (requires remote JSON with sha256):
 
-Improper use of the encryption tools can permanently destroy data. Observe these safeguards:
+    python3 backend/scr/signatures_autoupdater.py https://example.com/sigs.json
 
-- Always maintain backups of important data before encrypting.
-- Use strong, memorable passwords and store them securely; losing the password or keystore will make data unrecoverable.
-- Do not encrypt system or application files unless you fully understand the impact.
-- Keystore files and master keys are sensitive; keep them out of the repository and secure storage.
+Run scheduler worker (demo) with polling interval:
 
----
+    python3 backend/scr/scheduler_worker.py --poll 30
 
-## Security
+## Security and warnings
 
-This project is a proof-of-concept and not production-ready. If you handle or distribute the software:
+- This project is a demonstration and should not be used as a production malware defense solution.
+- Some operations are destructive (for example, the --delete option). Use them with extreme caution and only on test data or isolated environments.
+- Review any provided keystore.json and sensitive files before packaging or distributing.
 
-- Never commit real keystore or secret material to the repository. The `installer/` scripts were updated to avoid packaging `keystore.json`.
-- Keep keystore files outside the repo (config path or OS-provided protected storage).
-- Review and sandbox any use of the deletion features before running on important systems.
+## Installer
 
----
+For instructions on building the Windows installer, see installer/README.md. The installer script expects the repository layout to be preserved and will package backend/scr/secure/keystore.json if present.
 
-## Development
+## Contributing
 
-- Suggested next steps for maintainers: add automated unit tests for scanning/encryption logic, enable CI, and implement safer deletion workflows or dry-run guards.
-- See `backend/scr/` for the core implementation and `frontend/` for a static demo UI.
-
----
+Contributions are welcome. Please open an issue to discuss larger changes before submitting a pull request. Keep changes focused and include tests or demonstration steps where appropriate.
 
 ## License
 
-This repository is provided under the MIT License — see the included `LICENSE` file for details.
-
----
-
-Generated/updated: 2025-11-25T15:08:02.769Z
+This project is licensed under the MIT License. See the LICENSE file for details.
