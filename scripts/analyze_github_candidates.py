@@ -15,7 +15,7 @@ import json
 import re
 from pathlib import Path
 from typing import Dict, List, Any, Tuple
-from datetime import datetime
+from datetime import datetime, timezone
 from collections import defaultdict
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -218,7 +218,7 @@ def generate_report(results: List[Dict[str, Any]], output_json: Path, output_md:
     version_mappings = extract_version_mappings(results)
     
     summary = {
-        'generated_at': datetime.now(datetime.UTC).isoformat().replace('+00:00', 'Z'),
+        'generated_at': datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
         'total_files': len(results),
         'relevant_files': len(relevant),
         'total_size_bytes': total_size,
