@@ -1,192 +1,4 @@
 #!/usr/bin/env python3
-"""Safe GUI for Ragnarok scanner.
-
-This GUI is intentionally minimal and robust:
-- Degrades gracefully when `tkinter` or `Pillow` are unavailable (headless CI).
-- Runs `backend/scr/core.py` as a subprocess to avoid import-time side-effects.
-- Keeps the UI responsive by running scans in background threads.
-"""
-import sys
-import threading
-import subprocess
-import json
-from pathlib import Path
-import re
-
-try:
-    import tkinter as tk
-    from tkinter import ttk, filedialog, messagebox
-    HAVE_TK = True
-except Exception:
-    tk = None
-    ttk = None
-    filedialog = None
-    messagebox = None
-    HAVE_TK = False
-
-BASE = Path(__file__).parent
-CORE = BASE / 'core.py'
-LOGS = BASE / 'logs'
-SIGNATURES = BASE / 'signatures.json'
-
-
-class RagnarokGUI:
-    """Simple GUI wrapper that is safe to import in headless environments."""
-    def __init__(self):
-        if not HAVE_TK:
-            print('tkinter not available. GUI disabled; run scanner from CLI.')
-            return
-
-        self.root = tk.Tk()
-        self.root.title('Ragnarok Scanner')
-        self.root.geometry('820x520')
-
-        self.path_var = tk.StringVar(value='.')
-
-        top = ttk.Frame(self.root, padding=8)
-        top.pack(fill='x')
-        ttk.Label(top, text='Path:').pack(side='left')
-        ttk.Entry(top, textvariable=self.path_var, width=68).pack(side='left', padx=8)
-        ttk.Button(top, text='...', command=self.browse).pack(side='left')
-        ttk.Button(top, text='Scan', command=self.run_scan).pack(side='left', padx=6)
-
-        self.output = tk.Text(self.root, bg='#111', fg='#eee')
-        self.output.pack(fill='both', expand=True, padx=8, pady=8)
-
-    def browse(self):
-        if filedialog:
-            d = filedialog.askdirectory(initialdir='.')
-            if d:
-                self.path_var.set(d)
-
-    def append_output(self, text):
-        if not HAVE_TK:
-            print(text)
-            return
-        try:
-            self.output.insert('end', text + '\n')
-            self.output.see('end')
-        except Exception:
-            print(text)
-
-    def run_process(self, args):
-        try:
-            proc = subprocess.Popen([sys.executable] + args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        except Exception as e:
-            self.append_output(f'Failed to start process: {e}')
-            return
-        for line in proc.stdout:
-            self.append_output(line.rstrip('\n'))
-        proc.wait()
-        self.append_output(f'Process exited with {proc.returncode}')
-
-    def run_scan(self):
-        path = self.path_var.get() or '.'
-        args = [str(CORE), 'scan', '--path', path, '--signatures', str(SIGNATURES), '--debug']
-        threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
-
-
-if __name__ == '__main__':
-    gui = RagnarokGUI()
-    if HAVE_TK:
-        gui.root.mainloop()
-    else:
-        print('GUI unavailable; run the scanner using the CLI.')
-#!/usr/bin/env python3
-"""Safe GUI for Ragnarok scanner.
-
-This GUI is intentionally minimal and robust:
-- Degrades gracefully when `tkinter` or `Pillow` are unavailable (headless CI).
-- Runs `backend/scr/core.py` as a subprocess to avoid import-time side-effects.
-- Keeps the UI responsive by running scans in background threads.
-"""
-import sys
-import threading
-import subprocess
-import json
-from pathlib import Path
-import re
-
-try:
-    import tkinter as tk
-    from tkinter import ttk, filedialog, messagebox
-    HAVE_TK = True
-except Exception:
-    tk = None
-    ttk = None
-    filedialog = None
-    messagebox = None
-    HAVE_TK = False
-
-BASE = Path(__file__).parent
-CORE = BASE / 'core.py'
-LOGS = BASE / 'logs'
-SIGNATURES = BASE / 'signatures.json'
-
-
-class RagnarokGUI:
-    """Simple GUI wrapper that is safe to import in headless environments."""
-    def __init__(self):
-        if not HAVE_TK:
-            print('tkinter not available. GUI disabled; run scanner from CLI.')
-            return
-
-        self.root = tk.Tk()
-        self.root.title('Ragnarok Scanner')
-        self.root.geometry('820x520')
-
-        self.path_var = tk.StringVar(value='.')
-
-        top = ttk.Frame(self.root, padding=8)
-        top.pack(fill='x')
-        ttk.Label(top, text='Path:').pack(side='left')
-        ttk.Entry(top, textvariable=self.path_var, width=68).pack(side='left', padx=8)
-        ttk.Button(top, text='...', command=self.browse).pack(side='left')
-        ttk.Button(top, text='Scan', command=self.run_scan).pack(side='left', padx=6)
-
-        self.output = tk.Text(self.root, bg='#111', fg='#eee')
-        self.output.pack(fill='both', expand=True, padx=8, pady=8)
-
-    def browse(self):
-        if filedialog:
-            d = filedialog.askdirectory(initialdir='.')
-            if d:
-                self.path_var.set(d)
-
-    def append_output(self, text):
-        if not HAVE_TK:
-            print(text)
-            return
-        try:
-            self.output.insert('end', text + '\n')
-            self.output.see('end')
-        except Exception:
-            print(text)
-
-    def run_process(self, args):
-        try:
-            proc = subprocess.Popen([sys.executable] + args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        except Exception as e:
-            self.append_output(f'Failed to start process: {e}')
-            return
-        for line in proc.stdout:
-            self.append_output(line.rstrip('\n'))
-        proc.wait()
-        self.append_output(f'Process exited with {proc.returncode}')
-
-    def run_scan(self):
-        path = self.path_var.get() or '.'
-        args = [str(CORE), 'scan', '--path', path, '--signatures', str(SIGNATURES), '--debug']
-        threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
-
-
-if __name__ == '__main__':
-    gui = RagnarokGUI()
-    if HAVE_TK:
-        gui.root.mainloop()
-    else:
-        print('GUI unavailable; run the scanner using the CLI.')
-#!/usr/bin/env python3
 """Minimal Tkinter desktop GUI for Ragnarok scanner.
 Provides: select path, run scan, view logs/reports, quarantine/delete controls.
 Runs backend/scr/core.py as a subprocess to avoid import-time side effects.
@@ -204,16 +16,20 @@ import re
 HAVE_DND = False
 tkdnd = None
 try:
-    import TkinterDnD2 as tkdnd
-    HAVE_DND = True
-except Exception:
-    try:
-        import tkinterdnd2 as tkdnd
+    import importlib
+    import importlib.util
+    if importlib.util.find_spec("TkinterDnD2") is not None:
+        tkdnd = importlib.import_module("TkinterDnD2")
         HAVE_DND = True
-    except Exception:
+    elif importlib.util.find_spec("tkinterdnd2") is not None:
+        tkdnd = importlib.import_module("tkinterdnd2")
+        HAVE_DND = True
+    else:
         HAVE_DND = False
+except Exception:
+    HAVE_DND = False
+    tkdnd = None
 
-# on Windows detect dark mode preference
 try:
     if platform.system() == 'Windows':
         import winreg
@@ -224,11 +40,13 @@ except Exception:
 
 try:
     import tkinter as tk
-    # Prefer ttkbootstrap for modern themes; fall back to ttk
     try:
         import ttkbootstrap as tb
         from ttkbootstrap import Style
-        from ttkbootstrap import ttk
+        try:
+            ttk = getattr(tb, 'ttk', None) or __import__('tkinter').ttk
+        except Exception:
+            ttk = __import__('tkinter').ttk
         BOOTSTRAP = True
     except Exception:
         BOOTSTRAP = False
@@ -243,7 +61,16 @@ except Exception:
     messagebox = None
     BOOTSTRAP = False
     HAVE_TK = False
-
+    # Editable settings - change values only where marked
+    APP_TITLE = "Ragnarok Scanner"
+    WINDOW_GEOMETRY = "900x650"
+    DEFAULT_PATH = "."
+    SAFE_DELETE_DEFAULT = True
+    PREFERRED_DARK_THEME = "darkly"
+    PREFERRED_LIGHT_THEME = "flatly"
+    ENABLE_BACKGROUND_IMAGE = True
+    ENABLE_OVERLAY_EFFECTS = True
+    ALWAYS_RUN_GUI_IN_DEBUG = True
 # Optional Pillow for advanced image handling (scaling, blur, overlay)
 try:
     from PIL import Image, ImageTk, ImageFilter, ImageOps
@@ -872,13 +699,13 @@ if __name__ == '__main__':
         threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
 
         def run_decrypt(self):
-        target = self.dec_path_var.get() or str(BASE / 'backups')
-        pwd = self.dec_pass.get() if hasattr(self, 'dec_pass') else ''
-        if not pwd:
-            messagebox.showerror('Error', 'Password is required for decryption')
-            return
-        args = [str(BASE / 'decrypter.py'), '--password', pwd, target]
-        threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
+            target = self.dec_path_var.get() or str(BASE / 'backups')
+            pwd = self.dec_pass.get() if hasattr(self, 'dec_pass') else ''
+            if not pwd:
+                messagebox.showerror('Error', 'Password is required for decryption')
+                return
+            args = [str(BASE / 'decrypter.py'), '--password', pwd, target]
+            threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
 
         def list_reports(self):
         self.reports_list.delete(0, 'end')
