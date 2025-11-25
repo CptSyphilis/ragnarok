@@ -10,9 +10,14 @@ if str(_SCR_DIR) not in sys.path:
     sys.path.insert(0, str(_SCR_DIR))
 from cryptography.fernet import Fernet
 from typing import Callable
-from encrypter_config import load_master_key, generate_new_master_key, save_master_key, KEYSTORE_PATH
-from encrypter_settings import BACKUP_ROOT
-from encrypter_stats import StatsManager
+try:
+    from .encrypter_config import load_master_key, generate_new_master_key, save_master_key, KEYSTORE_PATH
+    from .encrypter_settings import BACKUP_ROOT
+    from .encrypter_stats import StatsManager
+except ImportError:
+    from encrypter_config import load_master_key, generate_new_master_key, save_master_key, KEYSTORE_PATH
+    from encrypter_settings import BACKUP_ROOT
+    from encrypter_stats import StatsManager
 
 BACKUP_ROOT.mkdir(parents=True, exist_ok=True)
 
