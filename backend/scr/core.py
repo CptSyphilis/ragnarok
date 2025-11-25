@@ -55,9 +55,22 @@ def load_signatures(path=None):
         return []
     raw_sigs = data.get('signatures', [])
 
-    def _compile_sig(s: str):
+    def _compile_sig(s):
         # If signature is wrapped in slashes, treat as a raw regex optionally with flags.
         # Examples: "/foo.*bar/" or "/foo.*bar/i" for case-insensitive.
+        # Support dict form for binary/hex signatures: {"type":"hex", "pattern":"DE AD BE EF"}
+        if isinstance(s, dict):
+            if s.get('type') == 'hex' and 'pattern' in s:
+                raw = str(s.get('pattern'))
+                try:
+                    cleaned = raw.replace(' ', '').replace('\n', '').replace('0x', '').replace('0X', '')
+                    b = bytes.fromhex(cleaned)
+                    return {'kind': 'bytes', 'pattern': b, 'source': raw}
+                except Exception:
+                    return None
+            # unknown dict form -> skip
+            return None
+
         if isinstance(s, str) and len(s) >= 2 and s.startswith('/') and '/' in s[1:]:
             # find last slash
             last = s.rfind('/')
@@ -67,17 +80,32 @@ def load_signatures(path=None):
             if 'i' in suffix:
                 flags |= re.IGNORECASE
             try:
-                return re.compile(pattern, flags | re.MULTILINE | re.DOTALL)
+                return {'kind': 'regex', 'pattern': re.compile(pattern, flags | re.MULTILINE | re.DOTALL), 'source': s}
             except re.error:
                 # fallback to escaped literal if regex fails
-                return re.compile(re.escape(s), re.MULTILINE | re.DOTALL)
-        # By default, treat signature as a literal string and escape regex metacharacters.
-        return re.compile(re.escape(s), re.MULTILINE | re.DOTALL)
+                return {'kind': 'regex', 'pattern': re.compile(re.escape(s), re.MULTILINE | re.DOTALL), 'source': s}
 
-    sigs = [_compile_sig(s) for s in raw_sigs]
+        # hex:... or 0x:... prefix for quick hex literals
+        if isinstance(s, str) and (s.startswith('hex:') or s.startswith('0x:')):
+            raw = s.split(':', 1)[1]
+            try:
+                cleaned = raw.replace(' ', '').replace('\n', '').replace('0x', '').replace('0X', '')
+                b = bytes.fromhex(cleaned)
+                return {'kind': 'bytes', 'pattern': b, 'source': s}
+            except Exception:
+                pass
+
+        # By default, treat signature as a literal string and escape regex metacharacters.
+        return {'kind': 'regex', 'pattern': re.compile(re.escape(str(s)), re.MULTILINE | re.DOTALL), 'source': str(s)}
+
+    compiled = []
+    for s in raw_sigs:
+        entry = _compile_sig(s)
+        if entry:
+            compiled.append(entry)
     if DEBUG:
-        print(f"[DEBUG] Loaded {len(sigs)} signatures from {path}")
-    return sigs
+        print(f"[DEBUG] Loaded {len(compiled)} signatures from {path}")
+    return compiled
 
 
 def scan_path(root, signatures, max_size=5 * 1024 * 1024):
@@ -111,31 +139,34 @@ def scan_path(root, signatures, max_size=5 * 1024 * 1024):
                 if DEBUG:
                     print(f"[DEBUG] Error reading {p}: {e}", file=sys.stderr)
                 continue
-            # search using compiled regex patterns. Accept either compiled patterns
-            # or raw strings (which will be compiled on-the-fly).
+            # prepare both byte and text views of the content
+            content_bytes = content
             try:
                 content_text = content.decode('utf-8', errors='ignore')
             except Exception:
                 content_text = ''
-            for sig in signatures:
-                pattern = sig
-                if isinstance(sig, str):
-                    try:
-                        pattern = re.compile(re.escape(sig), re.MULTILINE | re.DOTALL)
-                    except re.error:
-                        continue
+
+            for sigobj in signatures:
+                kind = sigobj.get('kind')
+                pattern = sigobj.get('pattern')
+                src = sigobj.get('source', str(pattern))
                 try:
-                    if pattern.search(content_text):
-                        sig_repr = getattr(pattern, 'pattern', str(sig))
-                        if DEBUG:
-                            print(f"[DEBUG] Match: file={p} signature={sig_repr}")
-                        matches.append({
-                            'file': str(p),
-                            'signature': sig_repr,
-                        })
+                    if kind == 'bytes' and isinstance(pattern, (bytes, bytearray)):
+                        if pattern in content_bytes:
+                            if DEBUG:
+                                print(f"[DEBUG] Match: file={p} signature={src}")
+                            matches.append({'file': str(p), 'signature': src})
+                    elif kind == 'regex' and hasattr(pattern, 'search'):
+                        if pattern.search(content_text):
+                            if DEBUG:
+                                print(f"[DEBUG] Match: file={p} signature={src}")
+                            matches.append({'file': str(p), 'signature': src})
+                    else:
+                        # unknown kind - skip
+                        continue
                 except Exception as e:
                     if DEBUG:
-                        print(f"[DEBUG] Pattern error for {sig}: {e}", file=sys.stderr)
+                        print(f"[DEBUG] Pattern error for {src}: {e}", file=sys.stderr)
                     continue
     if DEBUG:
         print(f"[DEBUG] Scan complete. Found {len(matches)} matches")
