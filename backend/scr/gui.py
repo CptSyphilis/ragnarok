@@ -542,6 +542,44 @@ if HAVE_TK:
             if self.is_scanning:
                 self.after(self.loader_speed_ms, self.draw_loader)
         
+        def ensure_consent(self) -> bool:
+            """Ensure the user has accepted the EULA/consent before risky actions.
+
+            Returns True if consent already accepted or accepted now; False otherwise.
+            """
+            try:
+                accepted = bool(self.settings.get('consent_accepted', False))
+            except Exception:
+                accepted = False
+            if accepted:
+                return True
+
+            if messagebox is None:
+                return False
+
+            msg = (
+                "This tool can modify files and system state.\n\n"
+                "By proceeding you confirm you have backups, understand the risks, and agree\n"
+                "to use this software responsibly and in accordance with all applicable laws.\n\n"
+                "Click 'Yes' to accept and continue."
+            )
+            if messagebox.askyesno('Responsible Use and EULA', msg, icon='warning'):
+                try:
+                    self.settings['consent_accepted'] = True
+                    # Persist to settings.json while preserving other keys
+                    try:
+                        current = json.loads(SETTINGS_FILE.read_text(encoding='utf-8')) if SETTINGS_FILE.exists() else {}
+                    except Exception:
+                        current = {}
+                    current.update(self.settings)
+                    SETTINGS_FILE.write_text(json.dumps(current, indent=2), encoding='utf-8')
+                except Exception:
+                    pass
+                return True
+            else:
+                messagebox.showinfo('Notice', 'Consent not accepted. Operation cancelled.')
+                return False
+        
         def show_view(self, view):
             self.current_view = view
             # Refresh sidebar buttons to show active state
@@ -748,28 +786,65 @@ if HAVE_TK:
             self.list_reports()
 
         def run_scan(self):
+            if not self.ensure_consent():
+                return
             path = self.path_var.get() or '.'
             args = [str(CORE), 'scan', '--path', path, '--signatures', str(SIGNATURES), '--debug']
+            # Apply conservative/advanced flags from settings
+            if bool(self.settings.get('anonymize_reports', True)):
+                args.append('--anonymize')
+            if bool(self.settings.get('follow_symlinks', False)):
+                args.append('--follow-symlinks')
+            if bool(self.settings.get('advanced_mode', False)) and bool(self.settings.get('allow_root_scan', False)):
+                args.append('--allow-root')
+            if bool(self.settings.get('advanced_mode', False)) and bool(self.settings.get('allow_system_scan', False)):
+                args.append('--allow-system')
             threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
 
         def run_demo_scan(self):
+            if not self.ensure_consent():
+                return
             demo_path = str(BASE / 'test_input')
             self.path_var.set(demo_path)
             args = [str(CORE), 'scan', '--path', demo_path, '--signatures', str(SIGNATURES), '--debug']
+            if bool(self.settings.get('anonymize_reports', True)):
+                args.append('--anonymize')
+            if bool(self.settings.get('follow_symlinks', False)):
+                args.append('--follow-symlinks')
             threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
 
         def run_quarantine(self):
+            if not self.ensure_consent():
+                return
             path = self.path_var.get() or '.'
             args = [str(CORE), 'scan', '--path', path, '--signatures', str(SIGNATURES), '--quarantine', '--debug']
+            if bool(self.settings.get('anonymize_reports', True)):
+                args.append('--anonymize')
+            if bool(self.settings.get('follow_symlinks', False)):
+                args.append('--follow-symlinks')
+            if bool(self.settings.get('advanced_mode', False)) and bool(self.settings.get('allow_root_scan', False)):
+                args.append('--allow-root')
+            if bool(self.settings.get('advanced_mode', False)) and bool(self.settings.get('allow_system_scan', False)):
+                args.append('--allow-system')
             threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
 
         def run_delete(self):
+            if not self.ensure_consent():
+                return
             path = self.path_var.get() or '.'
             if not messagebox.askyesno('Confirm Removal', 
                                       'Are you sure you want to permanently remove all detected threats?\n\n' +
                                       'This action cannot be undone.'):
                 return
             args = [str(CORE), 'scan', '--path', path, '--signatures', str(SIGNATURES), '--delete', '--yes', '--debug']
+            if bool(self.settings.get('anonymize_reports', True)):
+                args.append('--anonymize')
+            if bool(self.settings.get('follow_symlinks', False)):
+                args.append('--follow-symlinks')
+            if bool(self.settings.get('advanced_mode', False)) and bool(self.settings.get('allow_root_scan', False)):
+                args.append('--allow-root')
+            if bool(self.settings.get('advanced_mode', False)) and bool(self.settings.get('allow_system_scan', False)):
+                args.append('--allow-system')
             threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
 
         def list_reports(self):
@@ -919,10 +994,19 @@ if HAVE_TK:
             header = tk.Frame(win, bg=self.bg_panel, height=60)
             header.pack(fill='x')
             header.pack_propagate(False)
-            
+
             tk.Label(header, text='⚙️ Settings', 
-                    font=('Segoe UI', 16, 'bold'),
-                    bg=self.bg_panel, fg=self.text_primary).pack(side='left', padx=20, pady=15)
+                     font=('Segoe UI', 16, 'bold'),
+                     bg=self.bg_panel, fg=self.text_primary).pack(side='left', padx=20, pady=15)
+
+            # EULA link button on the right
+            eula_btn = tk.Button(header, text='Show EULA',
+                                 command=self.show_eula,
+                                 bg=self.bg_panel, fg=self.accent_blue,
+                                 relief='flat', bd=0, padx=10, pady=8,
+                                 font=('Segoe UI', 9, 'underline'),
+                                 cursor='hand2', activebackground=self.bg_panel)
+            eula_btn.pack(side='right', padx=12)
             
             tk.Frame(win, bg=self.border_color, height=1).pack(fill='x')
             
@@ -989,6 +1073,67 @@ if HAVE_TK:
                                 activebackground=self.bg_dark,
                                 font=('Segoe UI', 9))
             chk2.pack(anchor='w', pady=(0, 15))
+
+            # Privacy & Safety
+            tk.Label(content, text='Privacy & Safety', 
+                    font=('Segoe UI', 10, 'bold'),
+                    bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(0, 5))
+            fields['anonymize_reports'] = tk.BooleanVar(value=settings_data.get('anonymize_reports', True))
+            tk.Checkbutton(content, text='Anonymize file paths in reports',
+                           variable=fields['anonymize_reports'],
+                           bg=self.bg_dark, fg=self.text_secondary,
+                           selectcolor=self.bg_panel,
+                           activebackground=self.bg_dark,
+                           font=('Segoe UI', 9)).pack(anchor='w')
+            fields['follow_symlinks'] = tk.BooleanVar(value=settings_data.get('follow_symlinks', False))
+            tk.Checkbutton(content, text='Follow symlinks during scans (may loop)',
+                           variable=fields['follow_symlinks'],
+                           bg=self.bg_dark, fg=self.text_secondary,
+                           selectcolor=self.bg_panel,
+                           activebackground=self.bg_dark,
+                           font=('Segoe UI', 9)).pack(anchor='w', pady=(0, 15))
+
+            # Advanced Mode (enables risky options)
+            tk.Label(content, text='Advanced Mode', 
+                    font=('Segoe UI', 10, 'bold'),
+                    bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(0, 5))
+            fields['advanced_mode'] = tk.BooleanVar(value=settings_data.get('advanced_mode', False))
+            adv_chk = tk.Checkbutton(content, text='Enable advanced options (dangerous if misused)',
+                                     variable=fields['advanced_mode'],
+                                     bg=self.bg_dark, fg=self.text_secondary,
+                                     selectcolor=self.bg_panel,
+                                     activebackground=self.bg_dark,
+                                     font=('Segoe UI', 9))
+            adv_chk.pack(anchor='w')
+
+            adv_frame = tk.Frame(content, bg=self.bg_dark)
+            adv_frame.pack(fill='x', pady=(0, 15))
+            fields['allow_root_scan'] = tk.BooleanVar(value=settings_data.get('allow_root_scan', False))
+            fields['allow_system_scan'] = tk.BooleanVar(value=settings_data.get('allow_system_scan', False))
+            chk_root = tk.Checkbutton(adv_frame, text='Allow scanning drive root / /',
+                                      variable=fields['allow_root_scan'],
+                                      bg=self.bg_dark, fg=self.text_secondary,
+                                      selectcolor=self.bg_panel,
+                                      activebackground=self.bg_dark,
+                                      font=('Segoe UI', 9))
+            chk_root.pack(anchor='w')
+            chk_sys = tk.Checkbutton(adv_frame, text='Allow scanning system directories',
+                                     variable=fields['allow_system_scan'],
+                                     bg=self.bg_dark, fg=self.text_secondary,
+                                     selectcolor=self.bg_panel,
+                                     activebackground=self.bg_dark,
+                                     font=('Segoe UI', 9))
+            chk_sys.pack(anchor='w')
+
+            def _update_adv_state(*_):
+                state = 'normal' if fields['advanced_mode'].get() else 'disabled'
+                try:
+                    chk_root.configure(state=state)
+                    chk_sys.configure(state=state)
+                except Exception:
+                    pass
+            fields['advanced_mode'].trace_add('write', _update_adv_state)  # type: ignore
+            _update_adv_state()
             
             # Signature sources
             tk.Label(content, text='Signature Sources', 
@@ -1034,6 +1179,21 @@ if HAVE_TK:
             btn_frame = tk.Frame(win, bg=self.bg_dark)
             btn_frame.pack(fill='x', padx=20, pady=20)
             
+            def reset_consent():
+                try:
+                    current = json.loads(SETTINGS_FILE.read_text(encoding='utf-8')) if SETTINGS_FILE.exists() else {}
+                except Exception:
+                    current = {}
+                current['consent_accepted'] = False
+                try:
+                    SETTINGS_FILE.write_text(json.dumps(current, indent=2), encoding='utf-8')
+                    self.settings = current
+                    if messagebox is not None:
+                        messagebox.showinfo('Consent Reset', 'Consent will be requested on the next action.')
+                except Exception as e:
+                    if messagebox is not None:
+                        messagebox.showerror('Error', f'Failed to reset consent: {e}')
+
             def save():
                 try:
                     new_settings = {
@@ -1041,6 +1201,11 @@ if HAVE_TK:
                         'loader_speed_ms': int(fields['loader_speed_ms'].get()),
                         'ask_permissions': fields['ask_permissions'].get(),
                         'safe_delete': fields['safe_delete'].get(),
+                        'anonymize_reports': fields['anonymize_reports'].get(),
+                        'follow_symlinks': fields['follow_symlinks'].get(),
+                        'advanced_mode': fields['advanced_mode'].get(),
+                        'allow_root_scan': fields['allow_root_scan'].get(),
+                        'allow_system_scan': fields['allow_system_scan'].get(),
                         'signature_sources': [
                             line.strip() 
                             for line in fields['signature_sources'].get('1.0', 'end').strip().split('\n')
@@ -1074,6 +1239,32 @@ if HAVE_TK:
                                   font=('Segoe UI', 9),
                                   cursor='hand2')
             btn_cancel.pack(side='right', padx=10)
+
+            btn_reset = tk.Button(btn_frame, text='RESET CONSENT',
+                                  command=reset_consent,
+                                  bg=self.bg_panel, fg=self.accent_blue,
+                                  relief='flat', bd=0, padx=20, pady=12,
+                                  font=('Segoe UI', 9, 'bold'),
+                                  cursor='hand2', activebackground=self.bg_panel)
+            btn_reset.pack(side='left')
+
+        def show_eula(self):
+            """Display the responsible use/EULA text without changing consent state."""
+            if messagebox is None:
+                return
+            eula_text = (
+                "Responsible Use and EULA\n\n"
+                "This tool can modify files and system state. By using it, you agree to:\n"
+                "• Maintain current backups of important data.\n"
+                "• Review and understand actions before proceeding.\n"
+                "• Use the software responsibly, lawfully, and at your own risk.\n\n"
+                "No warranty is provided. The authors are not liable for data loss,\n"
+                "damage, or misuse. See README for details."
+            )
+            try:
+                messagebox.showinfo('Responsible Use and EULA', eula_text)
+            except Exception:
+                pass
 
 else:
     class RagnarokGUI:

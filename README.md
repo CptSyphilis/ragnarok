@@ -1,3 +1,13 @@
+## Responsible Use and EULA
+
+This tool can modify files and system state. By using it, you agree to:
+
+- Maintain current backups of important data.
+- Review and understand actions before proceeding.
+- Use the software responsibly, lawfully, and at your own risk.
+
+No warranty is provided. The authors are not liable for data loss, damage, or misuse. See the in-app Settings → “Show EULA” to review this notice at any time.
+
 # Ragnarok
 
 A minimal malware scanner demonstration project designed for educational purposes and security research.
