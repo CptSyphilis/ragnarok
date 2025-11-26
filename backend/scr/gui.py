@@ -595,28 +595,28 @@ if HAVE_TK:
             if hasattr(self, 'primary_action_btn'):
                 if view == 'scan':
                     self.primary_action_btn.configure(text='▶  START SCAN', command=self.run_scan)
-                    self._clear_log_output()
+                    self._reset_log_entries()
                     if hasattr(self, 'output_header_label'):
                         self.output_header_label.config(text='ACTIVITY LOG')
                 elif view == 'encrypt':
                     self.primary_action_btn.configure(text='🔒 PROTECT FILES', command=self.run_encrypt)
-                    self._clear_log_output()
+                    self._reset_log_entries()
                     if hasattr(self, 'output_header_label'):
                         self.output_header_label.config(text='ENCRYPTION PROGRESS')
                 elif view == 'decrypt':
                     self.primary_action_btn.configure(text='🔓 RESTORE FILES', command=self.run_decrypt)
-                    self._clear_log_output()
+                    self._reset_log_entries()
                     if hasattr(self, 'output_header_label'):
                         self.output_header_label.config(text='DECRYPTION PROGRESS')
                 elif view == 'reports':
                     self.primary_action_btn.configure(text='🔄 REFRESH LIST', command=self.list_reports)
                     if hasattr(self, 'output_header_label'):
                         self.output_header_label.config(text='SCAN HISTORY')
-                    self._clear_log_output()
+                    self._reset_log_entries()
                     self.list_reports()
                 else:
                     self.primary_action_btn.configure(text='▶  START', command=self.run_scan)
-                    self._clear_log_output()
+                    self._reset_log_entries()
                     if hasattr(self, 'output_header_label'):
                         self.output_header_label.config(text='ACTIVITY LOG')
 
