@@ -10,7 +10,20 @@ if str(_SCR_DIR) not in sys.path:
     sys.path.insert(0, str(_SCR_DIR))
 from cryptography.fernet import Fernet
 from typing import Callable
-from .licensing import is_premium_enabled, load_license_from_env
+
+# Optional licensing support (not required for core functionality)
+try:
+    from .licensing import is_premium_enabled, load_license_from_env
+except ImportError:
+    try:
+        from licensing import is_premium_enabled, load_license_from_env
+    except ImportError:
+        # Licensing not available - use default behavior
+        def is_premium_enabled(license_token=None):
+            return True
+        def load_license_from_env():
+            return None
+
 try:
     from .encrypter_config import load_master_key, generate_new_master_key, save_master_key, KEYSTORE_PATH
     from .encrypter_settings import BACKUP_ROOT
