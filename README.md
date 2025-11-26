@@ -131,6 +131,85 @@ python3 backend/scr/signatures_autoupdater.py https://example.com/sigs.json
 - Encryption can cause data loss; keep backups and store passwords securely.
 - Do not commit real keystores or secrets. Review sensitive files before packaging.
 
+## Quick Start Guide
+
+### For Windows Users
+
+1. **Download and Install**
+   - Download the installer from the releases page
+   - Run `RagnarokInstaller.exe` and follow the installation wizard
+   - Launch Ragnarok from the Start Menu or desktop shortcut
+
+2. **First Scan**
+   - Click "Browse" to select a folder to scan
+   - Click "Scan" to start the malware detection
+   - Review the scan report in the Reports tab
+   - Quarantine or delete suspicious files as needed
+
+3. **Update Signatures**
+   - Click "Settings" → "Update Signatures"
+   - Signatures are automatically downloaded from the latest database
+   - Manual updates are also supported via local files
+
+### Command-Line Quick Start
+
+```powershell
+# Scan current directory
+python backend/scr/core.py scan --debug --path .
+
+# Update signatures from local file
+python backend/scr/signatures_updater.py path\to\signatures.txt --merge
+
+# Schedule automatic scans
+python backend/scr/scheduler_worker.py --poll 30
+```
+
+## FAQ
+
+**Q: Is this a replacement for antivirus software?**  
+A: No. Ragnarok is an educational demonstration project showing signature-based malware detection. Always use professional antivirus software for production systems.
+
+**Q: Will this delete my files?**  
+A: Only if you explicitly use the `--delete --yes` flags. By default, Ragnarok creates reports and can quarantine files, but does not delete anything.
+
+**Q: How do I get premium features?**  
+A: Premium features (encryption/decryption) require a license key. Contact the developer for licensing information.
+
+**Q: Can I use this on macOS/Linux?**  
+A: Yes! The Python scripts work on all platforms. The Windows installer is only for Windows, but you can run from source on any OS.
+
+**Q: How often should I update signatures?**  
+A: Update signatures regularly (weekly recommended) to catch new malware patterns. You can automate this with the scheduler.
+
+## Troubleshooting
+
+**Problem: GUI won't launch**  
+- Solution: Ensure tkinter is installed. On Linux: `sudo apt-get install python3-tk`
+- Alternative: Use the command-line interface
+
+**Problem: Import errors**  
+- Solution: Install requirements: `pip install -r backend/requirements.txt`
+- Make sure you're using Python 3.8 or later
+
+**Problem: "Permission denied" errors**  
+- Solution: Run as administrator (Windows) or with sudo (Linux/macOS) if scanning system directories
+- Or scan user directories only
+
+**Problem: Encryption/decryption fails**  
+- Solution: Verify you have a valid license key in your `.env` file
+- Check that `cryptography` package is installed
+
+**Problem: No signatures loaded**  
+- Solution: Run `python backend/scr/signatures_updater.py` to download latest signatures
+- Check that `backend/scr/signatures.json` exists
+
+## Security and Safety
+
+- This demo is not a production malware defense solution.
+- `--delete` permanently removes files; verify results before enabling.
+- Encryption can cause data loss; keep backups and store passwords securely.
+- Do not commit real keystores or secrets. Review sensitive files before packaging.
+
 ## Installer
 
 See `installer/README.md` for Windows installer instructions. The installer includes `backend/scr/secure/keystore.json` if present.
