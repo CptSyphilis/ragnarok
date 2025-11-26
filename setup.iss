@@ -46,6 +46,10 @@ Source: "assets\LettKrypt_icon16.ico"; DestDir: "{app}\assets"; Flags: ignorever
 Source: "assets\LettKrypt_icon32.ico"; DestDir: "{app}\assets"; Flags: ignoreversion
 Source: "assets\LettKrypt_icon256.ico"; DestDir: "{app}\assets"; Flags: ignoreversion
 
+; Documentation
+Source: "README.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+
 ; Launcher
 Source: "installer\ragnarok.cmd"; DestDir: "{app}"; Flags: ignoreversion
 
@@ -61,10 +65,12 @@ Filename: "{app}\ragnarok.cmd"; Description: "Run Ragnarok"; Flags: nowait posti
 Name: "{app}\backend\scr\logs"; Flags: uninsalwaysuninstall
 Name: "{app}\backend\scr\backups"; Flags: uninsalwaysuninstall
 Name: "{app}\backend\scr\restored"; Flags: uninsalwaysuninstall
+Name: "{app}\backend\scr\quarantine"; Flags: uninsalwaysuninstall
 
 [InstallDelete]
 ; Ensure sensitive or temp files are not included or left behind
 Type: filesandordirs; Name: "{app}\backend\scr\secure"
 Type: filesandordirs; Name: "{app}\backend\scr\backups"
 Type: filesandordirs; Name: "{app}\backend\scr\restored"
+Type: filesandordirs; Name: "{app}\backend\scr\quarantine"
 
