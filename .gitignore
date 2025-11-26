@@ -28,6 +28,29 @@ backend/scr/secure/keystore.json
 *.key
 *.pem
 
+# SECURITY: License keys and secrets (NEVER commit these!)
+generate_license.py
+backend/scr/licensing.py
+keystore.json
+*.keystore
+.license
+license_*.txt
+RAGNAROK_LICENSE_*
+
+# SECURITY: Encrypted/backup files
+*.encrypted
+*.enc
+*.backup
+backend/scr/backups/**/*
+backend/scr/restored/**/*
+
+# SECURITY: Test/temp files that may contain sensitive data
+Untitled*.png
+*.bak
+*.broken
+gui.py.bak
+gui.py.broken
+
 # Editor / OS files
 .DS_Store
 Thumbs.db

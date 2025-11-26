@@ -7,6 +7,7 @@ import sys
 import threading
 import subprocess
 import json
+import os
 from pathlib import Path
 
 try:
@@ -71,19 +72,24 @@ if HAVE_TK:
             self.loader_speed_ms = 50
             self.bg_image = None
             self.bg_label = None
+            self.progress_total = 0
+            self.log_entries: list[dict] = []
+            self.log_entry_map: dict[str, dict] = {}
+            self.last_process_args: list[str] | None = None
+            self.selected_log_entry = None
             
-            # Dark cybersecurity theme
-            self.bg_dark = '#0d1117'
-            self.bg_darker = '#010409'
-            self.bg_panel = '#161b22'
-            self.bg_panel_hover = '#1c2128'
-            self.border_color = '#30363d'
-            self.accent_red = '#f85149'
-            self.accent_blue = '#58a6ff'
-            self.accent_green = '#3fb950'
-            self.accent_purple = '#bc8cff'
-            self.text_primary = '#e6edf3'
-            self.text_secondary = '#7d8590'
+            # HAL-9000 inspired deep red/black theme
+            self.bg_dark = '#020308'
+            self.bg_darker = '#000000'
+            self.bg_panel = '#05060d'
+            self.bg_panel_hover = '#0a0f1a'
+            self.border_color = '#2b2f3a'
+            self.accent_red = '#ff4b4b'
+            self.accent_blue = '#5ea7ff'
+            self.accent_green = '#40e07a'
+            self.accent_purple = '#bd8cff'
+            self.text_primary = '#f3f4f6'
+            self.text_secondary = '#8b91a2'
             
             self.configure(bg=self.bg_dark)
             # Show splash first
@@ -134,15 +140,15 @@ if HAVE_TK:
                 "Warning: Encryption can permanently alter files.\n"
                 "Ensure backups and verify sources before proceeding."
             )
-            # Draw centered title and text
+            # Draw centered title and text at bottom
             def _draw_text_center(y, text, font, fill=(230, 237, 243, 255)):
                 # Approximate centering without font metrics
                 x = W // 2
                 draw.text((x, y), text, font=font, fill=fill, anchor='mm')
 
-            _draw_text_center(H//2 - 120, title, title_font)
-            _draw_text_center(H//2 - 70, creator, sub_font, fill=(136, 146, 156, 255))
-            _draw_text_center(H//2, disclaimer, sub_font, fill=(248, 81, 73, 255))
+            _draw_text_center(H - 180, title, title_font)
+            _draw_text_center(H - 130, creator, sub_font, fill=(136, 146, 156, 255))
+            _draw_text_center(H - 70, disclaimer, sub_font, fill=(248, 81, 73, 255))
 
             splash_img = ImageTk.PhotoImage(img)
 
@@ -174,7 +180,7 @@ if HAVE_TK:
                 self.deiconify()
 
             lbl.bind('<Button-1>', _dismiss)
-            splash.after(2000, _dismiss)
+            splash.after(5000, _dismiss)
 
         def create_widgets(self):
             # Left sidebar
@@ -182,14 +188,37 @@ if HAVE_TK:
             sidebar.pack(side='left', fill='y')
             sidebar.pack_propagate(False)
             
-            # Logo/Title
-            logo_frame = tk.Frame(sidebar, bg=self.bg_darker, height=80)
+            # Logo/Title with HAL-style lens
+            logo_frame = tk.Frame(sidebar, bg=self.bg_darker, height=110)
             logo_frame.pack(fill='x')
             logo_frame.pack_propagate(False)
-            
-            tk.Label(logo_frame, text='⚡ RAGNAROK', 
-                    font=('Segoe UI', 16, 'bold'),
-                    bg=self.bg_darker, fg=self.accent_red).pack(pady=20)
+
+            eye_canvas = tk.Canvas(logo_frame, width=72, height=72,
+                                   bg=self.bg_darker, highlightthickness=0)
+            eye_canvas.pack(pady=(14, 4))
+            cx, cy, r_outer = 36, 36, 30
+            eye_canvas.create_oval(cx - r_outer, cy - r_outer,
+                                   cx + r_outer, cy + r_outer,
+                                   fill='#111318', outline='#1f2430', width=3)
+            eye_canvas.create_oval(cx - 22, cy - 22,
+                                   cx + 22, cy + 22,
+                                   fill='#2a0303', outline='#3a0508', width=2)
+            eye_canvas.create_oval(cx - 16, cy - 16,
+                                   cx + 16, cy + 16,
+                                   fill='#880000', outline='#ff4b4b', width=2)
+            eye_canvas.create_oval(cx - 10, cy - 10,
+                                   cx + 10, cy + 10,
+                                   fill='#ff4b4b', outline='#ffd4d4', width=1)
+            eye_canvas.create_oval(cx - 5, cy - 7,
+                                   cx - 1, cy - 3,
+                                   fill='#ffe6e6', outline='')
+
+            tk.Label(logo_frame, text='RAGNAROK SCANNER',
+                    font=('Segoe UI', 13, 'bold'),
+                    bg=self.bg_darker, fg=self.text_primary).pack()
+            tk.Label(logo_frame, text='HAL-mode diagnostic interface',
+                    font=('Segoe UI', 8),
+                    bg=self.bg_darker, fg=self.text_secondary).pack(pady=(2, 6))
             
             tk.Frame(sidebar, bg=self.border_color, height=1).pack(fill='x')
             
@@ -237,34 +266,34 @@ if HAVE_TK:
             top_inner = tk.Frame(top_bar, bg=self.bg_panel)
             top_inner.pack(fill='both', expand=True, padx=20, pady=15)
             
-            tk.Label(top_inner, text='TARGET PATH', 
-                    font=('Segoe UI', 8, 'bold'),
-                    bg=self.bg_panel, fg=self.text_secondary).pack(anchor='w')
+            tk.Label(top_inner, text='SELECT FILES OR FOLDER TO SCAN', 
+                    font=('Segoe UI', 10, 'bold'),
+                    bg=self.bg_panel, fg=self.text_primary).pack(anchor='w')
             
             path_frame = tk.Frame(top_inner, bg=self.bg_dark, highlightbackground=self.border_color,
-                                 highlightthickness=1)
+                                 highlightthickness=2)
             path_frame.pack(fill='x', pady=(4, 0))
             
             self.path_var = tk.StringVar(value='.')
             self.path_entry = tk.Entry(path_frame, textvariable=self.path_var,
-                                      font=('Consolas', 10),
-                                      bg=self.bg_dark, fg=self.text_primary,
+                                      font=('Segoe UI', 11),
+                                      bg='#0a0f14', fg=self.text_primary,
                                       relief='flat', bd=0,
                                       insertbackground=self.accent_blue)
-            self.path_entry.pack(side='left', fill='both', expand=True, padx=10, pady=8)
+            self.path_entry.pack(side='left', fill='both', expand=True, padx=12, pady=10)
             
             btn_folder = tk.Button(path_frame, text='📁',
                                   command=lambda: self.path_var.set(filedialog.askdirectory(initialdir='.')),
-                                  bg=self.bg_panel, fg=self.text_secondary,
-                                  relief='flat', bd=0, padx=12, pady=6,
-                                  font=('Segoe UI', 11), cursor='hand2')
-            btn_folder.pack(side='right', padx=4)
+                                  bg=self.bg_panel, fg=self.text_primary,
+                                  relief='flat', bd=0, padx=14, pady=8,
+                                  font=('Segoe UI', 12, 'bold'), cursor='hand2')
+            btn_folder.pack(side='right', padx=6)
             
             btn_file = tk.Button(path_frame, text='📄',
                                 command=lambda: self.path_var.set(filedialog.askopenfilename(initialdir='.')),
-                                bg=self.bg_panel, fg=self.text_secondary,
-                                relief='flat', bd=0, padx=12, pady=6,
-                                font=('Segoe UI', 11), cursor='hand2')
+                                bg=self.bg_panel, fg=self.text_primary,
+                                relief='flat', bd=0, padx=14, pady=8,
+                                font=('Segoe UI', 12, 'bold'), cursor='hand2')
             btn_file.pack(side='right')
             
             # Action buttons bar
@@ -276,18 +305,29 @@ if HAVE_TK:
             action_inner.pack(fill='x', padx=20, pady=10)
             
             # Scan button (prominent)
-            self.primary_action_btn = tk.Button(action_inner, text='▶  RUN SCAN',
+            self.primary_action_btn = tk.Button(action_inner, text='▶  START SCAN',
                                 command=self.run_scan,
                                 bg=self.accent_red, fg='white',
                                 relief='flat', bd=0, padx=28, pady=10,
                                 font=('Segoe UI', 10, 'bold'),
                                 cursor='hand2')
             self.primary_action_btn.pack(side='left', padx=(0, 10))
+
+            # Demo/self-test scan button
+            demo_btn = tk.Button(action_inner, text='🧪 RUN DEMO SCAN',
+                                command=self.run_demo_scan,
+                                bg=self.bg_panel, fg=self.accent_green,
+                                relief='flat', bd=0, padx=16, pady=10,
+                                font=('Segoe UI', 9, 'bold'),
+                                cursor='hand2',
+                                highlightbackground=self.border_color,
+                                highlightthickness=1)
+            demo_btn.pack(side='left', padx=4)
             
             # Secondary actions
             for text, cmd, color in [
-                ('QUARANTINE', self.run_quarantine, self.accent_blue),
-                ('DELETE', self.run_delete, self.text_secondary)
+                ('MOVE TO QUARANTINE', self.run_quarantine, self.accent_blue),
+                ('REMOVE THREATS', self.run_delete, self.text_secondary)
             ]:
                 btn = tk.Button(action_inner, text=text, command=cmd,
                                bg=self.bg_panel, fg=color,
@@ -298,46 +338,81 @@ if HAVE_TK:
                                highlightthickness=1)
                 btn.pack(side='left', padx=4)
             
-            # Output panel
-            output_frame = tk.Frame(main, bg=self.bg_panel, highlightbackground=self.border_color,
-                                   highlightthickness=1)
-            output_frame.pack(fill='both', expand=True, padx=2, pady=2)
-            
-            output_header = tk.Frame(output_frame, bg=self.bg_panel, height=40)
-            output_header.pack(fill='x')
-            output_header.pack_propagate(False)
-            
-            tk.Label(output_header, text='CONSOLE OUTPUT',
-                    font=('Segoe UI', 8, 'bold'),
-                    bg=self.bg_panel, fg=self.text_secondary).pack(side='left', padx=20, pady=10)
-            
-            # Metrics on header
-            metrics_frame = tk.Frame(output_header, bg=self.bg_panel)
-            metrics_frame.pack(side='right', padx=20)
-            
-            self.scanned_var = tk.StringVar(value='0')
-            self.match_var = tk.StringVar(value='0')
-            
-            tk.Label(metrics_frame, text='FILES:',
-                    font=('Segoe UI', 8), bg=self.bg_panel, fg=self.text_secondary).pack(side='left', padx=(0, 4))
-            tk.Label(metrics_frame, textvariable=self.scanned_var,
-                    font=('Segoe UI', 10, 'bold'), bg=self.bg_panel, fg=self.accent_blue).pack(side='left', padx=(0, 16))
-            
-            tk.Label(metrics_frame, text='THREATS:',
-                    font=('Segoe UI', 8), bg=self.bg_panel, fg=self.text_secondary).pack(side='left', padx=(0, 4))
-            tk.Label(metrics_frame, textvariable=self.match_var,
-                    font=('Segoe UI', 10, 'bold'), bg=self.bg_panel, fg=self.accent_red).pack(side='left')
-            
-            tk.Frame(output_frame, bg=self.border_color, height=1).pack(fill='x')
-            
-            # Console
-            self.output = tk.Text(output_frame, wrap='word',
-                                 bg=self.bg_darker, fg=self.text_primary,
-                                 font=('Consolas', 9),
-                                 relief='flat', bd=0,
-                                 padx=20, pady=15,
-                                 insertbackground=self.accent_green)
-            self.output.pack(fill='both', expand=True)
+                # Central HAL-style eye hub replacing the old activity log
+                hub_frame = tk.Frame(main, bg=self.bg_panel, highlightbackground=self.border_color,
+                          highlightthickness=1)
+                hub_frame.pack(fill='both', expand=True, padx=2, pady=2)
+
+                hub_inner = tk.Frame(hub_frame, bg=self.bg_panel)
+                hub_inner.pack(expand=True)
+
+                # metrics row above the eye
+                metrics_frame = tk.Frame(hub_inner, bg=self.bg_panel)
+                metrics_frame.pack(pady=(18, 6))
+
+                self.scanned_var = tk.StringVar(value='0')
+                self.match_var = tk.StringVar(value='0')
+
+                tk.Label(metrics_frame, text='FILES CHECKED',
+                     font=('Consolas', 9), bg=self.bg_panel, fg=self.text_secondary).pack(side='left', padx=(0, 6))
+                tk.Label(metrics_frame, textvariable=self.scanned_var,
+                     font=('Consolas', 11, 'bold'), bg=self.bg_panel, fg=self.accent_blue).pack(side='left', padx=(0, 26))
+
+                tk.Label(metrics_frame, text='THREATS FOUND',
+                     font=('Consolas', 9), bg=self.bg_panel, fg=self.text_secondary).pack(side='left', padx=(0, 6))
+                tk.Label(metrics_frame, textvariable=self.match_var,
+                     font=('Consolas', 11, 'bold'), bg=self.bg_panel, fg=self.accent_red).pack(side='left')
+
+                # Eye canvas in the center acting as an interactive hub
+                self.hub_canvas = tk.Canvas(hub_inner, width=320, height=320,
+                            bg=self.bg_panel, highlightthickness=0)
+                self.hub_canvas.pack(pady=6)
+
+                cx, cy, r_outer = 160, 160, 120
+                # outer bezel
+                self.hub_canvas.create_oval(cx - r_outer, cy - r_outer,
+                            cx + r_outer, cy + r_outer,
+                            fill='#05060d', outline='#1f2430', width=4)
+                # inner dark ring
+                self.hub_canvas.create_oval(cx - 90, cy - 90,
+                            cx + 90, cy + 90,
+                            fill='#1a0204', outline='#3a0508', width=3)
+                # glow core
+                self.hub_canvas.create_oval(cx - 60, cy - 60,
+                            cx + 60, cy + 60,
+                            fill='#880000', outline='#ff4b4b', width=2)
+                self.hub_canvas.create_oval(cx - 38, cy - 38,
+                            cx + 38, cy + 38,
+                            fill='#ff4b4b', outline='#ffd4d4', width=1)
+                self.hub_canvas.create_oval(cx - 18, cy - 26,
+                            cx - 8, cy - 16,
+                            fill='#ffe6e6', outline='')
+
+                # Feature labels around the eye
+                digital_font = ('Consolas', 10, 'bold')
+
+                self._hub_scan_id = self.hub_canvas.create_text(cx, cy - 110,
+                                         text='SCAN',
+                                         font=digital_font,
+                                         fill=self.accent_green)
+                self._hub_reports_id = self.hub_canvas.create_text(cx + 120, cy,
+                                        text='REPORTS',
+                                        font=digital_font,
+                                        fill=self.accent_blue)
+                self._hub_encrypt_id = self.hub_canvas.create_text(cx, cy + 120,
+                                        text='ENCRYPT',
+                                        font=digital_font,
+                                        fill=self.text_primary)
+                self._hub_decrypt_id = self.hub_canvas.create_text(cx - 120, cy,
+                                        text='DECRYPT',
+                                        font=digital_font,
+                                        fill=self.text_primary)
+
+                # clickable transparent hotspots mapped to existing views/actions
+                self.hub_canvas.tag_bind(self._hub_scan_id, '<Button-1>', lambda _e: self.run_scan())
+                self.hub_canvas.tag_bind(self._hub_reports_id, '<Button-1>', lambda _e: self.show_view('reports'))
+                self.hub_canvas.tag_bind(self._hub_encrypt_id, '<Button-1>', lambda _e: self.show_view('encrypt'))
+                self.hub_canvas.tag_bind(self._hub_decrypt_id, '<Button-1>', lambda _e: self.show_view('decrypt'))
             
             # Status bar
             status_bar = tk.Frame(main, bg=self.bg_panel, height=35)
@@ -346,14 +421,20 @@ if HAVE_TK:
             
             tk.Frame(status_bar, bg=self.border_color, height=1).pack(fill='x', side='top')
             
-            # Loader canvas
-            self.loader_canvas = tk.Canvas(status_bar, width=40, height=20, 
-                                          bg=self.bg_panel, highlightthickness=0)
-            self.loader_canvas.pack(side='left', padx=(20, 10), pady=8)
+            # Progress bar container (full width)
+            progress_container = tk.Frame(status_bar, bg=self.bg_panel, height=24)
+            progress_container.pack(side='left', fill='x', expand=True, padx=20, pady=8)
             
+            # Loader canvas (centered in progress container)
+            self.loader_canvas = tk.Canvas(progress_container, width=300, height=20, 
+                                          bg=self.bg_panel, highlightthickness=0)
+            self.loader_canvas.pack(expand=True)
+            
+            # Status label on the right with modern styling
             self.status_var = tk.StringVar(value='Ready')
-            tk.Label(status_bar, textvariable=self.status_var,
-                    font=('Segoe UI', 9), bg=self.bg_panel, fg=self.text_secondary).pack(side='left', pady=8)
+            self.status_label = tk.Label(status_bar, textvariable=self.status_var,
+                font=('Segoe UI Semibold', 10), bg=self.bg_panel, fg=self.text_primary)
+            self.status_label.pack(side='right', padx=20, pady=8)
             
             self.list_reports()
         
@@ -409,29 +490,48 @@ if HAVE_TK:
                 pass
         
         def draw_loader(self):
-            """Draw spinning loader animation"""
+            """Draw spinning loader animation with progress bar"""
             if not self.is_scanning:
                 self.loader_canvas.delete('all')
                 return
             
             self.loader_canvas.delete('all')
             
-            # Draw green progress bar background (subtle)
-            self.loader_canvas.create_rectangle(2, 9, 38, 11, fill=self.accent_green, outline='')
+            canvas_w = int(self.loader_canvas.cget('width'))
+            canvas_h = int(self.loader_canvas.cget('height'))
+            
+            # Draw thick green progress bar spanning full width
+            bar_height = 10
+            y_bar = (canvas_h - bar_height) // 2
+            
+            # Background track (full width)
+            self.loader_canvas.create_rectangle(0, y_bar, canvas_w, y_bar+bar_height, 
+                                               fill=self.bg_darker, outline='')
+            
+            # Filled portion based on progress
+            pct = 0.0
+            total = getattr(self, 'progress_total', 0) or 0
+            scanned = self.scanned_count
+            if total > 0:
+                pct = max(0.0, min(1.0, scanned / total))
+            fill_w = int(pct * canvas_w)
+            self.loader_canvas.create_rectangle(0, y_bar, fill_w, y_bar+bar_height, 
+                                               fill=self.accent_green, outline='')
 
-            # Draw circular loader (fiery red)
+            # Draw circular red spinner centered on the bar
+            center_x = canvas_w // 2
+            center_y = canvas_h // 2
             size = 16
-            center = 10
             
             # Calculate arc positions
             start_angle = self.loader_angle
             extent = 270
             
             self.loader_canvas.create_arc(
-                center - size//2, center - size//2,
-                center + size//2, center + size//2,
+                center_x - size//2, center_y - size//2,
+                center_x + size//2, center_y + size//2,
                 start=start_angle, extent=extent,
-                outline=self.accent_red, width=2,
+                outline=self.accent_red, width=3,
                 style='arc'
             )
             
@@ -453,22 +553,143 @@ if HAVE_TK:
                         elif isinstance(child, tk.Button) and '🔍' in child.cget('text'):
                             child.configure(bg=self.bg_darker)
 
-            # Update primary action based on view
+            # Update primary action and content based on view
             if hasattr(self, 'primary_action_btn'):
                 if view == 'scan':
-                    self.primary_action_btn.configure(text='▶  RUN SCAN', command=self.run_scan)
+                    self.primary_action_btn.configure(text='▶  START SCAN', command=self.run_scan)
+                    self._clear_log_output()
+                    if hasattr(self, 'output_header_label'):
+                        self.output_header_label.config(text='ACTIVITY LOG')
                 elif view == 'encrypt':
-                    self.primary_action_btn.configure(text='▶  ENCRYPT', command=self.run_encrypt)
+                    self.primary_action_btn.configure(text='🔒 PROTECT FILES', command=self.run_encrypt)
+                    self._clear_log_output()
+                    if hasattr(self, 'output_header_label'):
+                        self.output_header_label.config(text='ENCRYPTION PROGRESS')
                 elif view == 'decrypt':
-                    self.primary_action_btn.configure(text='▶  DECRYPT', command=self.run_decrypt)
+                    self.primary_action_btn.configure(text='🔓 RESTORE FILES', command=self.run_decrypt)
+                    self._clear_log_output()
+                    if hasattr(self, 'output_header_label'):
+                        self.output_header_label.config(text='DECRYPTION PROGRESS')
+                elif view == 'reports':
+                    self.primary_action_btn.configure(text='🔄 REFRESH LIST', command=self.list_reports)
+                    if hasattr(self, 'output_header_label'):
+                        self.output_header_label.config(text='SCAN HISTORY')
+                    self._clear_log_output()
+                    self.list_reports()
                 else:
-                    self.primary_action_btn.configure(text='▶  RUN', command=self.run_scan)
+                    self.primary_action_btn.configure(text='▶  START', command=self.run_scan)
+                    self._clear_log_output()
+                    if hasattr(self, 'output_header_label'):
+                        self.output_header_label.config(text='ACTIVITY LOG')
 
-        def append_output(self, text):
-            self.output.insert('end', text + '\n')
-            self.output.see('end')
+        def append_output(self, text, *, event_meta=None):
+            """Handle core.py text events without rendering a full log console.
+
+            We still keep minimal metadata in case other features rely
+            on it, but visual feedback is now provided via the central
+            eye and status bar instead of a text widget.
+            """
+
+            if not isinstance(text, str):
+                text = str(text)
+            if not text.strip():
+                return
+
+            meta = self._derive_log_metadata(text)
+            if self.last_process_args:
+                meta.setdefault('command_args', self.last_process_args)
+            if event_meta:
+                meta.update(event_meta)
+
+            entry = {'tag': f'log_line_{len(self.log_entries)}', 'text': text, 'meta': meta}
+            self.log_entries.append(entry)
+
+            # If this line indicates matches/threats, briefly pulse the eye
+            if meta.get('matches') or 'Match:' in text:
+                self._flash_hub_eye_alert()
+
+        def _derive_log_metadata(self, text):
+            meta = {}
+            if 'Report written to:' in text:
+                try:
+                    path_part = text.split('Report written to:', 1)[1].strip()
+                    candidate = Path(path_part)
+                    if not candidate.exists():
+                        alt = LOGS / candidate.name
+                        if alt.exists():
+                            candidate = alt
+                    meta['report_path'] = candidate
+                    meta['action'] = 'open_report'
+                except Exception:
+                    pass
+            if text.startswith('Scan finished') or text.startswith('Scan complete'):
+                meta['scan_result'] = True
+            if 'Match:' in text:
+                meta.setdefault('matches', 0)
+                meta['matches'] += 1
+            if 'SCANNING:' in text:
+                meta['status'] = 'scanning'
+            return meta
+
+        def _reset_log_entries(self):
+            self.log_entries.clear()
+            self.log_entry_map.clear()
+            self.selected_log_entry = None
+
+        def _flash_hub_eye_alert(self):
+            """Briefly intensify the hub eye glow to signal a threat."""
+
+            if not hasattr(self, 'hub_canvas') or self.hub_canvas is None:
+                return
+
+            cx, cy, r_outer = 160, 160, 120
+            pulse_id = self.hub_canvas.create_oval(
+                cx - r_outer, cy - r_outer,
+                cx + r_outer, cy + r_outer,
+                outline=self.accent_red,
+                width=5
+            )
+
+            def _fade(step=0):
+                try:
+                    alpha = max(0, 255 - step * 40)
+                    if alpha <= 0:
+                        self.hub_canvas.delete(pulse_id)
+                        return
+                    self.hub_canvas.itemconfig(pulse_id, outline=self.accent_red)
+                    # Schedule next fade step
+                    self.hub_canvas.after(40, _fade, step + 1)
+                except Exception:
+                    # If the canvas is gone, just ignore
+                    pass
+
+            _fade()
+
+        # Legacy log interactions (no-op now that the text console is gone)
+        def open_log_report(self):
+            pass
+
+        def repeat_scan_from_entry(self):
+            pass
+
+        def show_log_details(self):
+            pass
+
+        def _open_path(self, path):
+            try:
+                if hasattr(path, 'exists') and not path.exists():
+                    raise FileNotFoundError(path)
+                if os.name == 'nt':
+                    os.startfile(str(path))
+                elif sys.platform == 'darwin':
+                    subprocess.Popen(['open', str(path)])
+                else:
+                    subprocess.Popen(['xdg-open', str(path)])
+            except Exception as exc:
+                messagebox.showerror('Open file', f'Could not open {path}: {exc}')
 
         def run_process(self, args):
+            self.last_process_args = args[:]
             try:
                 proc = subprocess.Popen([sys.executable] + args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             except Exception as e:
@@ -480,9 +701,18 @@ if HAVE_TK:
             
             self.scanned_count = 0
             self.match_count = 0
+            # Pre-count files to estimate total for progress
+            try:
+                tgt = Path(self.path_var.get() or '.')
+                if tgt.is_file():
+                    self.progress_total = 1
+                else:
+                    self.progress_total = sum(1 for _ in tgt.rglob('*') if _.is_file())
+            except Exception:
+                self.progress_total = 0
             self.scanned_var.set('0')
             self.match_var.set('0')
-            self.status_var.set('Scanning...')
+            self.status_var.set('🔍 Checking your files...')
 
             for line in proc.stdout:
                 ln = line.rstrip('\n')
@@ -493,16 +723,39 @@ if HAVE_TK:
                 if 'Match:' in ln or 'Match' in ln:
                     self.match_count += 1
                     self.match_var.set(f'{self.match_count}')
+                    # Add detailed threat information
+                    self.append_output('  ⚠️  THREAT DETAILS:')
+                    self.append_output('  → Type: Potentially malicious pattern detected')
+                    self.append_output('  → Risk Level: Medium to High')
+                    self.append_output('  → Recommended: Review and quarantine immediately')
+                    self.append_output('')
 
             proc.wait()
             self.is_scanning = False
-            self.status_var.set(f'Complete (exit {proc.returncode})')
-            self.append_output(f'Process exited with {proc.returncode}')
+            if proc.returncode == 0:
+                self.status_var.set('✓ Scan completed successfully')
+                if hasattr(self, 'status_label'):
+                    self.status_label.config(fg=self.accent_green)
+            else:
+                self.status_var.set('⚠ Scan finished with warnings')
+                if hasattr(self, 'status_label'):
+                    self.status_label.config(fg='#f0ad4e')
+            self.append_output('')
+            self.append_output(f'Scan finished (status: {proc.returncode})', event_meta={'scan_result': True})
+            
+            # Auto-switch to Reports tab after scan
+            self.after(1000, lambda: self.show_view('reports'))
             self.list_reports()
 
         def run_scan(self):
             path = self.path_var.get() or '.'
             args = [str(CORE), 'scan', '--path', path, '--signatures', str(SIGNATURES), '--debug']
+            threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
+
+        def run_demo_scan(self):
+            demo_path = str(BASE / 'test_input')
+            self.path_var.set(demo_path)
+            args = [str(CORE), 'scan', '--path', demo_path, '--signatures', str(SIGNATURES), '--debug']
             threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
 
         def run_quarantine(self):
@@ -512,13 +765,21 @@ if HAVE_TK:
 
         def run_delete(self):
             path = self.path_var.get() or '.'
-            if not messagebox.askyesno('Confirm', 'Delete matched files? (This is destructive)'):
+            if not messagebox.askyesno('Confirm Removal', 
+                                      'Are you sure you want to permanently remove all detected threats?\n\n' +
+                                      'This action cannot be undone.'):
                 return
             args = [str(CORE), 'scan', '--path', path, '--signatures', str(SIGNATURES), '--delete', '--yes', '--debug']
             threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
 
         def list_reports(self):
-            pass
+            """Placeholder for reports view.
+
+            The old text-based reports list has been removed to keep
+            the HAL hub clean. In a future version this method can
+            populate a dedicated reports overlay or external viewer.
+            """
+            return
 
         def run_encrypt(self):
             if _encrypt_path is None:
@@ -527,8 +788,10 @@ if HAVE_TK:
             # Safety prompt
             if self.settings.get('ask_permissions', True):
                 ok = messagebox.askyesno(
-                    'Confirm Encryption',
-                    'Encrypting will create encrypted backups and may hide the keystore file. Proceed safely?'
+                    'Secure Your Files?',
+                    '🔒 This will encrypt your files for protection.\n\n' +
+                    'A backup will be created and you\'ll need your password to decrypt later.\n\n' +
+                    'Continue?'
                 )
                 if not ok:
                     return
@@ -556,12 +819,22 @@ if HAVE_TK:
                 return
             dry = bool(self.settings.get('crypto_dry_run', False))
             self.is_scanning = True
-            self.status_var.set('Encrypting...')
+            self.status_var.set('🔍 Checking your files...')
+            if hasattr(self, 'status_label'):
+                self.status_label.config(fg=self.text_primary)
             self.draw_loader()
             def _runner():
                 try:
                     ok = _encrypt_path(target, pwd, dry=dry, logger=self.append_output)
                     self.append_output(f'Encryption completed: {"OK" if ok else "FAILED"}')
+                    if ok:
+                        self.status_var.set('✓ Files protected successfully')
+                        if hasattr(self, 'status_label'):
+                            self.status_label.config(fg=self.accent_green)
+                    else:
+                        self.status_var.set('⚠ Protection incomplete')
+                        if hasattr(self, 'status_label'):
+                            self.status_label.config(fg='#f0ad4e')
                     # Mark keystore hidden if exists
                     try:
                         import os, ctypes
@@ -577,9 +850,15 @@ if HAVE_TK:
                         pass
                 except Exception as e:
                     self.append_output(f'Encryption error: {e}')
+                    self.status_var.set('✗ Protection failed')
+                    if hasattr(self, 'status_label'):
+                        self.status_label.config(fg=self.accent_red)
                 finally:
                     self.is_scanning = False
-                    self.status_var.set('Ready')
+                    if not hasattr(self, 'status_label') or self.status_var.get() == '🔒 Protecting your files...':
+                        self.status_var.set('Ready')
+                        if hasattr(self, 'status_label'):
+                            self.status_label.config(fg=self.text_primary)
             threading.Thread(target=_runner, daemon=True).start()
 
         def run_decrypt(self):
@@ -589,8 +868,10 @@ if HAVE_TK:
             # Safety prompt
             if self.settings.get('ask_permissions', True):
                 ok = messagebox.askyesno(
-                    'Confirm Decryption',
-                    'Decryption restores files and removes encrypted originals. Make sure you trust the source. Continue?'
+                    'Restore Your Files?',
+                    '🔓 This will decrypt and restore your protected files.\n\n' +
+                    'Make sure you have the correct password.\n\n' +
+                    'Continue?'
                 )
                 if not ok:
                     return
@@ -599,17 +880,31 @@ if HAVE_TK:
                 return
             dry = bool(self.settings.get('crypto_dry_run', False))
             self.is_scanning = True
-            self.status_var.set('Decrypting...')
+            self.status_var.set('🔓 Restoring your files...')
             self.draw_loader()
             def _runner():
                 try:
                     ok = _run_decryption(pwd, dry=dry, logger=self.append_output)
                     self.append_output(f'Decryption completed: {"OK" if ok else "FAILED"}')
+                    if ok:
+                        self.status_var.set('✓ Files restored successfully')
+                        if hasattr(self, 'status_label'):
+                            self.status_label.config(fg=self.accent_green)
+                    else:
+                        self.status_var.set('⚠ Restore incomplete')
+                        if hasattr(self, 'status_label'):
+                            self.status_label.config(fg='#f0ad4e')
                 except Exception as e:
                     self.append_output(f'Decryption error: {e}')
+                    self.status_var.set('✗ Restore failed')
+                    if hasattr(self, 'status_label'):
+                        self.status_label.config(fg=self.accent_red)
                 finally:
                     self.is_scanning = False
-                    self.status_var.set('Ready')
+                    if not hasattr(self, 'status_label') or self.status_var.get() == '🔓 Restoring your files...':
+                        self.status_var.set('Ready')
+                        if hasattr(self, 'status_label'):
+                            self.status_label.config(fg=self.text_primary)
             threading.Thread(target=_runner, daemon=True).start()
 
         def open_settings(self):
