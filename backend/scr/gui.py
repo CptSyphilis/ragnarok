@@ -9,6 +9,7 @@ import subprocess
 import json
 import os
 from pathlib import Path
+import time
 
 try:
     import tkinter as tk
@@ -69,11 +70,26 @@ if HAVE_TK:
             self.current_view = 'scan'
             self.is_scanning = False
             self.loader_angle = 0
-            self.loader_speed_ms = 50
+            # Faster animation for a more responsive, modern feel
+            self.loader_speed_ms = 16
+            self._anim_angle_step = 8
             self._hub_anim_after = None
             self._hub_center = (0, 0)
             self._hub_radii = (0, 0, 0)  # (outer, mid, core)
             self._hub_items: dict[str, int] = {}
+            # Slow, relaxing breathing cadence (~6 breaths/min ≈ 10s cycle)
+            self._breath_period_ms = 10000
+            self._anim_t0 = time.perf_counter()
+            # Apply any persisted animation-related settings
+            try:
+                self._apply_animation_settings(self.settings)
+            except Exception:
+                pass
+            # Gemini-3 style layers runtime state
+            self.anim_gemini3 = bool(self.settings.get('anim_gemini3', False))
+            self._seg_angle = 0
+            self._flare_angle = 0
+            self._aperture_phase = 0.0
             self.bg_image = None
             self.bg_label = None
             self.progress_total = 0
@@ -149,8 +165,9 @@ if HAVE_TK:
             except Exception:
                 title_font = sub_font = tiny_font = None
 
-            title = "⚡ RAGNAROK SCANNER"
-            creator = "Version: v1 • Creator: CptSyphilis"
+            # Header texts: version (left) and creator (right); remove big centered title
+            version_text = "Version: v1"
+            creator_text = "Creator: CptSyphilis"
             disclaimer = (
                 "Warning: Encryption can permanently alter files. Ensure backups before proceeding."
             )
@@ -159,9 +176,17 @@ if HAVE_TK:
                 x = W // 2
                 draw.text((x, y), text, font=font, fill=fill, anchor='mm')
 
-            # Title block a bit higher, disclaimer pinned near bottom for better composition
-            _draw_text_center(H - 300, title, title_font)
-            _draw_text_center(H - 268, creator, sub_font, fill=(136, 146, 156, 255))
+            # Top bar info: version at left, creator at right
+            pad = 16
+            if sub_font:
+                draw.text((pad, pad), version_text, font=sub_font, fill=(200, 208, 220, 235))
+                try:
+                    # Pillow 8+: textlength available; else approximate
+                    r_w = draw.textlength(creator_text, font=sub_font)  # type: ignore[attr-defined]
+                except Exception:
+                    r_w = len(creator_text) * 7
+                draw.text((W - pad - r_w, pad), creator_text, font=sub_font, fill=(200, 208, 220, 235))
+
             # Bottom disclaimer
             _draw_text_center(H - 22, disclaimer, tiny_font, fill=(248, 81, 73, 220))
 
@@ -187,25 +212,6 @@ if HAVE_TK:
             lbl.pack(fill='both', expand=True)
 
             # Animated fade-in / fade-out then dismiss
-            def _fade(to_alpha=1.0, step=0.08, on_done=None):
-                try:
-                    current = splash.attributes('-alpha') if 'alpha' in splash.attributes() else 1.0
-                except Exception:
-                    current = None
-                if current is None:
-                    if on_done:
-                        on_done()
-                    return
-                if abs(current - to_alpha) < 0.02:
-                    splash.attributes('-alpha', to_alpha)
-                    if on_done:
-                        on_done()
-                    return
-                nxt = current + step if to_alpha > current else current - step
-                nxt = max(0.0, min(1.0, nxt))
-                splash.attributes('-alpha', nxt)
-                splash.after(30, lambda: _fade(to_alpha, step, on_done))
-
             def _finalize():
                 try:
                     splash.destroy()
@@ -217,15 +223,42 @@ if HAVE_TK:
                 self.bind('<Configure>', self.on_resize)
                 self.deiconify()
 
+            def _fade_in(step=0.08):
+                try:
+                    cur = float(splash.attributes('-alpha'))
+                except Exception:
+                    _finalize()
+                    return
+                if cur >= 1.0 - step:
+                    splash.attributes('-alpha', 1.0)
+                    splash.after(2400, _fade_out)
+                else:
+                    splash.attributes('-alpha', cur + step)
+                    splash.after(30, _fade_in, step)
+
+            def _fade_out(step=0.08):
+                try:
+                    cur = float(splash.attributes('-alpha'))
+                except Exception:
+                    _finalize()
+                    return
+                if cur <= 0.0 + step:
+                    splash.attributes('-alpha', 0.0)
+                    _finalize()
+                else:
+                    splash.attributes('-alpha', cur - step)
+                    splash.after(30, _fade_out, step)
+
             def _dismiss(*_):
-                _fade(0.0, on_done=_finalize)
+                _fade_out()
 
             # Start fully transparent, fade in, then auto-fade-out
             try:
                 splash.attributes('-alpha', 0.0)
-                _fade(1.0)
+                _fade_in()
             except Exception:
-                pass
+                # Fallback: just show briefly, then finalize
+                splash.after(2200, _finalize)
 
             lbl.bind('<Button-1>', _dismiss)
             splash.after(4200, _dismiss)
@@ -492,6 +525,11 @@ if HAVE_TK:
 
             # kick off animation loop for lifelike feel
             try:
+                # Build polygonal iris overlays for a more sci‑fi look
+                self._build_iris_polygons()
+                # Optional Gemini-3 style overlays
+                if getattr(self, 'anim_gemini3', False):
+                    self._build_gemini_layers()
                 self._start_hub_animation()
             except Exception:
                 pass
@@ -762,7 +800,9 @@ if HAVE_TK:
             if not hasattr(self, 'hub_canvas') or self.hub_canvas is None:
                 return
 
-            cx, cy, r_outer = 160, 160, 120
+            # Use dynamic center/radius based on current hub
+            cx, cy = self._hub_center or (160, 160)
+            r_outer = (self._hub_radii[0] if self._hub_radii else 120)
             pulse_id = self.hub_canvas.create_oval(
                 cx - r_outer, cy - r_outer,
                 cx + r_outer, cy + r_outer,
@@ -770,6 +810,108 @@ if HAVE_TK:
                 width=5
             )
             self.after(200, lambda: self.hub_canvas.delete(pulse_id))
+
+        def _regular_polygon(self, cx: int, cy: int, r: int, sides: int, rot_deg: float) -> list[float]:
+            import math
+            pts: list[float] = []
+            theta0 = math.radians(rot_deg)
+            for i in range(sides):
+                a = theta0 + (2*math.pi*i)/sides
+                pts.extend([cx + r*math.cos(a), cy + r*math.sin(a)])
+            return pts
+
+        def _build_iris_polygons(self):
+            if not hasattr(self, 'hub_canvas') or self.hub_canvas is None:
+                return
+            cx, cy = self._hub_center
+            r_outer, r_mid, _r_core = self._hub_radii
+            # Outer 12-gon ring
+            sides1 = max(3, int(getattr(self, '_outer_poly_sides', 12)))
+            pts1 = self._regular_polygon(cx, cy, r_mid + 22, sides1, 0)
+            if 'iris_poly' in self._hub_items:
+                try:
+                    self.hub_canvas.delete(self._hub_items['iris_poly'])
+                except Exception:
+                    pass
+            self._hub_items['iris_poly'] = self.hub_canvas.create_polygon(
+                pts1, outline=self.accent_blue, width=2, fill='', smooth=False
+            )
+            # Inner 6-gon ring
+            sides2 = max(3, int(getattr(self, '_inner_poly_sides', 6)))
+            pts2 = self._regular_polygon(cx, cy, r_mid - 8, sides2, 0)
+            if 'iris_poly2' in self._hub_items:
+                try:
+                    self.hub_canvas.delete(self._hub_items['iris_poly2'])
+                except Exception:
+                    pass
+            self._hub_items['iris_poly2'] = self.hub_canvas.create_polygon(
+                pts2, outline=self.accent_purple, width=2, fill='', smooth=False
+            )
+
+        # --- Gemini-3 style overlays ---------------------------------------
+        def _build_gemini_layers(self):
+            if not hasattr(self, 'hub_canvas') or self.hub_canvas is None:
+                return
+            cx, cy = self._hub_center
+            r_outer, r_mid, r_core = self._hub_radii
+            # Segmented ring (outer)
+            seg_bbox = (cx - (r_mid + 26), cy - (r_mid + 26), cx + (r_mid + 26), cy + (r_mid + 26))
+            seg_count = 24
+            seg_extent = 8
+            segs = []
+            for i in range(seg_count):
+                start = (i * (360 / seg_count))
+                seg_id = self.hub_canvas.create_arc(*seg_bbox, start=start, extent=seg_extent,
+                                                    style='arc', outline=self.accent_blue,
+                                                    width=2)
+                segs.append(seg_id)
+            self._hub_items['seg_arcs'] = segs
+
+            # Chroma rings (RGB thin arcs)
+            chroma = []
+            for off, col in ((0, '#ff4b4b'), (8, '#5ea7ff'), (16, '#40e07a')):
+                bbox = (cx - (r_outer - 12 - off), cy - (r_outer - 12 - off),
+                        cx + (r_outer - 12 - off), cy + (r_outer - 12 - off))
+                arc = self.hub_canvas.create_arc(*bbox, start=0, extent=320,
+                                                 style='arc', outline=col, width=1)
+                chroma.append(arc)
+            self._hub_items['chroma_rings'] = chroma
+
+            # Flare arc (broad, translucent using stipple)
+            flare_bbox = (cx - (r_mid + 40), cy - (r_mid + 40), cx + (r_mid + 40), cy + (r_mid + 40))
+            self._hub_items['flare_arc'] = self.hub_canvas.create_arc(
+                *flare_bbox, start=0, extent=100, style='arc', outline='#ffffff', width=6, stipple='gray50')
+
+            # Aperture blades (triangles) around core
+            blades = []
+            blade_count = 8
+            import math
+            for i in range(blade_count):
+                ang = (2 * math.pi * i) / blade_count
+                # create a small triangle; coords will be updated per-frame
+                pid = self.hub_canvas.create_polygon(cx, cy, cx, cy, cx, cy,
+                                                     fill='#1a0d0d', outline='#2a1111', width=1)
+                blades.append(pid)
+            self._hub_items['aperture_blades'] = blades
+
+        def _clear_gemini_layers(self):
+            if not hasattr(self, 'hub_canvas') or self.hub_canvas is None:
+                return
+            for key in ('seg_arcs', 'chroma_rings', 'flare_arc', 'aperture_blades'):
+                if key in self._hub_items:
+                    try:
+                        ids = self._hub_items[key]
+                        if isinstance(ids, list):
+                            for _id in ids:
+                                self.hub_canvas.delete(_id)
+                        else:
+                            self.hub_canvas.delete(ids)
+                    except Exception:
+                        pass
+                    try:
+                        del self._hub_items[key]
+                    except Exception:
+                        pass
 
         # --- Animated hub (glass dome eye) ---------------------------------
         def _start_hub_animation(self):
@@ -784,17 +926,24 @@ if HAVE_TK:
 
         def _hub_anim_frame(self):
             try:
+                # If animation is disabled, keep loop light and return
+                if not getattr(self, 'animation_enabled', True):
+                    self._hub_anim_after = self.after(250, self._hub_anim_frame)
+                    return
                 cx, cy = self._hub_center
                 r_outer, _r_mid, r_core = self._hub_radii
 
                 # rotate sweep
-                self.loader_angle = (self.loader_angle + 4) % 360
+                step = max(1, int(getattr(self, '_anim_angle_step', 8)))
+                self.loader_angle = (self.loader_angle + step) % 360
                 self.hub_canvas.itemconfig(self._hub_items['sweep'], start=self.loader_angle)
 
-                # breathing core (subtle pulsing)
-                import math
-                phase = math.sin(math.radians(self.loader_angle))
-                delta = int(4 * phase)
+                # Breathing pulse at ~6 BPM (10s cycle)
+                import math, time as _t
+                elapsed = (_t.perf_counter() - self._anim_t0)
+                breath = math.sin(2 * math.pi * (elapsed * 1000.0 / self._breath_period_ms))
+                pulse_px = max(1, int(getattr(self, '_anim_pulse_px', 6)))
+                delta = int(pulse_px * breath)
                 rc = r_core - 26  # base inner core radius used during creation
                 self.hub_canvas.coords(
                     self._hub_items['core_inner'],
@@ -802,9 +951,86 @@ if HAVE_TK:
                     cx + (rc + delta), cy + (rc + delta)
                 )
 
-                # outer glow intensity oscillation
-                glow_w = 2 + int(1 + 1.5 * (1 + phase))
+                # outer glow intensity oscillation (sync with breathing)
+                glow_w = 2 + int(2 + 3.0 * (0.5 + 0.5 * breath))
                 self.hub_canvas.itemconfig(self._hub_items['outer_glow'], width=glow_w)
+
+                # sweep aperture varies with breathing for a gentle blink effect
+                sweep_extent = 40 + int(30 * (0.5 + 0.5 * breath))
+                self.hub_canvas.itemconfig(self._hub_items['sweep'], extent=sweep_extent)
+
+                # rotate polygonal iris overlays
+                if 'iris_poly' in self._hub_items:
+                    sides1 = max(3, int(getattr(self, '_outer_poly_sides', 12)))
+                    pts1 = self._regular_polygon(cx, cy, r_core + 38, sides1, self.loader_angle * 0.8)
+                    self.hub_canvas.coords(self._hub_items['iris_poly'], *pts1)
+                if 'iris_poly2' in self._hub_items:
+                    sides2 = max(3, int(getattr(self, '_inner_poly_sides', 6)))
+                    pts2 = self._regular_polygon(cx, cy, r_core + 8, sides2, -self.loader_angle * 1.2)
+                    self.hub_canvas.coords(self._hub_items['iris_poly2'], *pts2)
+
+                # Gemini-3 style animations
+                if getattr(self, 'anim_gemini3', False):
+                    import math
+                    # Segmented ring rotation
+                    segs = self._hub_items.get('seg_arcs')
+                    if isinstance(segs, list):
+                        self._seg_angle = (self._seg_angle + 2) % 360
+                        seg_count = len(segs)
+                        seg_extent = 8
+                        bbox = self.hub_canvas.bbox(segs[0]) if segs else None
+                        # Re-derive bbox from stored hub
+                        bx = (cx - (_r_mid + 26), cy - (_r_mid + 26), cx + (_r_mid + 26), cy + (_r_mid + 26))
+                        for i, sid in enumerate(segs):
+                            start = self._seg_angle + (i * (360 / max(1, seg_count)))
+                            try:
+                                self.hub_canvas.coords(sid, *bx)
+                                self.hub_canvas.itemconfig(sid, start=start, extent=seg_extent)
+                            except Exception:
+                                pass
+
+                    # Chroma rings slight drift with breathing
+                    chroma = self._hub_items.get('chroma_rings')
+                    if isinstance(chroma, list):
+                        # breathe in/out affects start angle drift
+                        start_base = self.loader_angle * 0.5
+                        offs = (0.0, 12.0, -18.0)
+                        for idx, rid in enumerate(chroma):
+                            try:
+                                self.hub_canvas.itemconfig(rid, start=start_base + offs[idx])
+                            except Exception:
+                                pass
+
+                    # Flare arc slow orbit
+                    if 'flare_arc' in self._hub_items:
+                        self._flare_angle = (self._flare_angle + 1) % 360
+                        try:
+                            self.hub_canvas.itemconfig(self._hub_items['flare_arc'], start=self._flare_angle)
+                        except Exception:
+                            pass
+
+                    # Aperture blades emulating iris bloom
+                    blades = self._hub_items.get('aperture_blades')
+                    if isinstance(blades, list):
+                        # Aperture radius varies around core based on breathing
+                        rc_inner = max(10, r_core - 40)
+                        rc_outer = r_core + 4
+                        breath = math.sin(2 * math.pi * ((time.perf_counter() - self._anim_t0) * 1000.0 / self._breath_period_ms))
+                        amp = 0.5 + 0.5 * breath
+                        inner = rc_inner + int(10 * amp)
+                        outer = rc_outer + int(6 * amp)
+                        blade_count = len(blades)
+                        for i, pid in enumerate(blades):
+                            ang = (2 * math.pi * i) / max(1, blade_count) + math.radians(self.loader_angle)
+                            a0 = ang - 0.13
+                            a1 = ang + 0.13
+                            x0, y0 = cx + inner * math.cos(a0), cy + inner * math.sin(a0)
+                            x1, y1 = cx + inner * math.cos(a1), cy + inner * math.sin(a1)
+                            x2, y2 = cx + outer * math.cos(ang), cy + outer * math.sin(ang)
+                            try:
+                                self.hub_canvas.coords(pid, x0, y0, x1, y1, x2, y2)
+                            except Exception:
+                                pass
 
             except Exception:
                 # stop animation on any error
@@ -813,6 +1039,38 @@ if HAVE_TK:
 
             # schedule next frame
             self._hub_anim_after = self.after(self.loader_speed_ms, self._hub_anim_frame)
+
+        def _apply_animation_settings(self, s: dict):
+            """Apply visual/animation settings with validation and live update."""
+            def clamp(v, lo, hi, default):
+                try:
+                    v = int(v)
+                    return max(lo, min(hi, v))
+                except Exception:
+                    return default
+
+            # Flags and timings
+            self.animation_enabled = bool(s.get('anim_enabled', s.get('animation_enabled', True)))
+            self.animation_locked = bool(s.get('anim_locked', False))
+            self.anim_gemini3 = bool(s.get('anim_gemini3', getattr(self, 'anim_gemini3', False)))
+            self.loader_speed_ms = clamp(s.get('anim_frame_ms', s.get('loader_speed_ms', self.loader_speed_ms)), 8, 100, self.loader_speed_ms)
+            self._breath_period_ms = clamp(s.get('anim_breath_period_ms', self._breath_period_ms), 3000, 20000, self._breath_period_ms)
+            self._anim_pulse_px = clamp(s.get('anim_pulse_px', getattr(self, '_anim_pulse_px', 6)), 1, 18, 6)
+            self._anim_angle_step = clamp(s.get('anim_rotation_step_deg', self._anim_angle_step), 1, 20, self._anim_angle_step)
+            # Geometry
+            self._outer_poly_sides = clamp(s.get('anim_polygon_outer_sides', getattr(self, '_outer_poly_sides', 12)), 3, 24, 12)
+            self._inner_poly_sides = clamp(s.get('anim_polygon_inner_sides', getattr(self, '_inner_poly_sides', 6)), 3, 24, 6)
+            # Rebuild polygons if hub exists
+            try:
+                if hasattr(self, 'hub_canvas') and self.hub_canvas is not None and self._hub_center != (0, 0):
+                    self._build_iris_polygons()
+                    # Rebuild Gemini layers based on toggle
+                    if self.anim_gemini3:
+                        self._build_gemini_layers()
+                    else:
+                        self._clear_gemini_layers()
+            except Exception:
+                pass
 
         # Legacy log interactions (no-op now that the text console is gone)
         def open_log_report(self):
@@ -1156,6 +1414,69 @@ if HAVE_TK:
                                                 relief='flat', bd=0)
             fields['loader_speed_ms'].pack(fill='x', pady=(0, 15), ipady=8, ipadx=10)
             fields['loader_speed_ms'].insert(0, str(settings_data.get('loader_speed_ms', self.loader_speed_ms)))
+
+            # Style Preset
+            tk.Label(content, text='Style Preset',
+                     font=('Segoe UI', 10, 'bold'),
+                     bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(10, 5))
+            fields['anim_gemini3'] = tk.BooleanVar(value=settings_data.get('anim_gemini3', getattr(self, 'anim_gemini3', False)))
+            tk.Checkbutton(content, text='Enable Gemini‑3 Eye Style (segmented ring, iris blades, flare)',
+                           variable=fields['anim_gemini3'],
+                           bg=self.bg_dark, fg=self.text_secondary,
+                           selectcolor=self.bg_panel,
+                           activebackground=self.bg_dark,
+                           font=('Segoe UI', 9)).pack(anchor='w', pady=(0, 10))
+
+            # Visual & Animation
+            tk.Label(content, text='Visual & Animation',
+                    font=('Segoe UI', 10, 'bold'),
+                    bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(10, 5))
+
+            anim_frame = tk.Frame(content, bg=self.bg_dark)
+            anim_frame.pack(fill='x', pady=(0, 10))
+
+            fields['anim_enabled'] = tk.BooleanVar(value=settings_data.get('anim_enabled', True))
+            fields['anim_locked'] = tk.BooleanVar(value=settings_data.get('anim_locked', False))
+            tk.Checkbutton(anim_frame, text='Enable eye animation',
+                           variable=fields['anim_enabled'],
+                           bg=self.bg_dark, fg=self.text_secondary,
+                           selectcolor=self.bg_panel,
+                           activebackground=self.bg_dark,
+                           font=('Segoe UI', 9)).pack(anchor='w')
+            lock_chk = tk.Checkbutton(anim_frame, text='Lock animation parameters',
+                                      variable=fields['anim_locked'],
+                                      bg=self.bg_dark, fg=self.text_secondary,
+                                      selectcolor=self.bg_panel,
+                                      activebackground=self.bg_dark,
+                                      font=('Segoe UI', 9))
+            lock_chk.pack(anchor='w', pady=(0, 6))
+
+            def _labeled_entry(parent, label, key, default):
+                tk.Label(parent, text=label,
+                         font=('Segoe UI', 9),
+                         bg=self.bg_dark, fg=self.text_secondary).pack(anchor='w')
+                e = tk.Entry(parent, font=('Consolas', 10), bg=self.bg_panel, fg=self.text_primary, relief='flat', bd=0)
+                e.pack(fill='x', pady=(0, 10), ipady=6, ipadx=8)
+                e.insert(0, str(settings_data.get(key, default)))
+                fields[key] = e
+                return e
+
+            _labeled_entry(anim_frame, 'Frame Interval (ms) [anim_frame_ms]', 'anim_frame_ms', settings_data.get('loader_speed_ms', self.loader_speed_ms))
+            _labeled_entry(anim_frame, 'Breathing Period (ms) [anim_breath_period_ms]', 'anim_breath_period_ms', getattr(self, '_breath_period_ms', 10000))
+            _labeled_entry(anim_frame, 'Pulse Depth (px) [anim_pulse_px]', 'anim_pulse_px', getattr(self, '_anim_pulse_px', 6))
+            _labeled_entry(anim_frame, 'Rotation Step (deg) [anim_rotation_step_deg]', 'anim_rotation_step_deg', getattr(self, '_anim_angle_step', 8))
+            _labeled_entry(anim_frame, 'Outer Iris Sides [anim_polygon_outer_sides]', 'anim_polygon_outer_sides', getattr(self, '_outer_poly_sides', 12))
+            _labeled_entry(anim_frame, 'Inner Iris Sides [anim_polygon_inner_sides]', 'anim_polygon_inner_sides', getattr(self, '_inner_poly_sides', 6))
+
+            def _update_anim_lock_state(*_):
+                state = 'disabled' if fields['anim_locked'].get() else 'normal'
+                for k in ('anim_frame_ms','anim_breath_period_ms','anim_pulse_px','anim_rotation_step_deg','anim_polygon_outer_sides','anim_polygon_inner_sides'):
+                    try:
+                        fields[k].configure(state=state)
+                    except Exception:
+                        pass
+            fields['anim_locked'].trace_add('write', _update_anim_lock_state)  # type: ignore
+            _update_anim_lock_state()
             
             # Ask permissions
             tk.Label(content, text='Ask Permissions', 
@@ -1310,6 +1631,15 @@ if HAVE_TK:
                     new_settings = {
                         'scan_max_size': int(fields['scan_max_size'].get()),
                         'loader_speed_ms': int(fields['loader_speed_ms'].get()),
+                        'anim_gemini3': fields['anim_gemini3'].get(),
+                        'anim_enabled': fields['anim_enabled'].get(),
+                        'anim_locked': fields['anim_locked'].get(),
+                        'anim_frame_ms': int(fields['anim_frame_ms'].get()),
+                        'anim_breath_period_ms': int(fields['anim_breath_period_ms'].get()),
+                        'anim_pulse_px': int(fields['anim_pulse_px'].get()),
+                        'anim_rotation_step_deg': int(fields['anim_rotation_step_deg'].get()),
+                        'anim_polygon_outer_sides': int(fields['anim_polygon_outer_sides'].get()),
+                        'anim_polygon_inner_sides': int(fields['anim_polygon_inner_sides'].get()),
                         'ask_permissions': fields['ask_permissions'].get(),
                         'safe_delete': fields['safe_delete'].get(),
                         'anonymize_reports': fields['anonymize_reports'].get(),
@@ -1329,6 +1659,10 @@ if HAVE_TK:
                     SETTINGS_FILE.write_text(json.dumps(new_settings, indent=2), encoding='utf-8')
                     self.settings = new_settings
                     # Apply live settings
+                    try:
+                        self._apply_animation_settings(new_settings)
+                    except Exception:
+                        pass
                     self.loader_speed_ms = new_settings.get('loader_speed_ms', self.loader_speed_ms)
                     messagebox.showinfo('Success', 'Settings saved successfully.')
                     win.destroy()
