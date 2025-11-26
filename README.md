@@ -183,29 +183,32 @@ A: Update signatures regularly (weekly recommended) to catch new malware pattern
 
 ## Troubleshooting
 
-**Problem: GUI won't launch**  
+**Problem: GUI won't launch**
+
 - Solution: Ensure tkinter is installed. On Linux: `sudo apt-get install python3-tk`
 - Alternative: Use the command-line interface
 
-**Problem: Import errors**  
+**Problem: Import errors**
+
 - Solution: Install requirements: `pip install -r backend/requirements.txt`
 - Make sure you're using Python 3.8 or later
 
-**Problem: "Permission denied" errors**  
+**Problem: "Permission denied" errors**
+
 - Solution: Run as administrator (Windows) or with sudo (Linux/macOS) if scanning system directories
 - Or scan user directories only
 
-**Problem: Encryption/decryption fails**  
+**Problem: Encryption/decryption fails**
+
 - Solution: Verify you have a valid license key in your `.env` file
 - Check that `cryptography` package is installed
 
-**Problem: No signatures loaded**  
+**Problem: No signatures loaded**
+
 - Solution: Run `python backend/scr/signatures_updater.py` to download latest signatures
 - Check that `backend/scr/signatures.json` exists
 
-## Security and Safety
-
-- This demo is not a production malware defense solution.
+## Additional Security Notes- This demo is not a production malware defense solution.
 - `--delete` permanently removes files; verify results before enabling.
 - Encryption can cause data loss; keep backups and store passwords securely.
 - Do not commit real keystores or secrets. Review sensitive files before packaging.
