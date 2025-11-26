@@ -338,81 +338,81 @@ if HAVE_TK:
                                highlightthickness=1)
                 btn.pack(side='left', padx=4)
             
-                # Central HAL-style eye hub replacing the old activity log
-                hub_frame = tk.Frame(main, bg=self.bg_panel, highlightbackground=self.border_color,
-                          highlightthickness=1)
-                hub_frame.pack(fill='both', expand=True, padx=2, pady=2)
+            # Central HAL-style eye hub replacing the old activity log
+            hub_frame = tk.Frame(main, bg=self.bg_panel, highlightbackground=self.border_color,
+                                 highlightthickness=1)
+            hub_frame.pack(fill='both', expand=True, padx=2, pady=2)
 
-                hub_inner = tk.Frame(hub_frame, bg=self.bg_panel)
-                hub_inner.pack(expand=True)
+            hub_inner = tk.Frame(hub_frame, bg=self.bg_panel)
+            hub_inner.pack(expand=True)
 
-                # metrics row above the eye
-                metrics_frame = tk.Frame(hub_inner, bg=self.bg_panel)
-                metrics_frame.pack(pady=(18, 6))
+            # metrics row above the eye
+            metrics_frame = tk.Frame(hub_inner, bg=self.bg_panel)
+            metrics_frame.pack(pady=(18, 6))
 
-                self.scanned_var = tk.StringVar(value='0')
-                self.match_var = tk.StringVar(value='0')
+            self.scanned_var = tk.StringVar(value='0')
+            self.match_var = tk.StringVar(value='0')
 
-                tk.Label(metrics_frame, text='FILES CHECKED',
+            tk.Label(metrics_frame, text='FILES CHECKED',
                      font=('Consolas', 9), bg=self.bg_panel, fg=self.text_secondary).pack(side='left', padx=(0, 6))
-                tk.Label(metrics_frame, textvariable=self.scanned_var,
+            tk.Label(metrics_frame, textvariable=self.scanned_var,
                      font=('Consolas', 11, 'bold'), bg=self.bg_panel, fg=self.accent_blue).pack(side='left', padx=(0, 26))
 
-                tk.Label(metrics_frame, text='THREATS FOUND',
+            tk.Label(metrics_frame, text='THREATS FOUND',
                      font=('Consolas', 9), bg=self.bg_panel, fg=self.text_secondary).pack(side='left', padx=(0, 6))
-                tk.Label(metrics_frame, textvariable=self.match_var,
+            tk.Label(metrics_frame, textvariable=self.match_var,
                      font=('Consolas', 11, 'bold'), bg=self.bg_panel, fg=self.accent_red).pack(side='left')
 
-                # Eye canvas in the center acting as an interactive hub
-                self.hub_canvas = tk.Canvas(hub_inner, width=320, height=320,
-                            bg=self.bg_panel, highlightthickness=0)
-                self.hub_canvas.pack(pady=6)
+            # Eye canvas in the center acting as an interactive hub
+            self.hub_canvas = tk.Canvas(hub_inner, width=320, height=320,
+                                        bg=self.bg_panel, highlightthickness=0)
+            self.hub_canvas.pack(pady=6)
 
-                cx, cy, r_outer = 160, 160, 120
-                # outer bezel
-                self.hub_canvas.create_oval(cx - r_outer, cy - r_outer,
-                            cx + r_outer, cy + r_outer,
-                            fill='#05060d', outline='#1f2430', width=4)
-                # inner dark ring
-                self.hub_canvas.create_oval(cx - 90, cy - 90,
-                            cx + 90, cy + 90,
-                            fill='#1a0204', outline='#3a0508', width=3)
-                # glow core
-                self.hub_canvas.create_oval(cx - 60, cy - 60,
-                            cx + 60, cy + 60,
-                            fill='#880000', outline='#ff4b4b', width=2)
-                self.hub_canvas.create_oval(cx - 38, cy - 38,
-                            cx + 38, cy + 38,
-                            fill='#ff4b4b', outline='#ffd4d4', width=1)
-                self.hub_canvas.create_oval(cx - 18, cy - 26,
-                            cx - 8, cy - 16,
-                            fill='#ffe6e6', outline='')
+            cx, cy, r_outer = 160, 160, 120
+            # outer bezel
+            self.hub_canvas.create_oval(cx - r_outer, cy - r_outer,
+                                        cx + r_outer, cy + r_outer,
+                                        fill='#05060d', outline='#1f2430', width=4)
+            # inner dark ring
+            self.hub_canvas.create_oval(cx - 90, cy - 90,
+                                        cx + 90, cy + 90,
+                                        fill='#1a0204', outline='#3a0508', width=3)
+            # glow core
+            self.hub_canvas.create_oval(cx - 60, cy - 60,
+                                        cx + 60, cy + 60,
+                                        fill='#880000', outline='#ff4b4b', width=2)
+            self.hub_canvas.create_oval(cx - 38, cy - 38,
+                                        cx + 38, cy + 38,
+                                        fill='#ff4b4b', outline='#ffd4d4', width=1)
+            self.hub_canvas.create_oval(cx - 18, cy - 26,
+                                        cx - 8, cy - 16,
+                                        fill='#ffe6e6', outline='')
 
-                # Feature labels around the eye
-                digital_font = ('Consolas', 10, 'bold')
+            # Feature labels around the eye
+            digital_font = ('Consolas', 10, 'bold')
 
-                self._hub_scan_id = self.hub_canvas.create_text(cx, cy - 110,
-                                         text='SCAN',
-                                         font=digital_font,
-                                         fill=self.accent_green)
-                self._hub_reports_id = self.hub_canvas.create_text(cx + 120, cy,
-                                        text='REPORTS',
-                                        font=digital_font,
-                                        fill=self.accent_blue)
-                self._hub_encrypt_id = self.hub_canvas.create_text(cx, cy + 120,
-                                        text='ENCRYPT',
-                                        font=digital_font,
-                                        fill=self.text_primary)
-                self._hub_decrypt_id = self.hub_canvas.create_text(cx - 120, cy,
-                                        text='DECRYPT',
-                                        font=digital_font,
-                                        fill=self.text_primary)
+            self._hub_scan_id = self.hub_canvas.create_text(cx, cy - 110,
+                                                            text='SCAN',
+                                                            font=digital_font,
+                                                            fill=self.accent_green)
+            self._hub_reports_id = self.hub_canvas.create_text(cx + 120, cy,
+                                                               text='REPORTS',
+                                                               font=digital_font,
+                                                               fill=self.accent_blue)
+            self._hub_encrypt_id = self.hub_canvas.create_text(cx, cy + 120,
+                                                               text='ENCRYPT',
+                                                               font=digital_font,
+                                                               fill=self.text_primary)
+            self._hub_decrypt_id = self.hub_canvas.create_text(cx - 120, cy,
+                                                               text='DECRYPT',
+                                                               font=digital_font,
+                                                               fill=self.text_primary)
 
-                # clickable transparent hotspots mapped to existing views/actions
-                self.hub_canvas.tag_bind(self._hub_scan_id, '<Button-1>', lambda _e: self.run_scan())
-                self.hub_canvas.tag_bind(self._hub_reports_id, '<Button-1>', lambda _e: self.show_view('reports'))
-                self.hub_canvas.tag_bind(self._hub_encrypt_id, '<Button-1>', lambda _e: self.show_view('encrypt'))
-                self.hub_canvas.tag_bind(self._hub_decrypt_id, '<Button-1>', lambda _e: self.show_view('decrypt'))
+            # clickable transparent hotspots mapped to existing views/actions
+            self.hub_canvas.tag_bind(self._hub_scan_id, '<Button-1>', lambda _e: self.run_scan())
+            self.hub_canvas.tag_bind(self._hub_reports_id, '<Button-1>', lambda _e: self.show_view('reports'))
+            self.hub_canvas.tag_bind(self._hub_encrypt_id, '<Button-1>', lambda _e: self.show_view('encrypt'))
+            self.hub_canvas.tag_bind(self._hub_decrypt_id, '<Button-1>', lambda _e: self.show_view('decrypt'))
             
             # Status bar
             status_bar = tk.Frame(main, bg=self.bg_panel, height=35)
