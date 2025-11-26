@@ -3,7 +3,7 @@
 
 [Setup]
 AppName=Ragnarok
-AppVersion=0.0.5
+AppVersion=0.0.12
 DefaultDirName={pf}\Ragnarok
 DefaultGroupName=Ragnarok
 OutputBaseFilename=RagnarokInstaller
@@ -25,9 +25,16 @@ Source: "..\backend\scr\decrypter.py"; DestDir: "{app}\backend\scr"; Flags: igno
 Source: "..\backend\scr\encrypter_config.py"; DestDir: "{app}\backend\scr"; Flags: ignoreversion
 Source: "..\backend\scr\encrypter_settings.py"; DestDir: "{app}\backend\scr"; Flags: ignoreversion
 Source: "..\backend\scr\encrypter_stats.py"; DestDir: "{app}\backend\scr"; Flags: ignoreversion
-Source: "..\backend\scr\encrypter"; DestDir: "{app}\backend\scr"; Flags: ignoreversion recursesubdirs
-Source: "..\backend\scr\decrypter_cli"; DestDir: "{app}\backend\scr"; Flags: ignoreversion recursesubdirs
-Source: "..\backend\scr\lettkrypt_cli.py"; DestDir: "{app}\backend\scr"; Flags: ignoreversion
+Source: "..\backend\scr\licensing.py"; DestDir: "{app}\backend\scr"; Flags: ignoreversion
+Source: "..\backend\scr\quarantine_encrypt.py"; DestDir: "{app}\backend\scr"; Flags: ignoreversion
+Source: "..\backend\scr\scheduler_worker.py"; DestDir: "{app}\backend\scr"; Flags: ignoreversion
+Source: "..\backend\scr\scheduler.py"; DestDir: "{app}\backend\scr"; Flags: ignoreversion
+Source: "..\backend\scr\signatures_updater.py"; DestDir: "{app}\backend\scr"; Flags: ignoreversion
+Source: "..\backend\scr\signatures_autoupdater.py"; DestDir: "{app}\backend\scr"; Flags: ignoreversion
+Source: "..\backend\scr\pathmanager.py"; DestDir: "{app}\backend\scr"; Flags: ignoreversion
+Source: "..\backend\scr\config_path.py"; DestDir: "{app}\backend\scr"; Flags: ignoreversion
+Source: "..\backend\scr\signatures.json"; DestDir: "{app}\backend\scr"; Flags: ignoreversion
+Source: "..\backend\scr\gui.py"; DestDir: "{app}\backend\scr"; Flags: ignoreversion
 
 ; Frontend
 Source: "..\frontend\*"; DestDir: "{app}\frontend"; Flags: ignoreversion recursesubdirs createallsubdirs
