@@ -17,13 +17,28 @@ def load_source(path: Path):
             return data['signatures']
         if isinstance(data, list):
             return data
+        # unsupported JSON shape -> treat as empty list
+        return []
     except Exception:
         # fallback: treat as newline-separated
         return [line.strip() for line in text.splitlines() if line.strip()]
 
 
 def save_signatures(sigs):
-    payload = {'signatures': sigs}
+    # Deduplicate and do basic schema checks
+    clean = []
+    seen = set()
+    for s in sigs:
+        if not isinstance(s, (str, dict)):
+            continue
+        key = json.dumps(s, sort_keys=True) if isinstance(s, dict) else s
+        if key in seen:
+            continue
+        seen.add(key)
+        clean.append(s)
+    if len(clean) > 100000:
+        raise ValueError('Refusing to write >100000 signatures')
+    payload = {'signatures': clean}
     SIG_FILE.write_text(json.dumps(payload, indent=2), encoding='utf-8')
 
 
@@ -35,12 +50,14 @@ def main():
 
     src = Path(args.source)
     new = load_source(src)
+    if new is None:
+        new = []
     if args.merge and SIG_FILE.exists():
         try:
             old = json.loads(SIG_FILE.read_text(encoding='utf-8')).get('signatures', [])
         except Exception:
             old = []
-        combined = list(dict.fromkeys(old + new))
+        combined = list(dict.fromkeys(list(old) + list(new)))
         save_signatures(combined)
         print(f"Merged {len(new)} signatures, total now {len(combined)}")
     else:
