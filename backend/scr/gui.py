@@ -22,7 +22,7 @@ except Exception:
     HAVE_TK = False
 
 try:
-    from PIL import Image, ImageTk, ImageDraw
+    from PIL import Image, ImageTk, ImageDraw, ImageFilter, ImageFont
     HAVE_PIL = True
 except Exception:
     HAVE_PIL = False
@@ -114,45 +114,56 @@ if HAVE_TK:
                 self.deiconify()
                 return
 
-            # Compose splash image 800x600 with rounded edges and overlay text
-            W, H = 800, 600
+            # Compose splash image with rounded edges, glow, and modern layout
+            # Smaller footprint for a sleeker feel
+            W, H = 680, 420
             img = Image.open(str(BG_IMAGE)).convert('RGBA').resize((W, H), Image.Resampling.LANCZOS)
             # Dark overlay for readability
-            overlay = Image.new('RGBA', (W, H), (0, 0, 0, 160))
+            overlay = Image.new('RGBA', (W, H), (0, 0, 0, 140))
             img = Image.alpha_composite(img, overlay)
 
             # Rounded mask
-            radius = 36
+            radius = 28
             mask = Image.new('L', (W, H), 0)
             d = ImageDraw.Draw(mask)
             d.rounded_rectangle([(0, 0), (W, H)], radius=radius, fill=255)
             img.putalpha(mask)
 
+            # Inner neon glow along the border for futuristic feel
+            glow = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+            gd = ImageDraw.Draw(glow)
+            for inset, alpha in ((2, 90), (5, 60), (8, 30)):
+                gd.rounded_rectangle([(inset, inset), (W - inset, H - inset)],
+                                     radius=max(12, radius - inset),
+                                     outline=(94, 167, 255, alpha), width=2)
+            glow = glow.filter(ImageFilter.GaussianBlur(radius=6))
+            img = Image.alpha_composite(img, glow)
+
             # Text overlay: title, version/creator, disclaimer
             draw = ImageDraw.Draw(img)
+            # Fonts (fallback if missing)
             try:
-                # Use default fonts; PIL ImageFont truetype is optional
-                from PIL import ImageFont
-                title_font = ImageFont.truetype("arial.ttf", 36)
-                sub_font = ImageFont.truetype("arial.ttf", 18)
+                title_font = ImageFont.truetype("arial.ttf", 30)
+                sub_font = ImageFont.truetype("arial.ttf", 16)
+                tiny_font = ImageFont.truetype("arial.ttf", 13)
             except Exception:
-                title_font = None
-                sub_font = None
+                title_font = sub_font = tiny_font = None
+
             title = "⚡ RAGNAROK SCANNER"
             creator = "Version: v1 • Creator: CptSyphilis"
             disclaimer = (
-                "Warning: Encryption can permanently alter files.\n"
-                "Ensure backups and verify sources before proceeding."
+                "Warning: Encryption can permanently alter files. Ensure backups before proceeding."
             )
-            # Draw centered title and text at bottom
+
             def _draw_text_center(y, text, font, fill=(230, 237, 243, 255)):
-                # Approximate centering without font metrics
                 x = W // 2
                 draw.text((x, y), text, font=font, fill=fill, anchor='mm')
 
-            _draw_text_center(H - 180, title, title_font)
-            _draw_text_center(H - 130, creator, sub_font, fill=(136, 146, 156, 255))
-            _draw_text_center(H - 70, disclaimer, sub_font, fill=(248, 81, 73, 255))
+            # Title block a bit higher, disclaimer pinned near bottom for better composition
+            _draw_text_center(H - 300, title, title_font)
+            _draw_text_center(H - 268, creator, sub_font, fill=(136, 146, 156, 255))
+            # Bottom disclaimer
+            _draw_text_center(H - 22, disclaimer, tiny_font, fill=(248, 81, 73, 220))
 
             splash_img = ImageTk.PhotoImage(img)
 
@@ -160,6 +171,10 @@ if HAVE_TK:
             splash = tk.Toplevel(self)
             splash.overrideredirect(True)
             splash.config(bg=self.bg_dark)
+            try:
+                splash.attributes('-topmost', True)
+            except Exception:
+                pass
             # Center on screen
             sw = splash.winfo_screenwidth()
             sh = splash.winfo_screenheight()
@@ -171,8 +186,27 @@ if HAVE_TK:
             lbl.image = splash_img  # keep reference
             lbl.pack(fill='both', expand=True)
 
-            # Dismiss on click or after timeout
-            def _dismiss(*_):
+            # Animated fade-in / fade-out then dismiss
+            def _fade(to_alpha=1.0, step=0.08, on_done=None):
+                try:
+                    current = splash.attributes('-alpha') if 'alpha' in splash.attributes() else 1.0
+                except Exception:
+                    current = None
+                if current is None:
+                    if on_done:
+                        on_done()
+                    return
+                if abs(current - to_alpha) < 0.02:
+                    splash.attributes('-alpha', to_alpha)
+                    if on_done:
+                        on_done()
+                    return
+                nxt = current + step if to_alpha > current else current - step
+                nxt = max(0.0, min(1.0, nxt))
+                splash.attributes('-alpha', nxt)
+                splash.after(30, lambda: _fade(to_alpha, step, on_done))
+
+            def _finalize():
                 try:
                     splash.destroy()
                 except Exception:
@@ -183,8 +217,18 @@ if HAVE_TK:
                 self.bind('<Configure>', self.on_resize)
                 self.deiconify()
 
+            def _dismiss(*_):
+                _fade(0.0, on_done=_finalize)
+
+            # Start fully transparent, fade in, then auto-fade-out
+            try:
+                splash.attributes('-alpha', 0.0)
+                _fade(1.0)
+            except Exception:
+                pass
+
             lbl.bind('<Button-1>', _dismiss)
-            splash.after(5000, _dismiss)
+            splash.after(4200, _dismiss)
 
         def create_widgets(self):
             # Left sidebar
