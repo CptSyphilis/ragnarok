@@ -57,7 +57,14 @@ def main():
             old = json.loads(SIG_FILE.read_text(encoding='utf-8')).get('signatures', [])
         except Exception:
             old = []
-        combined = list(dict.fromkeys(list(old) + list(new)))
+        # Dedup: convert dicts to JSON strings for hashing, then rebuild
+        seen = set()
+        combined = []
+        for sig in old + new:
+            key = json.dumps(sig, sort_keys=True) if isinstance(sig, dict) else sig
+            if key not in seen:
+                seen.add(key)
+                combined.append(sig)
         save_signatures(combined)
         print(f"Merged {len(new)} signatures, total now {len(combined)}")
     else:
