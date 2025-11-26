@@ -26,13 +26,15 @@ jobs:
 
       - name: Detect changes
         id: gitdiff
+        # Force Bash so the 'if ...; then' syntax is valid on windows runners
+        shell: bash
         run: |
           git config core.autocrlf true
           git status --porcelain
           if git diff --quiet && git diff --cached --quiet; then
-            echo "changed=false" >> $env:GITHUB_OUTPUT
+            echo "changed=false" >> $GITHUB_OUTPUT
           else
-            echo "changed=true" >> $env:GITHUB_OUTPUT
+            echo "changed=true" >> $GITHUB_OUTPUT
           fi
 
       - name: Commit and push (push events)
