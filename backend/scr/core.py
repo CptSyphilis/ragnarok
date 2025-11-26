@@ -27,9 +27,9 @@ DEBUG = False
 DEFAULT_SIG_FILE = Path(__file__).with_name(SIGNATURES_FILENAME)
 LOG_DIR = Path(__file__).with_name(LOG_DIRNAME)
 try:
-    from .pathmanager import LOGS_DIR, SECURE_DIR
+    from .pathmanager import LOGS_DIR, SECURE_DIR, BACKUPS_DIR, RESTORE_DIR
 except ImportError:
-    from pathmanager import LOGS_DIR, SECURE_DIR
+    from pathmanager import LOGS_DIR, SECURE_DIR, BACKUPS_DIR, RESTORE_DIR
 
 # Prefer the centralized `LOGS_DIR` from pathmanager when available
 # (keeps log storage consistent across modules). Override the local
@@ -119,15 +119,30 @@ def load_signatures(path=None):
     return compiled
 
 
-def scan_path(root, signatures, max_size=5 * 1024 * 1024):
+def scan_path(root, signatures, max_size=5 * 1024 * 1024, follow_symlinks: bool = False):
     matches = []
     root = Path(root)
     if DEBUG:
         print(f"[DEBUG] Starting scan of {root} with max_size={max_size} and {len(signatures)} signatures")
     # build candidate file list respecting max_size to provide progress total
     candidates = []
+    # Exclude internal app directories
+    excluded_dirs = {SECURE_DIR.resolve(), LOGS_DIR.resolve(), BACKUPS_DIR.resolve(), RESTORE_DIR.resolve()}
     for p in root.rglob('*'):
         if p.is_file():
+            # skip symlinks unless explicitly allowed
+            try:
+                if p.is_symlink() and not follow_symlinks:
+                    continue
+            except Exception:
+                pass
+            # skip internal directories
+            try:
+                parent_res = p.parent.resolve()
+                if any(str(parent_res).startswith(str(ed)) for ed in excluded_dirs):
+                    continue
+            except Exception:
+                pass
             try:
                 if p.stat().st_size <= max_size:
                     candidates.append(p)
@@ -184,14 +199,27 @@ def scan_path(root, signatures, max_size=5 * 1024 * 1024):
     return matches
 
 
-def write_report(matches, out_dir=None):
+def write_report(matches, out_dir=None, anonymize: bool = False):
     out_dir = Path(out_dir) if out_dir else LOG_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
     ts = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     out_path = out_dir / f'scan_{ts}.json'
+    def _anon(path: str) -> str:
+        try:
+            import hashlib
+            return 'sha256:' + hashlib.sha256(path.encode('utf-8', errors='ignore')).hexdigest()
+        except Exception:
+            return 'sha256:'
+    sanitized = [
+        {
+            **m,
+            'file': _anon(m['file']) if anonymize else m['file']
+        }
+        for m in matches
+    ]
     report = {
         'timestamp': ts,
-        'matches': matches,
+        'matches': sanitized,
         'summary': {
             'files_found': len(matches)
         }
@@ -264,6 +292,10 @@ def main():
     scan_p.add_argument('--force-delete', action='store_true', help='Force deletion even if safe_delete is enabled in settings')
     scan_p.add_argument('--yes', '-y', action='store_true', help='Assume yes for destructive actions')
     scan_p.add_argument('--debug', action='store_true', help='Enable debug output')
+    scan_p.add_argument('--follow-symlinks', action='store_true', help='Follow symlinks during scan (off by default)')
+    scan_p.add_argument('--allow-root', action='store_true', help='Allow scanning drive root or / (dangerous)')
+    scan_p.add_argument('--allow-system', action='store_true', help='Allow scanning system directories like Windows/, System32, /proc, /sys, /dev')
+    scan_p.add_argument('--anonymize', action='store_true', help='Anonymize file paths in reports by hashing')
 
     sched_p = sub.add_parser('schedule')
     sched_p.add_argument('--cron', required=True, help='Cron-like expression for schedule (stored, not executed)')
@@ -277,6 +309,29 @@ def main():
     DEBUG = getattr(args, 'debug', False)
 
     if args.cmd == 'scan':
+        # Path safety checks
+        target = Path(args.path).resolve()
+        # Detect root paths
+        is_root = False
+        try:
+            if target == target.anchor and target.anchor != '':
+                is_root = True
+        except Exception:
+            pass
+        # Detect system dirs
+        system_dirs = []
+        if os.name == 'nt':
+            system_dirs = [Path(os.environ.get('WINDIR', 'C\\Windows')).resolve(), Path('C:/Windows/System32').resolve()]
+        else:
+            system_dirs = [Path('/proc'), Path('/sys'), Path('/dev')]
+        in_system = any(str(target).startswith(str(sd)) for sd in system_dirs)
+        if is_root and not getattr(args, 'allow_root', False):
+            print('Refusing to scan drive root without --allow-root')
+            sys.exit(2)
+        if in_system and not getattr(args, 'allow_system', False):
+            print('Refusing to scan system directories without --allow-system')
+            sys.exit(2)
+
         sigs = load_signatures(args.signatures)
         # if debugging and no signatures present, create a sample signature so a run can proceed for inspection
         if not sigs and DEBUG:
@@ -292,8 +347,8 @@ def main():
         if not sigs:
             print('No signatures found; create signatures.json next to core.py or pass --signatures', file=sys.stderr)
             sys.exit(1)
-        matches = scan_path(args.path, sigs, max_size=args.max_size)
-        out = write_report(matches)
+        matches = scan_path(args.path, sigs, max_size=args.max_size, follow_symlinks=getattr(args, 'follow_symlinks', False))
+        out = write_report(matches, anonymize=getattr(args, 'anonymize', False))
         print(f'Scan complete. Report written to: {out}')
         if args.delete and matches:
             # respect safe_delete setting
