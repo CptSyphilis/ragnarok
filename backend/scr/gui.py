@@ -70,6 +70,10 @@ if HAVE_TK:
             self.is_scanning = False
             self.loader_angle = 0
             self.loader_speed_ms = 50
+            self._hub_anim_after = None
+            self._hub_center = (0, 0)
+            self._hub_radii = (0, 0, 0)  # (outer, mid, core)
+            self._hub_items: dict[str, int] = {}
             self.bg_image = None
             self.bg_label = None
             self.progress_total = 0
@@ -364,29 +368,57 @@ if HAVE_TK:
                      font=('Consolas', 11, 'bold'), bg=self.bg_panel, fg=self.accent_red).pack(side='left')
 
             # Eye canvas in the center acting as an interactive hub
-            self.hub_canvas = tk.Canvas(hub_inner, width=320, height=320,
+            # Increased size for a more prominent, glass-dome look
+            self.hub_canvas = tk.Canvas(hub_inner, width=420, height=420,
                                         bg=self.bg_panel, highlightthickness=0)
             self.hub_canvas.pack(pady=6)
 
-            cx, cy, r_outer = 160, 160, 120
-            # outer bezel
-            self.hub_canvas.create_oval(cx - r_outer, cy - r_outer,
-                                        cx + r_outer, cy + r_outer,
-                                        fill='#05060d', outline='#1f2430', width=4)
-            # inner dark ring
-            self.hub_canvas.create_oval(cx - 90, cy - 90,
-                                        cx + 90, cy + 90,
-                                        fill='#1a0204', outline='#3a0508', width=3)
-            # glow core
-            self.hub_canvas.create_oval(cx - 60, cy - 60,
-                                        cx + 60, cy + 60,
-                                        fill='#880000', outline='#ff4b4b', width=2)
-            self.hub_canvas.create_oval(cx - 38, cy - 38,
-                                        cx + 38, cy + 38,
-                                        fill='#ff4b4b', outline='#ffd4d4', width=1)
-            self.hub_canvas.create_oval(cx - 18, cy - 26,
-                                        cx - 8, cy - 16,
-                                        fill='#ffe6e6', outline='')
+            cx, cy, r_outer = 210, 210, 170
+            r_mid = 120
+            r_core = 82
+            self._hub_center = (cx, cy)
+            self._hub_radii = (r_outer, r_mid, r_core)
+
+            # outer bezel (multi-ring gradient to simulate depth)
+            bezel_colors = ['#0a0c16', '#0d111d', '#121826', '#1a2230']
+            for i, col in enumerate(bezel_colors):
+                rr = r_outer - i*3
+                self.hub_canvas.create_oval(cx - rr, cy - rr, cx + rr, cy + rr,
+                                            outline=col, width=3)
+
+            # inner glass bowl (darker red base)
+            self._hub_items['bowl'] = self.hub_canvas.create_oval(
+                cx - r_mid, cy - r_mid, cx + r_mid, cy + r_mid,
+                fill='#130103', outline='#3a0508', width=4
+            )
+
+            # glow core (deeper red with bright center)
+            self._hub_items['core_outer'] = self.hub_canvas.create_oval(
+                cx - r_core, cy - r_core, cx + r_core, cy + r_core,
+                fill='#930606', outline='#ff4b4b', width=2
+            )
+            self._hub_items['core_inner'] = self.hub_canvas.create_oval(
+                cx - (r_core-26), cy - (r_core-26), cx + (r_core-26), cy + (r_core-26),
+                fill='#ff3f3f', outline='#ffd4d4', width=1
+            )
+
+            # specular highlight (use stipple to mimic alpha)
+            self._hub_items['highlight'] = self.hub_canvas.create_oval(
+                cx - (r_core-18), cy - (r_core+6), cx - (r_core-2), cy - (r_core-2),
+                fill='#ffffff', outline='', stipple='gray25'
+            )
+
+            # rotating scan sweep (arc)
+            self._hub_items['sweep'] = self.hub_canvas.create_arc(
+                cx - (r_mid+8), cy - (r_mid+8), cx + (r_mid+8), cy + (r_mid+8),
+                start=0, extent=60, style='arc', outline=self.accent_blue, width=4
+            )
+
+            # subtle outer glow ring
+            self._hub_items['outer_glow'] = self.hub_canvas.create_oval(
+                cx - (r_outer-4), cy - (r_outer-4), cx + (r_outer-4), cy + (r_outer-4),
+                outline=self.accent_red, width=2
+            )
 
             # Feature labels around the eye
             digital_font = ('Consolas', 10, 'bold')
@@ -413,6 +445,12 @@ if HAVE_TK:
             self.hub_canvas.tag_bind(self._hub_reports_id, '<Button-1>', lambda _e: self.show_view('reports'))
             self.hub_canvas.tag_bind(self._hub_encrypt_id, '<Button-1>', lambda _e: self.show_view('encrypt'))
             self.hub_canvas.tag_bind(self._hub_decrypt_id, '<Button-1>', lambda _e: self.show_view('decrypt'))
+
+            # kick off animation loop for lifelike feel
+            try:
+                self._start_hub_animation()
+            except Exception:
+                pass
             
             # Status bar
             status_bar = tk.Frame(main, bg=self.bg_panel, height=35)
@@ -687,21 +725,50 @@ if HAVE_TK:
                 outline=self.accent_red,
                 width=5
             )
+            self.after(200, lambda: self.hub_canvas.delete(pulse_id))
 
-            def _fade(step=0):
-                try:
-                    alpha = max(0, 255 - step * 40)
-                    if alpha <= 0:
-                        self.hub_canvas.delete(pulse_id)
-                        return
-                    self.hub_canvas.itemconfig(pulse_id, outline=self.accent_red)
-                    # Schedule next fade step
-                    self.hub_canvas.after(40, _fade, step + 1)
-                except Exception:
-                    # If the canvas is gone, just ignore
-                    pass
+        # --- Animated hub (glass dome eye) ---------------------------------
+        def _start_hub_animation(self):
+            if not hasattr(self, 'hub_canvas') or self.hub_canvas is None:
+                return
+            # Ensure items exist
+            for key in ('sweep', 'core_inner', 'outer_glow'):
+                if key not in self._hub_items:
+                    return
+            # kick the frame loop
+            self._hub_anim_frame()
 
-            _fade()
+        def _hub_anim_frame(self):
+            try:
+                cx, cy = self._hub_center
+                r_outer, _r_mid, r_core = self._hub_radii
+
+                # rotate sweep
+                self.loader_angle = (self.loader_angle + 4) % 360
+                self.hub_canvas.itemconfig(self._hub_items['sweep'], start=self.loader_angle)
+
+                # breathing core (subtle pulsing)
+                import math
+                phase = math.sin(math.radians(self.loader_angle))
+                delta = int(4 * phase)
+                rc = r_core - 26  # base inner core radius used during creation
+                self.hub_canvas.coords(
+                    self._hub_items['core_inner'],
+                    cx - (rc + delta), cy - (rc + delta),
+                    cx + (rc + delta), cy + (rc + delta)
+                )
+
+                # outer glow intensity oscillation
+                glow_w = 2 + int(1 + 1.5 * (1 + phase))
+                self.hub_canvas.itemconfig(self._hub_items['outer_glow'], width=glow_w)
+
+            except Exception:
+                # stop animation on any error
+                self._hub_anim_after = None
+                return
+
+            # schedule next frame
+            self._hub_anim_after = self.after(self.loader_speed_ms, self._hub_anim_frame)
 
         # Legacy log interactions (no-op now that the text console is gone)
         def open_log_report(self):
