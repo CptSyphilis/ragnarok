@@ -143,23 +143,29 @@ python3 backend/scr/signatures_autoupdater.py https://example.com/sigs.json
 
 ## Quick Start Guide
 
-### For Windows Users
+### For Windows Users (Installer)
 
 1. **Download and Install**
    - Download the installer from the releases page
    - Run `RagnarokInstaller.exe` and follow the installation wizard
    - Launch Ragnarok from the Start Menu or desktop shortcut
 
-2. **First Scan**
+2. **First Launch**
+   - The GUI launches automatically when you run the shortcut
+   - Accept the EULA/responsible use consent on first run
    - Click "Browse" to select a folder to scan
-   - Click "Scan" to start the malware detection
-   - Review the scan report in the Reports tab
+
+3. **First Scan**
+   - Click "Scan" to start malware detection
+   - Review the scan report in the Results pane
    - Quarantine or delete suspicious files as needed
 
-3. **Update Signatures**
+4. **Update Signatures**
    - Click "Settings" → "Update Signatures"
    - Signatures are automatically downloaded from the latest database
    - Manual updates are also supported via local files
+
+📘 **Post-Install Guide**: See `QUICK_START.md` in your installation directory for detailed instructions, licensing, troubleshooting, and CLI usage.
 
 ### Command-Line Quick Start
 

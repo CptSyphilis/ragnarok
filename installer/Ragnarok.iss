@@ -47,6 +47,7 @@ Source: "..\assets\LettKrypt_icon256.ico"; DestDir: "{app}\assets"; Flags: ignor
 ; Documentation
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "INSTALLER_README.md"; DestDir: "{app}"; DestName: "QUICK_START.md"; Flags: ignoreversion
 
 ; Launcher
 Source: "ragnarok.cmd"; DestDir: "{app}"; Flags: ignoreversion
