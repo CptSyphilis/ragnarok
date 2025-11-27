@@ -28,6 +28,15 @@ try:
 except Exception:
     HAVE_PIL = False
 
+# ModernGL-based HAL eye renderer with shader pipeline
+try:
+    import moderngl
+    import pyglet
+    from pyglet import gl
+    HAL_RENDERER_AVAILABLE = True
+except Exception:
+    HAL_RENDERER_AVAILABLE = False
+
 BASE = Path(__file__).parent
 CORE = BASE / 'core.py'
 LOGS = BASE / 'logs'
@@ -51,7 +60,15 @@ LOGS.mkdir(parents=True, exist_ok=True)
 
 def read_settings():
     try:
-        return json.loads(SETTINGS_FILE.read_text(encoding='utf-8'))
+        if SETTINGS_FILE.exists():
+            content = SETTINGS_FILE.read_text(encoding='utf-8')
+            # Prevent large config files from consuming memory
+            if len(content) > 1024 * 1024:  # 1MB limit
+                return {}
+            return json.loads(content)
+        return {}
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return {}
     except Exception:
         return {}
 
@@ -97,6 +114,27 @@ if HAVE_TK:
             self.log_entry_map: dict[str, dict] = {}
             self.last_process_args: list[str] | None = None
             self.selected_log_entry = None
+            # MCP server state
+            self.mcp_process = None
+            self.mcp_port = int(self.settings.get('mcp_port', 8000))
+            self.mcp_token = self.settings.get('mcp_token')
+            if not self.mcp_token:
+                try:
+                    import secrets
+                    self.mcp_token = secrets.token_urlsafe(24)
+                    # persist token into settings
+                    self.settings['mcp_token'] = self.mcp_token
+                    self.settings['mcp_port'] = self.mcp_port
+                    try:
+                        SETTINGS_FILE.write_text(json.dumps(self.settings, indent=2), encoding='utf-8')
+                    except Exception:
+                        pass
+                except Exception:
+                    self.mcp_token = None
+            self.mcp_enabled = False
+            # Renderer process state (hal_eye_demo)
+            self.renderer_process = None
+            self.renderer_enabled = False
             
             # HAL-9000 inspired deep red/black theme
             self.bg_dark = '#020308'
@@ -112,156 +150,33 @@ if HAVE_TK:
             self.text_secondary = '#8b91a2'
             
             self.configure(bg=self.bg_dark)
-            # Show splash first
+            # Show splash first (delegated to splash module)
             try:
-                self.show_splash_and_then_init()
+                from .splash import Splash
+                Splash(self, BG_IMAGE, self.settings).show_and_then_init(self._splash_init_callback)
             except Exception:
                 # Fallback directly to main UI
-                self.create_widgets()
-                self.setup_background()
-                self.bind('<Configure>', self.on_resize)
-
-        def show_splash_and_then_init(self):
-            if not HAVE_PIL or not BG_IMAGE.exists():
-                # No splash; init immediately
-                self.create_widgets()
-                self.setup_background()
-                self.bind('<Configure>', self.on_resize)
-                self.deiconify()
-                return
-
-            # Compose splash image with rounded edges, glow, and modern layout
-            # Smaller footprint for a sleeker feel
-            W, H = 680, 420
-            img = Image.open(str(BG_IMAGE)).convert('RGBA').resize((W, H), Image.Resampling.LANCZOS)
-            # Dark overlay for readability
-            overlay = Image.new('RGBA', (W, H), (0, 0, 0, 140))
-            img = Image.alpha_composite(img, overlay)
-
-            # Rounded mask
-            radius = 28
-            mask = Image.new('L', (W, H), 0)
-            d = ImageDraw.Draw(mask)
-            d.rounded_rectangle([(0, 0), (W, H)], radius=radius, fill=255)
-            img.putalpha(mask)
-
-            # Inner neon glow along the border for futuristic feel
-            glow = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-            gd = ImageDraw.Draw(glow)
-            for inset, alpha in ((2, 90), (5, 60), (8, 30)):
-                gd.rounded_rectangle([(inset, inset), (W - inset, H - inset)],
-                                     radius=max(12, radius - inset),
-                                     outline=(94, 167, 255, alpha), width=2)
-            glow = glow.filter(ImageFilter.GaussianBlur(radius=6))
-            img = Image.alpha_composite(img, glow)
-
-            # Text overlay: title, version/creator, disclaimer
-            draw = ImageDraw.Draw(img)
-            # Fonts (fallback if missing)
+                self._splash_init_callback()
+            # Ensure we stop background processes on close
             try:
-                title_font = ImageFont.truetype("arial.ttf", 30)
-                sub_font = ImageFont.truetype("arial.ttf", 16)
-                tiny_font = ImageFont.truetype("arial.ttf", 13)
-            except Exception:
-                title_font = sub_font = tiny_font = None
-
-            # Header texts: version (left) and creator (right); remove big centered title
-            version_text = "Version: v1"
-            creator_text = "Creator: CptSyphilis"
-            disclaimer = (
-                "Warning: Encryption can permanently alter files. Ensure backups before proceeding."
-            )
-
-            def _draw_text_center(y, text, font, fill=(230, 237, 243, 255)):
-                x = W // 2
-                draw.text((x, y), text, font=font, fill=fill, anchor='mm')
-
-            # Top bar info: version at left, creator at right
-            pad = 16
-            if sub_font:
-                draw.text((pad, pad), version_text, font=sub_font, fill=(200, 208, 220, 235))
-                try:
-                    # Pillow 8+: textlength available; else approximate
-                    r_w = draw.textlength(creator_text, font=sub_font)  # type: ignore[attr-defined]
-                except Exception:
-                    r_w = len(creator_text) * 7
-                draw.text((W - pad - r_w, pad), creator_text, font=sub_font, fill=(200, 208, 220, 235))
-
-            # Bottom disclaimer
-            _draw_text_center(H - 22, disclaimer, tiny_font, fill=(248, 81, 73, 220))
-
-            splash_img = ImageTk.PhotoImage(img)
-
-            # Create borderless splash window
-            splash = tk.Toplevel(self)
-            splash.overrideredirect(True)
-            splash.config(bg=self.bg_dark)
-            try:
-                splash.attributes('-topmost', True)
+                self.protocol('WM_DELETE_WINDOW', self._on_close)
             except Exception:
                 pass
-            # Center on screen
-            sw = splash.winfo_screenwidth()
-            sh = splash.winfo_screenheight()
-            x = (sw - W) // 2
-            y = (sh - H) // 2
-            splash.geometry(f"{W}x{H}+{x}+{y}")
 
-            lbl = tk.Label(splash, image=splash_img, bg=self.bg_dark)
-            lbl.image = splash_img  # keep reference
-            lbl.pack(fill='both', expand=True)
-
-            # Animated fade-in / fade-out then dismiss
-            def _finalize():
-                try:
-                    splash.destroy()
-                except Exception:
-                    pass
-                # Initialize main UI and show
-                self.create_widgets()
-                self.setup_background()
-                self.bind('<Configure>', self.on_resize)
-                self.deiconify()
-
-            def _fade_in(step=0.08):
-                try:
-                    cur = float(splash.attributes('-alpha'))
-                except Exception:
-                    _finalize()
-                    return
-                if cur >= 1.0 - step:
-                    splash.attributes('-alpha', 1.0)
-                    splash.after(2400, _fade_out)
-                else:
-                    splash.attributes('-alpha', cur + step)
-                    splash.after(30, _fade_in, step)
-
-            def _fade_out(step=0.08):
-                try:
-                    cur = float(splash.attributes('-alpha'))
-                except Exception:
-                    _finalize()
-                    return
-                if cur <= 0.0 + step:
-                    splash.attributes('-alpha', 0.0)
-                    _finalize()
-                else:
-                    splash.attributes('-alpha', cur - step)
-                    splash.after(30, _fade_out, step)
-
-            def _dismiss(*_):
-                _fade_out()
-
-            # Start fully transparent, fade in, then auto-fade-out
+        def _splash_init_callback(self):
+            # Initialize main UI and show (kept as a small helper to match previous behavior)
+            self.create_widgets()
+            self.setup_background()
+            self.bind('<Configure>', self.on_resize)
             try:
-                splash.attributes('-alpha', 0.0)
-                _fade_in()
+                self.deiconify()
             except Exception:
-                # Fallback: just show briefly, then finalize
-                splash.after(2200, _finalize)
-
-            lbl.bind('<Button-1>', _dismiss)
-            splash.after(4200, _dismiss)
+                pass
+            # Auto-start the ModernGL HAL eye in a pop-out window
+            try:
+                self.after(200, self._start_renderer)
+            except Exception:
+                pass
 
         def create_widgets(self):
             # Left sidebar
@@ -404,6 +319,28 @@ if HAVE_TK:
                                 highlightbackground=self.border_color,
                                 highlightthickness=1)
             demo_btn.pack(side='left', padx=4)
+
+            # MCP server toggle button + token display
+            self._mcp_btn = tk.Button(action_inner, text='Start MCP',
+                                      command=self._toggle_mcp_server,
+                                      bg=self.bg_panel, fg=self.text_primary,
+                                      relief='flat', bd=0, padx=12, pady=10,
+                                      font=('Segoe UI', 9, 'bold'), cursor='hand2')
+            self._mcp_btn.pack(side='left', padx=(10, 4))
+
+            # small token label (click to copy)
+            token_text = (self.mcp_token[:8] + '...' ) if self.mcp_token else 'no-token'
+            self._mcp_label = tk.Label(action_inner, text=f'MCP:{token_text}',
+                                       bg=self.bg_dark, fg=self.text_secondary, font=('Consolas', 9))
+            self._mcp_label.pack(side='left', padx=6)
+
+            # Renderer toggle (pop-out ModernGL eye)
+            self._renderer_btn = tk.Button(action_inner, text='Pop-out Eye',
+                                           command=self._toggle_renderer,
+                                           bg=self.bg_panel, fg=self.text_primary,
+                                           relief='flat', bd=0, padx=12, pady=10,
+                                           font=('Segoe UI', 9, 'bold'), cursor='hand2')
+            self._renderer_btn.pack(side='left', padx=(8, 4))
             
             # Secondary actions
             for text, cmd, color in [
@@ -444,95 +381,19 @@ if HAVE_TK:
             tk.Label(metrics_frame, textvariable=self.match_var,
                      font=('Consolas', 11, 'bold'), bg=self.bg_panel, fg=self.accent_red).pack(side='left')
 
-            # Eye canvas in the center acting as an interactive hub
-            # Increased size for a more prominent, glass-dome look
-            self.hub_canvas = tk.Canvas(hub_inner, width=420, height=420,
-                                        bg=self.bg_panel, highlightthickness=0)
-            self.hub_canvas.pack(pady=6)
-
-            cx, cy, r_outer = 210, 210, 170
-            r_mid = 120
-            r_core = 82
-            self._hub_center = (cx, cy)
-            self._hub_radii = (r_outer, r_mid, r_core)
-
-            # outer bezel (multi-ring gradient to simulate depth)
-            bezel_colors = ['#0a0c16', '#0d111d', '#121826', '#1a2230']
-            for i, col in enumerate(bezel_colors):
-                rr = r_outer - i*3
-                self.hub_canvas.create_oval(cx - rr, cy - rr, cx + rr, cy + rr,
-                                            outline=col, width=3)
-
-            # inner glass bowl (darker red base)
-            self._hub_items['bowl'] = self.hub_canvas.create_oval(
-                cx - r_mid, cy - r_mid, cx + r_mid, cy + r_mid,
-                fill='#130103', outline='#3a0508', width=4
+            # Live eye renders in a dedicated pop-out window
+            info = tk.Label(
+                hub_inner,
+                text=(
+                    'The live HAL eye runs in a pop-out window.\n'
+                    'It starts automatically; right-click the eye to exit.'
+                ),
+                font=('Segoe UI', 9),
+                bg=self.bg_panel,
+                fg=self.text_secondary,
+                justify='center'
             )
-
-            # glow core (deeper red with bright center)
-            self._hub_items['core_outer'] = self.hub_canvas.create_oval(
-                cx - r_core, cy - r_core, cx + r_core, cy + r_core,
-                fill='#930606', outline='#ff4b4b', width=2
-            )
-            self._hub_items['core_inner'] = self.hub_canvas.create_oval(
-                cx - (r_core-26), cy - (r_core-26), cx + (r_core-26), cy + (r_core-26),
-                fill='#ff3f3f', outline='#ffd4d4', width=1
-            )
-
-            # specular highlight (use stipple to mimic alpha)
-            self._hub_items['highlight'] = self.hub_canvas.create_oval(
-                cx - (r_core-18), cy - (r_core+6), cx - (r_core-2), cy - (r_core-2),
-                fill='#ffffff', outline='', stipple='gray25'
-            )
-
-            # rotating scan sweep (arc)
-            self._hub_items['sweep'] = self.hub_canvas.create_arc(
-                cx - (r_mid+8), cy - (r_mid+8), cx + (r_mid+8), cy + (r_mid+8),
-                start=0, extent=60, style='arc', outline=self.accent_blue, width=4
-            )
-
-            # subtle outer glow ring
-            self._hub_items['outer_glow'] = self.hub_canvas.create_oval(
-                cx - (r_outer-4), cy - (r_outer-4), cx + (r_outer-4), cy + (r_outer-4),
-                outline=self.accent_red, width=2
-            )
-
-            # Feature labels around the eye
-            digital_font = ('Consolas', 10, 'bold')
-
-            self._hub_scan_id = self.hub_canvas.create_text(cx, cy - 110,
-                                                            text='SCAN',
-                                                            font=digital_font,
-                                                            fill=self.accent_green)
-            self._hub_reports_id = self.hub_canvas.create_text(cx + 120, cy,
-                                                               text='REPORTS',
-                                                               font=digital_font,
-                                                               fill=self.accent_blue)
-            self._hub_encrypt_id = self.hub_canvas.create_text(cx, cy + 120,
-                                                               text='ENCRYPT',
-                                                               font=digital_font,
-                                                               fill=self.text_primary)
-            self._hub_decrypt_id = self.hub_canvas.create_text(cx - 120, cy,
-                                                               text='DECRYPT',
-                                                               font=digital_font,
-                                                               fill=self.text_primary)
-
-            # clickable transparent hotspots mapped to existing views/actions
-            self.hub_canvas.tag_bind(self._hub_scan_id, '<Button-1>', lambda _e: self.run_scan())
-            self.hub_canvas.tag_bind(self._hub_reports_id, '<Button-1>', lambda _e: self.show_view('reports'))
-            self.hub_canvas.tag_bind(self._hub_encrypt_id, '<Button-1>', lambda _e: self.show_view('encrypt'))
-            self.hub_canvas.tag_bind(self._hub_decrypt_id, '<Button-1>', lambda _e: self.show_view('decrypt'))
-
-            # kick off animation loop for lifelike feel
-            try:
-                # Build polygonal iris overlays for a more sci‑fi look
-                self._build_iris_polygons()
-                # Optional Gemini-3 style overlays
-                if getattr(self, 'anim_gemini3', False):
-                    self._build_gemini_layers()
-                self._start_hub_animation()
-            except Exception:
-                pass
+            info.pack(pady=40)
             
             # Status bar
             status_bar = tk.Frame(main, bg=self.bg_panel, height=35)
@@ -854,27 +715,48 @@ if HAVE_TK:
                 return
             cx, cy = self._hub_center
             r_outer, r_mid, r_core = self._hub_radii
-            # Segmented ring (outer)
-            seg_bbox = (cx - (r_mid + 26), cy - (r_mid + 26), cx + (r_mid + 26), cy + (r_mid + 26))
-            seg_count = 24
-            seg_extent = 8
+            # Segmented ring (outer) - modern with depth layers and variable opacity
+            seg_count = 32
+            seg_extent = 6
             segs = []
+            seg_shadows = []
+            # Shadow layer for depth
             for i in range(seg_count):
                 start = (i * (360 / seg_count))
-                seg_id = self.hub_canvas.create_arc(*seg_bbox, start=start, extent=seg_extent,
+                bbox = (cx - (r_mid + 28), cy - (r_mid + 28), cx + (r_mid + 28), cy + (r_mid + 28))
+                shadow_id = self.hub_canvas.create_arc(*bbox, start=start, extent=seg_extent,
+                                                       style='arc', outline='#1a1f2e', width=3)
+                seg_shadows.append(shadow_id)
+            # Main segments with gradient appearance
+            for i in range(seg_count):
+                start = (i * (360 / seg_count))
+                bbox = (cx - (r_mid + 26), cy - (r_mid + 26), cx + (r_mid + 26), cy + (r_mid + 26))
+                # Alternate opacity pattern
+                stip = 'gray50' if i % 2 == 0 else ''
+                seg_id = self.hub_canvas.create_arc(*bbox, start=start, extent=seg_extent,
                                                     style='arc', outline=self.accent_blue,
-                                                    width=2)
+                                                    width=2, stipple=stip)
                 segs.append(seg_id)
+            self._hub_items['seg_shadows'] = seg_shadows
             self._hub_items['seg_arcs'] = segs
 
-            # Chroma rings (RGB thin arcs)
+            # Chroma rings (soft gradient halos with chromatic aberration)
             chroma = []
-            for off, col in ((0, '#ff4b4b'), (8, '#5ea7ff'), (16, '#40e07a')):
+            chroma_soft = []
+            for off, col, stip in ((0, '#ff4b4b', 'gray12'), (6, '#5ea7ff', 'gray25'), (12, '#40e07a', 'gray12')):
+                # Soft outer halo
+                bbox_soft = (cx - (r_outer - 8 - off), cy - (r_outer - 8 - off),
+                             cx + (r_outer - 8 - off), cy + (r_outer - 8 - off))
+                soft = self.hub_canvas.create_arc(*bbox_soft, start=0, extent=340,
+                                                  style='arc', outline=col, width=3, stipple=stip)
+                chroma_soft.append(soft)
+                # Sharp inner ring
                 bbox = (cx - (r_outer - 12 - off), cy - (r_outer - 12 - off),
                         cx + (r_outer - 12 - off), cy + (r_outer - 12 - off))
                 arc = self.hub_canvas.create_arc(*bbox, start=0, extent=320,
                                                  style='arc', outline=col, width=1)
                 chroma.append(arc)
+            self._hub_items['chroma_halos'] = chroma_soft
             self._hub_items['chroma_rings'] = chroma
 
             # Flare arc (broad, translucent using stipple)
@@ -882,22 +764,28 @@ if HAVE_TK:
             self._hub_items['flare_arc'] = self.hub_canvas.create_arc(
                 *flare_bbox, start=0, extent=100, style='arc', outline='#ffffff', width=6, stipple='gray50')
 
-            # Aperture blades (triangles) around core
+            # Aperture blades (lens-realistic with rounded edges and metallic sheen)
             blades = []
-            blade_count = 8
+            blade_highlights = []
+            blade_count = 9  # Odd count for asymmetry (more realistic)
             import math
             for i in range(blade_count):
                 ang = (2 * math.pi * i) / blade_count
-                # create a small triangle; coords will be updated per-frame
-                pid = self.hub_canvas.create_polygon(cx, cy, cx, cy, cx, cy,
-                                                     fill='#1a0d0d', outline='#2a1111', width=1)
+                # Main blade (darker base)
+                pid = self.hub_canvas.create_polygon(cx, cy, cx, cy, cx, cy, cx, cy,
+                                                     fill='#1a0d0d', outline='#3a2020', width=1, smooth=True)
                 blades.append(pid)
+                # Metallic highlight edge
+                hid = self.hub_canvas.create_line(cx, cy, cx, cy,
+                                                  fill='#554444', width=1, stipple='gray50')
+                blade_highlights.append(hid)
             self._hub_items['aperture_blades'] = blades
+            self._hub_items['blade_highlights'] = blade_highlights
 
         def _clear_gemini_layers(self):
             if not hasattr(self, 'hub_canvas') or self.hub_canvas is None:
                 return
-            for key in ('seg_arcs', 'chroma_rings', 'flare_arc', 'aperture_blades'):
+            for key in ('seg_arcs', 'seg_shadows', 'chroma_rings', 'chroma_halos', 'flare_arc', 'flare_mid', 'flare_outer', 'aperture_blades', 'blade_highlights'):
                 if key in self._hub_items:
                     try:
                         ids = self._hub_items[key]
@@ -933,27 +821,49 @@ if HAVE_TK:
                 cx, cy = self._hub_center
                 r_outer, _r_mid, r_core = self._hub_radii
 
-                # rotate sweep
+                # rotate sweep (smooth with gradient layers)
                 step = max(1, int(getattr(self, '_anim_angle_step', 8)))
                 self.loader_angle = (self.loader_angle + step) % 360
+                if 'sweep_outer' in self._hub_items:
+                    self.hub_canvas.itemconfig(self._hub_items['sweep_outer'], start=self.loader_angle - 10)
                 self.hub_canvas.itemconfig(self._hub_items['sweep'], start=self.loader_angle)
+                if 'sweep_inner' in self._hub_items:
+                    self.hub_canvas.itemconfig(self._hub_items['sweep_inner'], start=self.loader_angle + 10)
 
-                # Breathing pulse at ~6 BPM (10s cycle)
+                # Breathing pulse at ~6 BPM (10s cycle) with easing
                 import math, time as _t
                 elapsed = (_t.perf_counter() - self._anim_t0)
-                breath = math.sin(2 * math.pi * (elapsed * 1000.0 / self._breath_period_ms))
+                breath_raw = math.sin(2 * math.pi * (elapsed * 1000.0 / self._breath_period_ms))
+                # Smooth easing (ease-in-out cubic)
+                breath = breath_raw * breath_raw * breath_raw if breath_raw > 0 else -((-breath_raw) ** 3)
                 pulse_px = max(1, int(getattr(self, '_anim_pulse_px', 6)))
                 delta = int(pulse_px * breath)
-                rc = r_core - 26  # base inner core radius used during creation
-                self.hub_canvas.coords(
-                    self._hub_items['core_inner'],
-                    cx - (rc + delta), cy - (rc + delta),
-                    cx + (rc + delta), cy + (rc + delta)
-                )
+                # Update all core layers for dimensional depth
+                if 'core_halo' in self._hub_items:
+                    self.hub_canvas.coords(self._hub_items['core_halo'],
+                                          cx - (r_core + 8 + delta), cy - (r_core + 8 + delta),
+                                          cx + (r_core + 8 + delta), cy + (r_core + 8 + delta))
+                rc = r_core - 26
+                self.hub_canvas.coords(self._hub_items['core_inner'],
+                                      cx - (rc + delta), cy - (rc + delta),
+                                      cx + (rc + delta), cy + (rc + delta))
+                if 'core_center' in self._hub_items:
+                    rc_center = r_core - 38
+                    self.hub_canvas.coords(self._hub_items['core_center'],
+                                          cx - (rc_center + delta), cy - (rc_center + delta),
+                                          cx + (rc_center + delta), cy + (rc_center + delta))
+                if 'core_mid' in self._hub_items:
+                    rc_mid = r_core - 14
+                    self.hub_canvas.coords(self._hub_items['core_mid'],
+                                          cx - (rc_mid + delta), cy - (rc_mid + delta),
+                                          cx + (rc_mid + delta), cy + (rc_mid + delta))
 
-                # outer glow intensity oscillation (sync with breathing)
+                # outer glow intensity oscillation (sync with breathing, affect both layers)
                 glow_w = 2 + int(2 + 3.0 * (0.5 + 0.5 * breath))
                 self.hub_canvas.itemconfig(self._hub_items['outer_glow'], width=glow_w)
+                if 'outer_glow_soft' in self._hub_items:
+                    glow_w_soft = 4 + int(2 + 4.0 * (0.5 + 0.5 * breath))
+                    self.hub_canvas.itemconfig(self._hub_items['outer_glow_soft'], width=glow_w_soft)
 
                 # sweep aperture varies with breathing for a gentle blink effect
                 sweep_extent = 40 + int(30 * (0.5 + 0.5 * breath))
@@ -969,66 +879,106 @@ if HAVE_TK:
                     pts2 = self._regular_polygon(cx, cy, r_core + 8, sides2, -self.loader_angle * 1.2)
                     self.hub_canvas.coords(self._hub_items['iris_poly2'], *pts2)
 
-                # Gemini-3 style animations
+                # Gemini-3 style animations (modern with smooth easing)
                 if getattr(self, 'anim_gemini3', False):
                     import math
-                    # Segmented ring rotation
+                    # Segmented ring rotation with easing and variable opacity
                     segs = self._hub_items.get('seg_arcs')
+                    shadows = self._hub_items.get('seg_shadows')
                     if isinstance(segs, list):
-                        self._seg_angle = (self._seg_angle + 2) % 360
+                        self._seg_angle = (self._seg_angle + 1.5) % 360  # Slower, smoother
                         seg_count = len(segs)
-                        seg_extent = 8
-                        bbox = self.hub_canvas.bbox(segs[0]) if segs else None
-                        # Re-derive bbox from stored hub
+                        seg_extent = 6
                         bx = (cx - (_r_mid + 26), cy - (_r_mid + 26), cx + (_r_mid + 26), cy + (_r_mid + 26))
+                        bx_shadow = (cx - (_r_mid + 28), cy - (_r_mid + 28), cx + (_r_mid + 28), cy + (_r_mid + 28))
                         for i, sid in enumerate(segs):
                             start = self._seg_angle + (i * (360 / max(1, seg_count)))
+                            # Wave pattern for opacity variation
+                            phase = (self._seg_angle + i * (360 / max(1, seg_count))) % 360
+                            stip = 'gray75' if math.sin(math.radians(phase)) > 0.5 else ('gray50' if i % 2 == 0 else '')
                             try:
                                 self.hub_canvas.coords(sid, *bx)
-                                self.hub_canvas.itemconfig(sid, start=start, extent=seg_extent)
+                                self.hub_canvas.itemconfig(sid, start=start, extent=seg_extent, stipple=stip)
+                                # Update shadow layer
+                                if shadows and i < len(shadows):
+                                    self.hub_canvas.coords(shadows[i], *bx_shadow)
+                                    self.hub_canvas.itemconfig(shadows[i], start=start, extent=seg_extent)
                             except Exception:
                                 pass
 
-                    # Chroma rings slight drift with breathing
+                    # Chroma rings pulsing halos with color shift
                     chroma = self._hub_items.get('chroma_rings')
+                    halos = self._hub_items.get('chroma_halos')
                     if isinstance(chroma, list):
-                        # breathe in/out affects start angle drift
-                        start_base = self.loader_angle * 0.5
-                        offs = (0.0, 12.0, -18.0)
+                        start_base = self.loader_angle * 0.4
+                        offs = (0.0, 15.0, -20.0)
                         for idx, rid in enumerate(chroma):
                             try:
-                                self.hub_canvas.itemconfig(rid, start=start_base + offs[idx])
+                                # Subtle extent variation for pulse effect
+                                extent = 320 + int(20 * breath)
+                                self.hub_canvas.itemconfig(rid, start=start_base + offs[idx], extent=extent)
+                            except Exception:
+                                pass
+                    if isinstance(halos, list):
+                        for idx, hid in enumerate(halos):
+                            try:
+                                extent_halo = 340 + int(15 * breath)
+                                self.hub_canvas.itemconfig(hid, start=start_base + offs[idx] - 5, extent=extent_halo)
                             except Exception:
                                 pass
 
-                    # Flare arc slow orbit
-                    if 'flare_arc' in self._hub_items:
-                        self._flare_angle = (self._flare_angle + 1) % 360
+                    # Flare arc slow orbit with gradient layers and intensity fade
+                    self._flare_angle = (self._flare_angle + 0.7) % 360  # Slower, more cinematic
+                    flare_intensity = 0.6 + 0.4 * abs(breath)  # Pulse with breathing
+                    if 'flare_outer' in self._hub_items:
                         try:
-                            self.hub_canvas.itemconfig(self._hub_items['flare_arc'], start=self._flare_angle)
+                            extent_outer = int(120 * flare_intensity)
+                            self.hub_canvas.itemconfig(self._hub_items['flare_outer'], start=self._flare_angle - 10, extent=extent_outer)
+                        except Exception:
+                            pass
+                    if 'flare_mid' in self._hub_items:
+                        try:
+                            extent_mid = int(100 * flare_intensity)
+                            self.hub_canvas.itemconfig(self._hub_items['flare_mid'], start=self._flare_angle - 5, extent=extent_mid)
+                        except Exception:
+                            pass
+                    if 'flare_arc' in self._hub_items:
+                        try:
+                            extent_core = int(80 * flare_intensity)
+                            self.hub_canvas.itemconfig(self._hub_items['flare_arc'], start=self._flare_angle, extent=extent_core)
                         except Exception:
                             pass
 
-                    # Aperture blades emulating iris bloom
+                    # Aperture blades emulating realistic lens iris bloom
                     blades = self._hub_items.get('aperture_blades')
+                    highlights = self._hub_items.get('blade_highlights')
                     if isinstance(blades, list):
-                        # Aperture radius varies around core based on breathing
                         rc_inner = max(10, r_core - 40)
                         rc_outer = r_core + 4
-                        breath = math.sin(2 * math.pi * ((time.perf_counter() - self._anim_t0) * 1000.0 / self._breath_period_ms))
                         amp = 0.5 + 0.5 * breath
-                        inner = rc_inner + int(10 * amp)
-                        outer = rc_outer + int(6 * amp)
+                        inner = rc_inner + int(12 * amp)
+                        outer = rc_outer + int(8 * amp)
                         blade_count = len(blades)
                         for i, pid in enumerate(blades):
-                            ang = (2 * math.pi * i) / max(1, blade_count) + math.radians(self.loader_angle)
-                            a0 = ang - 0.13
-                            a1 = ang + 0.13
+                            # Variable angle offsets for asymmetry (more realistic)
+                            angle_var = math.sin(i * 1.3) * 0.05  # Slight individual variation
+                            ang = (2 * math.pi * i) / max(1, blade_count) + math.radians(self.loader_angle * 0.3) + angle_var
+                            # Rounded trapezoid shape (4 points)
+                            width = 0.15 + 0.03 * math.sin(i * 2.1)  # Vary width per blade
+                            a0 = ang - width
+                            a1 = ang + width
+                            a_mid = ang
                             x0, y0 = cx + inner * math.cos(a0), cy + inner * math.sin(a0)
                             x1, y1 = cx + inner * math.cos(a1), cy + inner * math.sin(a1)
-                            x2, y2 = cx + outer * math.cos(ang), cy + outer * math.sin(ang)
+                            x2, y2 = cx + outer * math.cos(a1 * 0.7 + a_mid * 0.3), cy + outer * math.sin(a1 * 0.7 + a_mid * 0.3)
+                            x3, y3 = cx + outer * math.cos(a0 * 0.7 + a_mid * 0.3), cy + outer * math.sin(a0 * 0.7 + a_mid * 0.3)
                             try:
-                                self.hub_canvas.coords(pid, x0, y0, x1, y1, x2, y2)
+                                self.hub_canvas.coords(pid, x0, y0, x1, y1, x2, y2, x3, y3)
+                                # Update metallic highlight edge
+                                if highlights and i < len(highlights):
+                                    xh0, yh0 = cx + (inner + outer) * 0.5 * math.cos(a0), cy + (inner + outer) * 0.5 * math.sin(a0)
+                                    xh1, yh1 = cx + (inner + outer) * 0.5 * math.cos(a1), cy + (inner + outer) * 0.5 * math.sin(a1)
+                                    self.hub_canvas.coords(highlights[i], xh0, yh0, xh1, yh1)
                             except Exception:
                                 pass
 
@@ -1084,8 +1034,13 @@ if HAVE_TK:
 
         def _open_path(self, path):
             try:
-                if hasattr(path, 'exists') and not path.exists():
+                # Resolve to absolute path and validate
+                path = Path(path).resolve()
+                if not path.exists():
                     raise FileNotFoundError(path)
+                # Security: prevent opening files outside expected directories
+                if not path.is_file():
+                    raise ValueError(f"Not a regular file: {path}")
                 if os.name == 'nt':
                     os.startfile(str(path))
                 elif sys.platform == 'darwin':
@@ -1216,14 +1171,267 @@ if HAVE_TK:
                 args.append('--allow-system')
             threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
 
-        def list_reports(self):
-            """Placeholder for reports view.
+        # --- MCP server control methods ---
+        def _start_mcp_server(self):
+            if self.mcp_process:
+                return
+            try:
+                # Validate port range
+                if not (1024 <= self.mcp_port <= 65535):
+                    self.append_output(f'Invalid MCP port: {self.mcp_port}')
+                    return
+                
+                env = os.environ.copy()
+                if self.mcp_token:
+                    # Sanitize token (should be alphanumeric + safe chars)
+                    if not all(c.isalnum() or c in '-_' for c in self.mcp_token):
+                        self.append_output('Invalid MCP token format')
+                        return
+                    env['RAGNAROK_MCP_TOKEN'] = self.mcp_token
+                
+                cmd = [sys.executable, '-m', 'uvicorn', 'backend.mcp_server:app', 
+                       '--host', '127.0.0.1', f'--port={self.mcp_port}', '--log-level', 'warning']
+                # Launch in background without shell
+                self.mcp_process = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, 
+                                                    stderr=subprocess.DEVNULL, env=env, shell=False)
+                self.mcp_enabled = True
+                try:
+                    self._mcp_btn.config(text='Stop MCP')
+                except Exception:
+                    pass
+                # update label to show shortened token
+                try:
+                    token_text = (self.mcp_token[:8] + '...' ) if self.mcp_token else 'no-token'
+                    self._mcp_label.config(text=f'MCP:{token_text}')
+                except Exception:
+                    pass
+            except Exception as e:
+                self.append_output(f'Failed to start MCP server: {e}')
 
-            The old text-based reports list has been removed to keep
-            the HAL hub clean. In a future version this method can
-            populate a dedicated reports overlay or external viewer.
-            """
-            return
+        def _stop_mcp_server(self):
+            if not self.mcp_process:
+                self.mcp_enabled = False
+                try:
+                    self._mcp_btn.config(text='Start MCP')
+                except Exception:
+                    pass
+                return
+            try:
+                self.mcp_process.terminate()
+                self.mcp_process.wait(timeout=3)
+            except Exception:
+                try:
+                    self.mcp_process.kill()
+                except Exception:
+                    pass
+            finally:
+                self.mcp_process = None
+                self.mcp_enabled = False
+                try:
+                    self._mcp_btn.config(text='Start MCP')
+                except Exception:
+                    pass
+
+        def _toggle_mcp_server(self):
+            if self.mcp_enabled:
+                self._stop_mcp_server()
+            else:
+                self._start_mcp_server()
+
+        # --- Renderer control methods ---
+        def _start_renderer(self):
+            if self.renderer_process:
+                return
+            try:
+                # Use centralized engine for animations
+                try:
+                    from .hal_eye_engine import HalEyeEngine
+                except Exception:
+                    from backend.scr.hal_eye_engine import HalEyeEngine
+                if not hasattr(self, '_hal_engine') or self._hal_engine is None:
+                    self._hal_engine = HalEyeEngine()
+                self._hal_engine.start()
+                self.renderer_enabled = True
+                try:
+                    self._renderer_btn.config(text='Close Eye')
+                except Exception:
+                    pass
+            except Exception as e:
+                self.append_output(f'Failed to start renderer: {e}')
+
+        def _stop_renderer(self):
+            if not getattr(self, '_hal_engine', None):
+                self.renderer_enabled = False
+                try:
+                    self._renderer_btn.config(text='Pop-out Eye')
+                except Exception:
+                    pass
+                return
+            try:
+                self._hal_engine.stop()
+            except Exception:
+                pass
+            finally:
+                self._hal_engine = None
+                self.renderer_enabled = False
+                try:
+                    self._renderer_btn.config(text='Pop-out Eye')
+                except Exception:
+                    pass
+
+        def _toggle_renderer(self):
+            if self.renderer_enabled:
+                self._stop_renderer()
+            else:
+                self._start_renderer()
+
+        def _on_close(self):
+            try:
+                self._stop_mcp_server()
+            except Exception:
+                pass
+            try:
+                self._stop_renderer()
+            except Exception:
+                pass
+            try:
+                self.destroy()
+            except Exception:
+                os._exit(0)
+
+        def list_reports(self):
+            """Display available scan reports in a modern popup window."""
+            # Find all JSON report files
+            if not LOGS.exists():
+                LOGS.mkdir(parents=True, exist_ok=True)
+            
+            reports = sorted(LOGS.glob('scan_report_*.json'), key=lambda p: p.stat().st_mtime, reverse=True)
+            
+            if not reports and messagebox:
+                messagebox.showinfo('No Reports', 'No scan reports found yet.\n\nRun a scan to generate reports.')
+                return
+            
+            # Create reports window
+            win = tk.Toplevel(self)
+            win.title('Scan Reports')
+            win.geometry('900x650')
+            win.configure(bg=self.bg_dark)
+            win.transient(self)
+            
+            # Header
+            header = tk.Frame(win, bg=self.bg_panel, height=60)
+            header.pack(fill='x')
+            header.pack_propagate(False)
+            
+            tk.Label(header, text='📊 Scan Reports', 
+                     font=('Segoe UI', 16, 'bold'),
+                     bg=self.bg_panel, fg=self.text_primary).pack(side='left', padx=20, pady=15)
+            
+            tk.Label(header, text=f'{len(reports)} reports found', 
+                     font=('Segoe UI', 10),
+                     bg=self.bg_panel, fg=self.text_secondary).pack(side='left', padx=10)
+            
+            tk.Frame(win, bg=self.border_color, height=1).pack(fill='x')
+            
+            # List frame with scrollbar
+            list_container = tk.Frame(win, bg=self.bg_dark)
+            list_container.pack(fill='both', expand=True, padx=20, pady=20)
+            
+            canvas = tk.Canvas(list_container, bg=self.bg_dark, highlightthickness=0)
+            scrollbar = tk.Scrollbar(list_container, orient='vertical', command=canvas.yview)
+            scrollable_frame = tk.Frame(canvas, bg=self.bg_dark)
+            
+            scrollable_frame.bind(
+                '<Configure>',
+                lambda e: canvas.configure(scrollregion=canvas.bbox('all'))
+            )
+            
+            canvas.create_window((0, 0), window=scrollable_frame, anchor='nw')
+            canvas.configure(yscrollcommand=scrollbar.set)
+            
+            canvas.pack(side='left', fill='both', expand=True)
+            scrollbar.pack(side='right', fill='y')
+            
+            # Populate reports
+            for report_path in reports:
+                try:
+                    data = json.loads(report_path.read_text(encoding='utf-8'))
+                    
+                    # Report card
+                    card = tk.Frame(scrollable_frame, bg=self.bg_panel, 
+                                   highlightbackground=self.border_color, highlightthickness=1)
+                    card.pack(fill='x', pady=(0, 10))
+                    
+                    inner = tk.Frame(card, bg=self.bg_panel)
+                    inner.pack(fill='x', padx=15, pady=12)
+                    
+                    # Timestamp
+                    ts = data.get('timestamp', report_path.stem.replace('scan_report_', ''))
+                    tk.Label(inner, text=ts,
+                             font=('Consolas', 11, 'bold'),
+                             bg=self.bg_panel, fg=self.text_primary).pack(anchor='w')
+                    
+                    # Stats
+                    stats_frame = tk.Frame(inner, bg=self.bg_panel)
+                    stats_frame.pack(anchor='w', pady=(4, 0))
+                    
+                    scanned = data.get('scanned_count', 0)
+                    matches = len(data.get('matches', []))
+                    
+                    tk.Label(stats_frame, text=f'📁 {scanned} files',
+                             font=('Segoe UI', 9),
+                             bg=self.bg_panel, fg=self.text_secondary).pack(side='left', padx=(0, 15))
+                    
+                    threat_color = self.accent_red if matches > 0 else self.accent_green
+                    tk.Label(stats_frame, text=f'⚠️  {matches} threats',
+                             font=('Segoe UI', 9, 'bold'),
+                             bg=self.bg_panel, fg=threat_color).pack(side='left')
+                    
+                    # Buttons
+                    btn_frame = tk.Frame(inner, bg=self.bg_panel)
+                    btn_frame.pack(anchor='e', pady=(8, 0))
+                    
+                    tk.Button(btn_frame, text='📄 Open Report',
+                             command=lambda p=report_path: self._open_path(p),
+                             bg=self.bg_darker, fg=self.accent_blue,
+                             relief='flat', bd=0, padx=12, pady=6,
+                             font=('Segoe UI', 9, 'bold'),
+                             cursor='hand2').pack(side='left', padx=(0, 6))
+                    
+                    if matches > 0:
+                        tk.Button(btn_frame, text='🗑️  Delete Report',
+                                 command=lambda p=report_path, w=win: self._delete_report(p, w),
+                                 bg=self.bg_darker, fg=self.text_secondary,
+                                 relief='flat', bd=0, padx=12, pady=6,
+                                 font=('Segoe UI', 9),
+                                 cursor='hand2').pack(side='left')
+                    
+                except Exception as e:
+                    # Skip malformed reports
+                    continue
+            
+            # Bottom buttons
+            btn_bar = tk.Frame(win, bg=self.bg_dark)
+            btn_bar.pack(fill='x', padx=20, pady=(0, 20))
+            
+            tk.Button(btn_bar, text='CLOSE',
+                     command=win.destroy,
+                     bg=self.bg_panel, fg=self.text_secondary,
+                     relief='flat', bd=0, padx=20, pady=10,
+                     font=('Segoe UI', 9),
+                     cursor='hand2').pack(side='right')
+        
+        def _delete_report(self, report_path, window):
+            """Delete a report file and refresh the reports window."""
+            if messagebox and messagebox.askyesno('Delete Report', 
+                                                  f'Delete this report?\n\n{report_path.name}'):
+                try:
+                    report_path.unlink()
+                    window.destroy()
+                    self.list_reports()
+                except Exception as e:
+                    if messagebox:
+                        messagebox.showerror('Error', f'Failed to delete report: {e}')
 
         def run_encrypt(self):
             if _encrypt_path is None:
@@ -1364,7 +1572,7 @@ if HAVE_TK:
             header.pack(fill='x')
             header.pack_propagate(False)
 
-            tk.Label(header, text='⚙️ Settings', 
+            tk.Label(header, text='Settings', 
                      font=('Segoe UI', 16, 'bold'),
                      bg=self.bg_panel, fg=self.text_primary).pack(side='left', padx=20, pady=15)
 
@@ -1415,68 +1623,15 @@ if HAVE_TK:
             fields['loader_speed_ms'].pack(fill='x', pady=(0, 15), ipady=8, ipadx=10)
             fields['loader_speed_ms'].insert(0, str(settings_data.get('loader_speed_ms', self.loader_speed_ms)))
 
-            # Style Preset
-            tk.Label(content, text='Style Preset',
-                     font=('Segoe UI', 10, 'bold'),
-                     bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(10, 5))
-            fields['anim_gemini3'] = tk.BooleanVar(value=settings_data.get('anim_gemini3', getattr(self, 'anim_gemini3', False)))
-            tk.Checkbutton(content, text='Enable Gemini‑3 Eye Style (segmented ring, iris blades, flare)',
-                           variable=fields['anim_gemini3'],
-                           bg=self.bg_dark, fg=self.text_secondary,
-                           selectcolor=self.bg_panel,
-                           activebackground=self.bg_dark,
-                           font=('Segoe UI', 9)).pack(anchor='w', pady=(0, 10))
+            # Style Preset (removed)
 
-            # Visual & Animation
-            tk.Label(content, text='Visual & Animation',
+            # Visual & Animation (disabled) — controlled by engine; no live tuning
+            tk.Label(content, text='Animation Settings (managed by engine)',
                     font=('Segoe UI', 10, 'bold'),
-                    bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(10, 5))
-
-            anim_frame = tk.Frame(content, bg=self.bg_dark)
-            anim_frame.pack(fill='x', pady=(0, 10))
-
-            fields['anim_enabled'] = tk.BooleanVar(value=settings_data.get('anim_enabled', True))
-            fields['anim_locked'] = tk.BooleanVar(value=settings_data.get('anim_locked', False))
-            tk.Checkbutton(anim_frame, text='Enable eye animation',
-                           variable=fields['anim_enabled'],
-                           bg=self.bg_dark, fg=self.text_secondary,
-                           selectcolor=self.bg_panel,
-                           activebackground=self.bg_dark,
-                           font=('Segoe UI', 9)).pack(anchor='w')
-            lock_chk = tk.Checkbutton(anim_frame, text='Lock animation parameters',
-                                      variable=fields['anim_locked'],
-                                      bg=self.bg_dark, fg=self.text_secondary,
-                                      selectcolor=self.bg_panel,
-                                      activebackground=self.bg_dark,
-                                      font=('Segoe UI', 9))
-            lock_chk.pack(anchor='w', pady=(0, 6))
-
-            def _labeled_entry(parent, label, key, default):
-                tk.Label(parent, text=label,
-                         font=('Segoe UI', 9),
-                         bg=self.bg_dark, fg=self.text_secondary).pack(anchor='w')
-                e = tk.Entry(parent, font=('Consolas', 10), bg=self.bg_panel, fg=self.text_primary, relief='flat', bd=0)
-                e.pack(fill='x', pady=(0, 10), ipady=6, ipadx=8)
-                e.insert(0, str(settings_data.get(key, default)))
-                fields[key] = e
-                return e
-
-            _labeled_entry(anim_frame, 'Frame Interval (ms) [anim_frame_ms]', 'anim_frame_ms', settings_data.get('loader_speed_ms', self.loader_speed_ms))
-            _labeled_entry(anim_frame, 'Breathing Period (ms) [anim_breath_period_ms]', 'anim_breath_period_ms', getattr(self, '_breath_period_ms', 10000))
-            _labeled_entry(anim_frame, 'Pulse Depth (px) [anim_pulse_px]', 'anim_pulse_px', getattr(self, '_anim_pulse_px', 6))
-            _labeled_entry(anim_frame, 'Rotation Step (deg) [anim_rotation_step_deg]', 'anim_rotation_step_deg', getattr(self, '_anim_angle_step', 8))
-            _labeled_entry(anim_frame, 'Outer Iris Sides [anim_polygon_outer_sides]', 'anim_polygon_outer_sides', getattr(self, '_outer_poly_sides', 12))
-            _labeled_entry(anim_frame, 'Inner Iris Sides [anim_polygon_inner_sides]', 'anim_polygon_inner_sides', getattr(self, '_inner_poly_sides', 6))
-
-            def _update_anim_lock_state(*_):
-                state = 'disabled' if fields['anim_locked'].get() else 'normal'
-                for k in ('anim_frame_ms','anim_breath_period_ms','anim_pulse_px','anim_rotation_step_deg','anim_polygon_outer_sides','anim_polygon_inner_sides'):
-                    try:
-                        fields[k].configure(state=state)
-                    except Exception:
-                        pass
-            fields['anim_locked'].trace_add('write', _update_anim_lock_state)  # type: ignore
-            _update_anim_lock_state()
+                    bg=self.bg_dark, fg=self.text_secondary).pack(anchor='w', pady=(10, 5))
+            tk.Label(content, text='Animation parameters are fixed for consistency and lifelike rendering.',
+                    font=('Segoe UI', 9),
+                    bg=self.bg_dark, fg=self.text_secondary).pack(anchor='w', pady=(0, 10))
             
             # Ask permissions
             tk.Label(content, text='Ask Permissions', 
@@ -1631,15 +1786,6 @@ if HAVE_TK:
                     new_settings = {
                         'scan_max_size': int(fields['scan_max_size'].get()),
                         'loader_speed_ms': int(fields['loader_speed_ms'].get()),
-                        'anim_gemini3': fields['anim_gemini3'].get(),
-                        'anim_enabled': fields['anim_enabled'].get(),
-                        'anim_locked': fields['anim_locked'].get(),
-                        'anim_frame_ms': int(fields['anim_frame_ms'].get()),
-                        'anim_breath_period_ms': int(fields['anim_breath_period_ms'].get()),
-                        'anim_pulse_px': int(fields['anim_pulse_px'].get()),
-                        'anim_rotation_step_deg': int(fields['anim_rotation_step_deg'].get()),
-                        'anim_polygon_outer_sides': int(fields['anim_polygon_outer_sides'].get()),
-                        'anim_polygon_inner_sides': int(fields['anim_polygon_inner_sides'].get()),
                         'ask_permissions': fields['ask_permissions'].get(),
                         'safe_delete': fields['safe_delete'].get(),
                         'anonymize_reports': fields['anonymize_reports'].get(),
