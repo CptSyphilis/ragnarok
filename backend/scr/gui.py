@@ -29,15 +29,6 @@ try:
 except Exception:
     HAVE_PIL = False
 
-# ModernGL-based HAL eye renderer with shader pipeline
-try:
-    import moderngl
-    import pyglet
-    from pyglet import gl
-    HAL_RENDERER_AVAILABLE = True
-except Exception:
-    HAL_RENDERER_AVAILABLE = False
-
 BASE = Path(__file__).parent
 CORE = BASE / 'core.py'
 LOGS = BASE / 'logs'
@@ -133,10 +124,7 @@ if HAVE_TK:
                 except Exception:
                     self.mcp_token = None
             self.mcp_enabled = False
-            # Renderer process state (hal_eye_demo)
-            self.renderer_process = None
-            self.renderer_enabled = False
-            
+
             # HAL-9000 inspired deep red/black theme
             self.bg_dark = '#020308'
             self.bg_darker = '#000000'
@@ -171,11 +159,6 @@ if HAVE_TK:
             self.bind('<Configure>', self.on_resize)
             try:
                 self.deiconify()
-            except Exception:
-                pass
-            # Auto-start the ModernGL HAL eye in a pop-out window
-            try:
-                self.after(200, self._start_renderer)
             except Exception:
                 pass
 
@@ -335,14 +318,6 @@ if HAVE_TK:
                                        bg=self.bg_dark, fg=self.text_secondary, font=('Consolas', 9))
             self._mcp_label.pack(side='left', padx=6)
 
-            # Renderer toggle (pop-out ModernGL eye)
-            self._renderer_btn = tk.Button(action_inner, text='Pop-out Eye',
-                                           command=self._toggle_renderer,
-                                           bg=self.bg_panel, fg=self.text_primary,
-                                           relief='flat', bd=0, padx=12, pady=10,
-                                           font=('Segoe UI', 9, 'bold'), cursor='hand2')
-            self._renderer_btn.pack(side='left', padx=(8, 4))
-            
             # Secondary actions
             for text, cmd, color in [
                 ('MOVE TO QUARANTINE', self.run_quarantine, self.accent_blue),
@@ -1252,60 +1227,9 @@ if HAVE_TK:
             else:
                 self._start_mcp_server()
 
-        # --- Renderer control methods ---
-        def _start_renderer(self):
-            if self.renderer_process:
-                return
-            try:
-                # Use centralized engine for animations
-                try:
-                    from .hal_eye_engine import HalEyeEngine
-                except Exception:
-                    from backend.scr.hal_eye_engine import HalEyeEngine
-                if not hasattr(self, '_hal_engine') or self._hal_engine is None:
-                    self._hal_engine = HalEyeEngine()
-                self._hal_engine.start()
-                self.renderer_enabled = True
-                try:
-                    self._renderer_btn.config(text='Close Eye')
-                except Exception:
-                    pass
-            except Exception as e:
-                self.append_output(f'Failed to start renderer: {e}')
-
-        def _stop_renderer(self):
-            if not getattr(self, '_hal_engine', None):
-                self.renderer_enabled = False
-                try:
-                    self._renderer_btn.config(text='Pop-out Eye')
-                except Exception:
-                    pass
-                return
-            try:
-                self._hal_engine.stop()
-            except Exception:
-                pass
-            finally:
-                self._hal_engine = None
-                self.renderer_enabled = False
-                try:
-                    self._renderer_btn.config(text='Pop-out Eye')
-                except Exception:
-                    pass
-
-        def _toggle_renderer(self):
-            if self.renderer_enabled:
-                self._stop_renderer()
-            else:
-                self._start_renderer()
-
         def _on_close(self):
             try:
                 self._stop_mcp_server()
-            except Exception:
-                pass
-            try:
-                self._stop_renderer()
             except Exception:
                 pass
             try:

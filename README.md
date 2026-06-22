@@ -86,7 +86,7 @@ Run the scheduler, which polls `schedules.json` and matches simple 5-field cron 
 python3 backend/scr/scheduler_worker.py --poll 30
 ```
 
-Launch the desktop GUI, which provides scan, quarantine, encrypt, and decrypt controls in one window. It requires Tkinter (`python3-tk` on Debian/Ubuntu/Pop!_OS); Pillow and an OpenGL stack (`PyOpenGL`/`moderngl`/`pyglet`) are optional and the GUI still runs without them, just with a simpler visual.
+Launch the desktop GUI, which provides scan, quarantine, encrypt, and decrypt controls in one window. It requires Tkinter (`python3-tk` on Debian/Ubuntu/Pop!_OS); Pillow is optional and the GUI still runs without it, just with a simpler visual.
 
 ```bash
 python3 backend/scr/gui.py
