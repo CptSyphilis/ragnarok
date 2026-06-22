@@ -64,17 +64,6 @@ frontend/node_modules/
 frontend/dist/
 frontend/build/
 
-# Installer outputs
-installer/RagnarokInstaller.exe
-installer/*.exe
-
-# Go binaries and build artifacts
-*.exe
-*.exe~
-scripts/*.exe
-scripts/download_candidates
-scripts/analyze_candidates
-
 # Test / temp
 /tmp/
 *.log
