@@ -106,24 +106,6 @@ if HAVE_TK:
             self.log_entry_map: dict[str, dict] = {}
             self.last_process_args: list[str] | None = None
             self.selected_log_entry = None
-            # MCP server state
-            self.mcp_process = None
-            self.mcp_port = int(self.settings.get('mcp_port', 8000))
-            self.mcp_token = self.settings.get('mcp_token')
-            if not self.mcp_token:
-                try:
-                    import secrets
-                    self.mcp_token = secrets.token_urlsafe(24)
-                    # persist token into settings
-                    self.settings['mcp_token'] = self.mcp_token
-                    self.settings['mcp_port'] = self.mcp_port
-                    try:
-                        SETTINGS_FILE.write_text(json.dumps(self.settings, indent=2), encoding='utf-8')
-                    except Exception:
-                        pass
-                except Exception:
-                    self.mcp_token = None
-            self.mcp_enabled = False
 
             # HAL-9000 inspired deep red/black theme
             self.bg_dark = '#020308'
@@ -303,20 +285,6 @@ if HAVE_TK:
                                 highlightbackground=self.border_color,
                                 highlightthickness=1)
             demo_btn.pack(side='left', padx=4)
-
-            # MCP server toggle button + token display
-            self._mcp_btn = tk.Button(action_inner, text='Start MCP',
-                                      command=self._toggle_mcp_server,
-                                      bg=self.bg_panel, fg=self.text_primary,
-                                      relief='flat', bd=0, padx=12, pady=10,
-                                      font=('Segoe UI', 9, 'bold'), cursor='hand2')
-            self._mcp_btn.pack(side='left', padx=(10, 4))
-
-            # small token label (click to copy)
-            token_text = (self.mcp_token[:8] + '...' ) if self.mcp_token else 'no-token'
-            self._mcp_label = tk.Label(action_inner, text=f'MCP:{token_text}',
-                                       bg=self.bg_dark, fg=self.text_secondary, font=('Consolas', 9))
-            self._mcp_label.pack(side='left', padx=6)
 
             # Secondary actions
             for text, cmd, color in [
@@ -1160,78 +1128,7 @@ if HAVE_TK:
                 args.append('--allow-system')
             threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
 
-        # --- MCP server control methods ---
-        def _start_mcp_server(self):
-            if self.mcp_process:
-                return
-            try:
-                # Validate port range
-                if not (1024 <= self.mcp_port <= 65535):
-                    self.append_output(f'Invalid MCP port: {self.mcp_port}')
-                    return
-                
-                env = os.environ.copy()
-                if self.mcp_token:
-                    # Sanitize token (should be alphanumeric + safe chars)
-                    if not all(c.isalnum() or c in '-_' for c in self.mcp_token):
-                        self.append_output('Invalid MCP token format')
-                        return
-                    env['RAGNAROK_MCP_TOKEN'] = self.mcp_token
-                
-                cmd = [sys.executable, '-m', 'uvicorn', 'backend.mcp_server:app', 
-                       '--host', '127.0.0.1', f'--port={self.mcp_port}', '--log-level', 'warning']
-                # Launch in background without shell
-                self.mcp_process = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, 
-                                                    stderr=subprocess.DEVNULL, env=env, shell=False)
-                self.mcp_enabled = True
-                try:
-                    self._mcp_btn.config(text='Stop MCP')
-                except Exception:
-                    pass
-                # update label to show shortened token
-                try:
-                    token_text = (self.mcp_token[:8] + '...' ) if self.mcp_token else 'no-token'
-                    self._mcp_label.config(text=f'MCP:{token_text}')
-                except Exception:
-                    pass
-            except Exception as e:
-                self.append_output(f'Failed to start MCP server: {e}')
-
-        def _stop_mcp_server(self):
-            if not self.mcp_process:
-                self.mcp_enabled = False
-                try:
-                    self._mcp_btn.config(text='Start MCP')
-                except Exception:
-                    pass
-                return
-            try:
-                self.mcp_process.terminate()
-                self.mcp_process.wait(timeout=3)
-            except Exception:
-                try:
-                    self.mcp_process.kill()
-                except Exception:
-                    pass
-            finally:
-                self.mcp_process = None
-                self.mcp_enabled = False
-                try:
-                    self._mcp_btn.config(text='Start MCP')
-                except Exception:
-                    pass
-
-        def _toggle_mcp_server(self):
-            if self.mcp_enabled:
-                self._stop_mcp_server()
-            else:
-                self._start_mcp_server()
-
         def _on_close(self):
-            try:
-                self._stop_mcp_server()
-            except Exception:
-                pass
             try:
                 self.destroy()
             except Exception:
