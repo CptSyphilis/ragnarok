@@ -1,5 +1,4 @@
 # Ragnarok .gitignore
-# Created: 2025-11-25T10:30:13.805Z
 
 # Python
 __pycache__/
@@ -85,8 +84,12 @@ backend/scr/settings.json
 backend/scr/quarantine/
 backend/scr/schedules.json
 backend/scr/schedules_state.json
+QA_results_*.txt
+PR[0-9]*.diff
+backend/scr/test_input/
 
-<current_datetime>2025-11-25T15:15:43.972Z
+# Generated research/scan artifacts (not source)
+artifacts/
 
 # Pytest results / cache
 .pytest_cache/
@@ -95,7 +98,6 @@ backend/scr/schedules_state.json
 pytest-results.xml
 pytest.xml
 
-<current_datetime>2025-11-25T15:32:48.602Z
 HAL_Circle_Animation_Generated.mp4
 
 # Chat / AI artifacts (never commit)
@@ -109,4 +111,3 @@ logs/chat/
 *.conversation.txt
 session_*.jsonl
 *.trace.jsonl
-

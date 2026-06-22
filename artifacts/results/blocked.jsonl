@@ -1,3 +1,0 @@
-{"timestamp": "20251125T191841Z", "file": "backend/scr/test_input/dummy_malicious.txt", "signature": "MALWARE_SIGNATURE_EXAMPLE", "source": "artifacts/scan-logs-3.10/scan_20251125T191841Z.json"}
-{"timestamp": "20251125T191841Z", "file": "backend/scr/test_input/dummy_malicious.txt", "signature": "suspicious_function_call()", "source": "artifacts/scan-logs-3.10/scan_20251125T191841Z.json"}
-{"timestamp": "20251125T191841Z", "file": "backend/scr/test_input/dummy_malicious.txt", "signature": "evil_payload", "source": "artifacts/scan-logs-3.10/scan_20251125T191841Z.json"}
