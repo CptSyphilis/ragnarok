@@ -27,14 +27,9 @@ backend/scr/secure/keystore.json
 *.key
 *.pem
 
-# SECURITY: License keys and secrets (NEVER commit these!)
-generate_license.py
-backend/scr/licensing.py
+# SECURITY: Keystore secrets (NEVER commit these!)
 keystore.json
 *.keystore
-.license
-license_*.txt
-RAGNAROK_LICENSE_*
 
 # SECURITY: Encrypted/backup files
 *.encrypted

@@ -1,6 +1,5 @@
 import sys
 from pathlib import Path
-import sys
 
 # ensure local scr package directory is importable when loaded as a script
 _SCR_DIR = Path(__file__).parent
@@ -8,19 +7,6 @@ if str(_SCR_DIR) not in sys.path:
     sys.path.insert(0, str(_SCR_DIR))
 from cryptography.fernet import Fernet
 from typing import Callable
-
-# Optional licensing support (not required for core functionality)
-try:
-    from .licensing import is_premium_enabled, load_license_from_env
-except ImportError:
-    try:
-        from licensing import is_premium_enabled, load_license_from_env
-    except ImportError:
-        # Licensing not available - use default behavior
-        def is_premium_enabled(license_token=None):
-            return True
-        def load_license_from_env():
-            return None
 
 try:
     from .encrypter_config import load_master_key
@@ -69,14 +55,6 @@ def decrypt_file(file_path: Path, master_key: bytes, output_base_dir: Path, logg
 
 def run_decryption(password: str, dry: bool = False, logger: Callable | None = None, stats_manager: StatsManager | None = None, cancel_flag: Callable[[], bool] = lambda: False, files_to_decrypt: list[Path] | None = None) -> bool:
     log_func = logger or print
-
-    # Premium gate: decryption is only available with a valid license key.
-    license_token = load_license_from_env()
-    if not is_premium_enabled(license_token):
-        log_func("Decryption is a premium feature.")
-        log_func("No valid premium license key detected (RAGNAROK_LICENSE_KEY).")
-        log_func("Visit the Ragnarok site to learn more about premium.")
-        return False
 
     if not password:
         log_func("Error: A password is required for decryption.")

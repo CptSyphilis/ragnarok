@@ -1,8 +1,6 @@
-# LettKrypt/encrypter.py
 import os
 import sys
 from pathlib import Path
-import sys
 
 # ensure local scr package directory is importable when loaded as a script
 _SCR_DIR = Path(__file__).parent
@@ -10,19 +8,6 @@ if str(_SCR_DIR) not in sys.path:
     sys.path.insert(0, str(_SCR_DIR))
 from cryptography.fernet import Fernet
 from typing import Callable
-
-# Optional licensing support (not required for core functionality)
-try:
-    from .licensing import is_premium_enabled, load_license_from_env
-except ImportError:
-    try:
-        from licensing import is_premium_enabled, load_license_from_env
-    except ImportError:
-        # Licensing not available - use default behavior
-        def is_premium_enabled(license_token=None):
-            return True
-        def load_license_from_env():
-            return None
 
 try:
     from .encrypter_config import load_master_key, generate_new_master_key, save_master_key, KEYSTORE_PATH
@@ -91,14 +76,6 @@ def get_or_create_master_key(password: str, logger: Callable | None = None) -> b
 
 def encrypt_path(target: str, password: str, dry: bool = False, logger: Callable | None = None, stats_manager: StatsManager | None = None, cancel_flag: Callable[[], bool] = lambda: False) -> bool:
     log_func = logger or print
-
-    # Premium gate: encryption is only available with a valid license key.
-    license_token = load_license_from_env()
-    if not is_premium_enabled(license_token):
-        log_func(" Encryption is a premium feature.")
-        log_func(" No valid premium license key detected (RAGNAROK_LICENSE_KEY).")
-        log_func(" Visit the Ragnarok site to learn more about premium.")
-        return False
 
     if not password:
         log_func(" Error: A password is required for encryption.")

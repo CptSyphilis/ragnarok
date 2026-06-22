@@ -1,13 +1,4 @@
-#!/usr/bin/env python3
-"""
-Minimal non-destructive malware scanner scaffold.
-Place signatures in signatures.json (list of strings under key "signatures").
-"""
-# EDITABLE: change values below
-SCAN_MAX_SIZE = 5 * 1024 * 1024
-SIGNATURES_FILENAME = 'signatures.json'
-QUARANTINE_DIRNAME = 'quarantine'
-LOG_DIRNAME = 'logs'
+
 import os
 import sys
 import json
@@ -15,6 +6,11 @@ import argparse
 import datetime
 from pathlib import Path
 import re
+
+SCAN_MAX_SIZE = 5 * 1024 * 1024
+SIGNATURES_FILENAME = 'signatures.json'
+QUARANTINE_DIRNAME = 'quarantine'
+LOG_DIRNAME = 'logs'
 
 # ensure local scr package directory is importable when loaded as a script
 _SCR_DIR = Path(__file__).parent
