@@ -46,11 +46,13 @@ jobs:
         name: compile-log-${{ matrix.python-version }}
         path: compile.log
 
-    - name: Run quick scanner on test input
+    - name: Run quick scanner on a generated dummy fixture
       run: |
         set -euxo pipefail
         python -V
-        python backend/scr/core.py scan --debug --path backend/scr/test_input
+        mkdir -p /tmp/ragnarok_ci_input
+        printf 'MALWARE_SIGNATURE_EXAMPLE suspicious_function_call() evil_payload' > /tmp/ragnarok_ci_input/dummy_malicious.txt
+        python backend/scr/core.py scan --debug --path /tmp/ragnarok_ci_input
 
     - name: Run pytest
       run: pytest -q
@@ -97,8 +99,12 @@ jobs:
         name: compile-log-windows-3.11
         path: compile.log
 
-    - name: Run quick scanner on test input
-      run: python backend/scr/core.py scan --debug --path backend/scr/test_input
+    - name: Run quick scanner on a generated dummy fixture
+      shell: pwsh
+      run: |
+        New-Item -ItemType Directory -Force -Path "$env:TEMP\ragnarok_ci_input" | Out-Null
+        Set-Content -Path "$env:TEMP\ragnarok_ci_input\dummy_malicious.txt" -Value "MALWARE_SIGNATURE_EXAMPLE suspicious_function_call() evil_payload"
+        python backend/scr/core.py scan --debug --path "$env:TEMP\ragnarok_ci_input"
 
     - name: Run pytest
       run: pytest -q

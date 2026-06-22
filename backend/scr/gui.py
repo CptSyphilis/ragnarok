@@ -8,6 +8,7 @@ import threading
 import subprocess
 import json
 import os
+import tempfile
 from pathlib import Path
 import time
 
@@ -1128,7 +1129,14 @@ if HAVE_TK:
         def run_demo_scan(self):
             if not self.ensure_consent():
                 return
-            demo_path = str(BASE / 'test_input')
+            # Generate an ephemeral dummy fixture rather than bundling/relying on
+            # a fixed path, so the demo never touches real project/user files.
+            demo_dir = Path(tempfile.mkdtemp(prefix='ragnarok_demo_'))
+            (demo_dir / 'dummy_malicious.txt').write_text(
+                'MALWARE_SIGNATURE_EXAMPLE suspicious_function_call() evil_payload',
+                encoding='utf-8',
+            )
+            demo_path = str(demo_dir)
             self.path_var.set(demo_path)
             args = [str(CORE), 'scan', '--path', demo_path, '--signatures', str(SIGNATURES), '--debug']
             if bool(self.settings.get('anonymize_reports', True)):
