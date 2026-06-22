@@ -12,11 +12,9 @@ from typing import Callable
 try:
     from .encrypter_config import load_master_key, generate_new_master_key, save_master_key, KEYSTORE_PATH
     from .encrypter_settings import BACKUP_ROOT
-    from .encrypter_stats import StatsManager
 except ImportError:
     from encrypter_config import load_master_key, generate_new_master_key, save_master_key, KEYSTORE_PATH
     from encrypter_settings import BACKUP_ROOT
-    from encrypter_stats import StatsManager
 
 BACKUP_ROOT.mkdir(parents=True, exist_ok=True)
 
@@ -74,7 +72,7 @@ def get_or_create_master_key(password: str, logger: Callable | None = None) -> b
              return None
 
 
-def encrypt_path(target: str, password: str, dry: bool = False, logger: Callable | None = None, stats_manager: StatsManager | None = None, cancel_flag: Callable[[], bool] = lambda: False) -> bool:
+def encrypt_path(target: str, password: str, dry: bool = False, logger: Callable | None = None, cancel_flag: Callable[[], bool] = lambda: False) -> bool:
     log_func = logger or print
 
     if not password:
@@ -105,9 +103,6 @@ def encrypt_path(target: str, password: str, dry: bool = False, logger: Callable
         log_func(" No files found to encrypt.")
         return True # No files to process is not an error
 
-    if stats_manager:
-        stats_manager.reset(total_files=len(files_to_process))
-
     log_func(f"Found {len(files_to_process)} file(s) to process...")
 
     base_dir = p.parent
@@ -116,8 +111,6 @@ def encrypt_path(target: str, password: str, dry: bool = False, logger: Callable
         if cancel_flag():
             break
         scanned += 1
-        if stats_manager:
-            stats_manager.update_stats(scanned=scanned)
 
         relative_path = f.relative_to(base_dir)
         output_dir = BACKUP_ROOT / relative_path.parent
@@ -126,19 +119,13 @@ def encrypt_path(target: str, password: str, dry: bool = False, logger: Callable
             out_path_preview = output_dir / (f.name + ".enc")
             log_func(f"Dry run: Would encrypt '{f.name}' to '{out_path_preview}'")
             skipped += 1
-            if stats_manager:
-                stats_manager.update_stats(skipped=skipped)
         else:
             encrypted_file_path = encrypt_file(f, master_key, output_dir, logger=log_func)
 
             if encrypted_file_path:
                 encrypted += 1
-                if stats_manager:
-                    stats_manager.update_stats(fixed=encrypted)
             else:
                 skipped += 1
-                if stats_manager:
-                    stats_manager.update_stats(skipped=skipped)
 
     log_func("\n--- Encryption Summary ---")
     log_func(f" Files Scanned: {scanned}")
