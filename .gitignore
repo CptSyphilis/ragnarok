@@ -86,7 +86,6 @@ backend/scr/schedules.json
 backend/scr/schedules_state.json
 QA_results_*.txt
 PR[0-9]*.diff
-backend/scr/test_input/
 
 # Generated research/scan artifacts (not source)
 artifacts/
