@@ -169,3 +169,14 @@ def encrypt_path(target: str, password: str, dry: bool = False, logger: Callable
     log_func(f" Files Skipped/Errors: {skipped}")
     log_func("------------------------")
     return encrypted > 0
+
+
+if __name__ == '__main__':
+    import argparse
+    parser = argparse.ArgumentParser(description='Encrypt files')
+    parser.add_argument('-p', '--path', required=True, help='File or directory to encrypt')
+    parser.add_argument('-w', '--password', required=True, help='Password to unlock/create the master key')
+    parser.add_argument('--dry', action='store_true', help='Dry run')
+    args = parser.parse_args()
+    ok = encrypt_path(args.path, args.password, dry=args.dry, logger=print)
+    sys.exit(0 if ok else 1)

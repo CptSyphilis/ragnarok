@@ -113,13 +113,13 @@ python backend/scr/scheduler_worker.py --poll 30
 Encrypt:
 
 ```bash
-python3 backend/scr/lettkrypt_cli.py encrypt --path /some/dir -w PASSWORD
+python3 backend/scr/encrypter.py -p /some/dir -w PASSWORD
 ```
 
 Decrypt:
 
 ```bash
-python3 backend/scr/lettkrypt_cli.py decrypt -w PASSWORD
+python3 backend/scr/decrypter.py -p PASSWORD
 ```
 
 Scan and delete (DANGEROUS):
