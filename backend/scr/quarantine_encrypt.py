@@ -132,7 +132,7 @@ if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description='Quarantine matched files and encrypt backups')
     parser.add_argument('-p', '--password', required=True, help='Password to unlock/create master key')
-    parser.add_argument('--path', default='.', help='Path to scan')
+    parser.add_argument('--path', required=True, help='Path to scan (required)')
     parser.add_argument('--dry', action='store_true', help='Dry run')
     args = parser.parse_args()
     ok = run_quarantine_encrypt(args.path, args.password, dry=args.dry, logger=print)

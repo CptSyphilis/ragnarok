@@ -256,7 +256,7 @@ def quarantine_files(matches, quarantine_dir=None):
     return moved
 
 
-def schedule_scan(cron_expr, path='.', signatures=None):
+def schedule_scan(cron_expr, path, signatures=None):
     # store a schedule entry to schedules.json; actual scheduling/daemon not implemented
     sched_file = Path(__file__).with_name('schedules.json')
     entry = {
@@ -284,7 +284,7 @@ def main():
     sub = parser.add_subparsers(dest='cmd')
 
     scan_p = sub.add_parser('scan')
-    scan_p.add_argument('--path', '-p', default='.', help='Path to scan')
+    scan_p.add_argument('--path', '-p', required=True, help='Path to scan (required)')
     scan_p.add_argument('--signatures', '-s', help='Path to signatures.json')
     scan_p.add_argument('--max-size', type=int, default=5 * 1024 * 1024, help='Max file size to scan in bytes')
     scan_p.add_argument('--quarantine', '-q', action='store_true', help='Move matched files to quarantine')
@@ -299,7 +299,7 @@ def main():
 
     sched_p = sub.add_parser('schedule')
     sched_p.add_argument('--cron', required=True, help='Cron-like expression for schedule (stored, not executed)')
-    sched_p.add_argument('--path', default='.', help='Path to scan on schedule')
+    sched_p.add_argument('--path', required=True, help='Path to scan on schedule (required)')
     sched_p.add_argument('--signatures', help='Path to signatures.json')
 
     args = parser.parse_args()

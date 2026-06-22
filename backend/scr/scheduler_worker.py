@@ -61,7 +61,10 @@ def cron_match(expr: str, dt: datetime) -> bool:
 
 
 def run_scan(entry):
-    path = entry.get('path', '.')
+    path = entry.get('path')
+    if not path:
+        print(f"[scheduler_worker] Skipping entry with no path: {entry}")
+        return
     sigs = entry.get('signatures')
     args = ['python3', str(Path(__file__).with_name('core.py')) ,'scan','--path', path, '--debug']
     if sigs:

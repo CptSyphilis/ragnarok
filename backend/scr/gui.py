@@ -1140,7 +1140,10 @@ if HAVE_TK:
         def run_quarantine(self):
             if not self.ensure_consent():
                 return
-            path = self.path_var.get() or '.'
+            path = self.path_var.get()
+            if not path:
+                messagebox.showerror('Path required', 'Please select a path before quarantining files.')
+                return
             args = [str(CORE), 'scan', '--path', path, '--signatures', str(SIGNATURES), '--quarantine', '--debug']
             if bool(self.settings.get('anonymize_reports', True)):
                 args.append('--anonymize')
@@ -1155,8 +1158,11 @@ if HAVE_TK:
         def run_delete(self):
             if not self.ensure_consent():
                 return
-            path = self.path_var.get() or '.'
-            if not messagebox.askyesno('Confirm Removal', 
+            path = self.path_var.get()
+            if not path:
+                messagebox.showerror('Path required', 'Please select a path before deleting files.')
+                return
+            if not messagebox.askyesno('Confirm Removal',
                                       'Are you sure you want to permanently remove all detected threats?\n\n' +
                                       'This action cannot be undone.'):
                 return
@@ -1447,7 +1453,10 @@ if HAVE_TK:
                 )
                 if not ok:
                     return
-            target = self.path_var.get() or '.'
+            target = self.path_var.get()
+            if not target:
+                messagebox.showerror('Path required', 'Please select a path before encrypting files.')
+                return
             # Keystore selection
             try:
                 import os

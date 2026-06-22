@@ -50,6 +50,9 @@ Untitled*.png
 gui.py.bak
 gui.py.broken
 
+# Claude Code project instructions (local-only)
+CLAUDE.md
+
 # Editor / OS files
 .DS_Store
 Thumbs.db
