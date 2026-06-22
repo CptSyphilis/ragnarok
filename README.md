@@ -22,8 +22,7 @@ This tool can modify files and system state. By using it, you agree to maintain 
 
 ## Repository layout
 
-```
-backend/
+```backend/
   scr/            Core Python package: scanning, encryption, GUI, scheduler
     core.py             Scan engine, signature loading, report writing, CLI
     encrypter.py        Encryption CLI and logic
