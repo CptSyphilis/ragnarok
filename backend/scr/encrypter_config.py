@@ -10,7 +10,6 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.backends import default_backend
 
 import sys
-import os
 
 # ensure local scr package directory is importable when loaded as a module
 _SCR_DIR = Path(__file__).parent

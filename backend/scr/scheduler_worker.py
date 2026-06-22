@@ -89,4 +89,8 @@ def main(poll_interval=30):
 
 
 if __name__ == '__main__':
-    main()
+    import argparse
+    parser = argparse.ArgumentParser(description='Ragnarok schedule poller')
+    parser.add_argument('--poll', type=int, default=30, help='Poll interval in seconds')
+    args = parser.parse_args()
+    main(poll_interval=args.poll)

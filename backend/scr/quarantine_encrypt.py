@@ -59,8 +59,7 @@ def run_quarantine_encrypt(target: str, password: str, dry: bool = False, logger
         except Exception:
             rel = src.name
 
-        backup_target = (BACKUPS_DIR / rel).with_suffix('')
-        backup_target.parent.mkdir(parents=True, exist_ok=True)
+        (BACKUPS_DIR / rel).parent.mkdir(parents=True, exist_ok=True)
         # copy to backups
         shutil.copy2(src, BACKUPS_DIR / rel)
         checksum = _sha256(BACKUPS_DIR / rel)

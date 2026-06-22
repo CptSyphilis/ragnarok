@@ -320,20 +320,6 @@ if HAVE_TK:
             tk.Label(metrics_frame, textvariable=self.match_var,
                      font=('Consolas', 11, 'bold'), bg=self.bg_panel, fg=self.accent_red).pack(side='left')
 
-            # Live eye renders in a dedicated pop-out window
-            info = tk.Label(
-                hub_inner,
-                text=(
-                    'The live HAL eye runs in a pop-out window.\n'
-                    'It starts automatically; right-click the eye to exit.'
-                ),
-                font=('Segoe UI', 9),
-                bg=self.bg_panel,
-                fg=self.text_secondary,
-                justify='center'
-            )
-            info.pack(pady=40)
-            
             # Status bar
             status_bar = tk.Frame(main, bg=self.bg_panel, height=35)
             status_bar.pack(fill='x', side='bottom')

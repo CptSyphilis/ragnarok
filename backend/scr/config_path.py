@@ -1,5 +1,4 @@
 import json
-import sys
 from pathlib import Path
 
 APP_DATA_DIR = Path.home() / ".lettkrypt"
@@ -21,13 +20,3 @@ def get_config_path() -> Path:
         return DEFAULT_CONFIG_DIR
     except (json.JSONDecodeError, KeyError):
         return DEFAULT_CONFIG_DIR
-
-def save_config_path(path: Path):
-    """Writes the given path to the pointer file."""
-    try:
-        APP_DATA_DIR.mkdir(exist_ok=True)
-        data = {"config_dir_path": str(path)}
-        CONFIG_POINTER_FILE.write_text(json.dumps(data, indent=2))
-    except Exception as e:
-        print(f"FATAL: Could not write config pointer file to {CONFIG_POINTER_FILE}: {e}", file=sys.stderr)
-        sys.exit(1)
