@@ -1,8 +1,3 @@
-#!/usr/bin/env python3
-"""Scheduler worker that reads schedules.json and executes scans when cron expressions match.
-Supports basic cron patterns: minute hour day month weekday (fields may be '*' or comma-separated integers).
-State is stored in schedules_state.json to avoid duplicate runs within the same minute.
-"""
 import time
 import json
 from pathlib import Path

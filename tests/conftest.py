@@ -1,6 +1,3 @@
-"""
-Pytest configuration to ensure backend package is importable.
-"""
 import sys
 from pathlib import Path
 

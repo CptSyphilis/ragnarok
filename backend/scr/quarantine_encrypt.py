@@ -1,12 +1,3 @@
-#!/usr/bin/env python3
-"""
-Quarantine and encrypt workflow:
-- scan a path for signatures
-- copy matched files to backups
-- move originals to quarantine
-- encrypt backups into BACKUPS_DIR/encrypted
-- write a JSON log with checksums
-"""
 from pathlib import Path
 import shutil
 import json

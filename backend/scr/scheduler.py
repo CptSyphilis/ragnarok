@@ -1,6 +1,3 @@
-"""Scheduler stub: stores schedules and provides a CLI to list them.
-This is intentionally simple and does not run scheduled jobs.
-"""
 from pathlib import Path
 import json
 

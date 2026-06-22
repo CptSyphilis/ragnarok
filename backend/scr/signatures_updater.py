@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-"""Simple signatures updater: accepts a local JSON or plain text file and writes signatures.json"""
 import argparse
 import json
 from pathlib import Path

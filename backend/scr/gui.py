@@ -1,8 +1,3 @@
-#!/usr/bin/env python3
-"""Minimal Tkinter desktop GUI for Ragnarok scanner.
-Provides: select path, run scan, view logs/reports, quarantine/delete controls.
-This module is robust in headless environments: importing it won't fail if tkinter is missing.
-"""
 import sys
 import threading
 import subprocess

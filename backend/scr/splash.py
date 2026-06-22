@@ -1,9 +1,3 @@
-"""Loading splash screen shown while the main GUI window initializes.
-
-Displays the background image (gui.png) in a small rounded, fading
-panel with a neon inner glow and a bottom disclaimer, then hands off
-to the main UI via the provided callback.
-"""
 from pathlib import Path
 
 try:

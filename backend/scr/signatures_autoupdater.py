@@ -1,7 +1,3 @@
-#!/usr/bin/env python3
-"""Automatic signatures updater: fetches a remote JSON list, verifies simple checksum, and updates local signatures.json
-This is intentionally minimal; use HTTPS endpoints that provide a JSON payload: {"signatures": [..], "sha256": "..."}
-"""
 import argparse
 import json
 import hashlib
