@@ -47,7 +47,6 @@ def main():
         print(f'Failed to fetch remote signatures: {e}')
         return
 
-    # HTTPS and domain allowlist enforcement
     parsed = urlparse(args.url)
     if parsed.scheme.lower() != 'https' and not args.allow_any_domain:
         print('Refusing non-HTTPS URL; use --allow-any-domain to bypass (unsafe)')
@@ -63,7 +62,6 @@ def main():
         else:
             print('Verification failed; aborting')
             return
-    # Basic schema & size checks
     sigs = payload.get('signatures', [])
     if not isinstance(sigs, list):
         print('Invalid payload: signatures must be a list')
@@ -71,11 +69,9 @@ def main():
     if len(sigs) > 100000:
         print('Refusing to write >100000 signatures')
         return
-    # Deduplicate while preserving order
     seen = set()
     clean = []
     for s in sigs:
-        # permit str or dict with supported keys
         if not isinstance(s, (str, dict)):
             continue
         key = json.dumps(s, sort_keys=True) if isinstance(s, dict) else s

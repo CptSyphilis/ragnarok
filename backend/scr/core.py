@@ -11,12 +11,10 @@ SIGNATURES_FILENAME = 'signatures.json'
 QUARANTINE_DIRNAME = 'quarantine'
 LOG_DIRNAME = 'logs'
 
-# ensure local scr package directory is importable when loaded as a script
 _SCR_DIR = Path(__file__).parent
 if str(_SCR_DIR) not in sys.path:
     sys.path.insert(0, str(_SCR_DIR))
 
-# Enable runtime debug support; can be toggled via --debug on the scan command
 DEBUG = False
 
 DEFAULT_SIG_FILE = Path(__file__).with_name(SIGNATURES_FILENAME)
@@ -26,15 +24,11 @@ try:
 except ImportError:
     from pathmanager import LOGS_DIR, SECURE_DIR, BACKUPS_DIR, RESTORE_DIR
 
-# Prefer the centralized `LOGS_DIR` from pathmanager when available
-# (keeps log storage consistent across modules). Override the local
-# `LOG_DIR` with the canonical one.
 try:
     LOG_DIR = LOGS_DIR
 except Exception:
     pass
 
-# load settings if present
 try:
     import json as _json
     SETTINGS_FILE = Path(__file__).with_name('settings.json')
@@ -42,7 +36,6 @@ try:
 except Exception:
     SETTINGS = {}
 
-# apply settings
 if SETTINGS.get('scan_max_size'):
     SCAN_MAX_SIZE = SETTINGS.get('scan_max_size')
 
@@ -62,9 +55,6 @@ def load_signatures(path=None):
     raw_sigs = data.get('signatures', [])
 
     def _compile_sig(s):
-        # If signature is wrapped in slashes, treat as a raw regex optionally with flags.
-        # Examples: "/foo.*bar/" or "/foo.*bar/i" for case-insensitive.
-        # Support dict form for binary/hex signatures: {"type":"hex", "pattern":"DE AD BE EF"}
         if isinstance(s, dict):
             if s.get('type') == 'hex' and 'pattern' in s:
                 raw = str(s.get('pattern'))
@@ -74,11 +64,9 @@ def load_signatures(path=None):
                     return {'kind': 'bytes', 'pattern': b, 'source': raw}
                 except Exception:
                     return None
-            # unknown dict form -> skip
             return None
 
         if isinstance(s, str) and len(s) >= 2 and s.startswith('/') and '/' in s[1:]:
-            # find last slash
             last = s.rfind('/')
             pattern = s[1:last]
             flags = 0
@@ -88,10 +76,8 @@ def load_signatures(path=None):
             try:
                 return {'kind': 'regex', 'pattern': re.compile(pattern, flags | re.MULTILINE | re.DOTALL), 'source': s}
             except re.error:
-                # fallback to escaped literal if regex fails
                 return {'kind': 'regex', 'pattern': re.compile(re.escape(s), re.MULTILINE | re.DOTALL), 'source': s}
 
-        # hex:... or 0x:... prefix for quick hex literals
         if isinstance(s, str) and (s.startswith('hex:') or s.startswith('0x:')):
             raw = s.split(':', 1)[1]
             try:
@@ -101,7 +87,6 @@ def load_signatures(path=None):
             except Exception:
                 pass
 
-        # By default, treat signature as a literal string and escape regex metacharacters.
         return {'kind': 'regex', 'pattern': re.compile(re.escape(str(s)), re.MULTILINE | re.DOTALL), 'source': str(s)}
 
     compiled = []
@@ -119,19 +104,15 @@ def scan_path(root, signatures, max_size=5 * 1024 * 1024, follow_symlinks: bool 
     root = Path(root)
     if DEBUG:
         print(f"[DEBUG] Starting scan of {root} with max_size={max_size} and {len(signatures)} signatures")
-    # build candidate file list respecting max_size to provide progress total
     candidates = []
-    # Exclude internal app directories
     excluded_dirs = {SECURE_DIR.resolve(), LOGS_DIR.resolve(), BACKUPS_DIR.resolve(), RESTORE_DIR.resolve()}
     for p in root.rglob('*'):
         if p.is_file():
-            # skip symlinks unless explicitly allowed
             try:
                 if p.is_symlink() and not follow_symlinks:
                     continue
             except Exception:
                 pass
-            # skip internal directories
             try:
                 parent_res = p.parent.resolve()
                 if any(str(parent_res).startswith(str(ed)) for ed in excluded_dirs):
@@ -160,7 +141,6 @@ def scan_path(root, signatures, max_size=5 * 1024 * 1024, follow_symlinks: bool 
                 if DEBUG:
                     print(f"[DEBUG] Error reading {p}: {e}", file=sys.stderr)
                 continue
-            # prepare both byte and text views of the content
             content_bytes = content
             try:
                 content_text = content.decode('utf-8', errors='ignore')
@@ -183,7 +163,6 @@ def scan_path(root, signatures, max_size=5 * 1024 * 1024, follow_symlinks: bool 
                                 print(f"[DEBUG] Match: file={p} signature={src}")
                             matches.append({'file': str(p), 'signature': src})
                     else:
-                        # unknown kind - skip
                         continue
                 except Exception as e:
                     if DEBUG:
@@ -252,10 +231,8 @@ def quarantine_files(matches, quarantine_dir=None):
 
 
 def schedule_scan(cron_expr, path, signatures=None):
-    # store a schedule entry to schedules.json; actual scheduling/daemon not implemented
     sched_file = Path(__file__).with_name('schedules.json')
     entry = {
-        # when: cron-like expression (stored, not executed by this function)
         'when': cron_expr,
         'path': path,
         'signatures': signatures or str(Path(__file__).with_name('signatures.json')),
@@ -299,21 +276,17 @@ def main():
 
     args = parser.parse_args()
 
-    # set global debug flag when provided
     global DEBUG
     DEBUG = getattr(args, 'debug', False)
 
     if args.cmd == 'scan':
-        # Path safety checks
         target = Path(args.path).resolve()
-        # Detect root paths
         is_root = False
         try:
             if target == target.anchor and target.anchor != '':
                 is_root = True
         except Exception:
             pass
-        # Detect system dirs
         system_dirs = []
         if os.name == 'nt':
             system_dirs = [Path(os.environ.get('WINDIR', 'C\\Windows')).resolve(), Path('C:/Windows/System32').resolve()]
@@ -328,7 +301,6 @@ def main():
             sys.exit(2)
 
         sigs = load_signatures(args.signatures)
-        # if debugging and no signatures present, create a sample signature so a run can proceed for inspection
         if not sigs and DEBUG:
             try:
                 sample = {'signatures': ['TEST_SIGNATURE']}
@@ -346,11 +318,9 @@ def main():
         out = write_report(matches, anonymize=getattr(args, 'anonymize', False))
         print(f'Scan complete. Report written to: {out}')
         if args.delete and matches:
-            # respect safe_delete setting
             if SETTINGS.get('safe_delete') and not getattr(args, 'force_delete', False):
                 print('Safe delete is enabled in settings.json; refuse to delete without --force-delete')
             else:
-                # confirm destructive action unless --yes provided
                 if not getattr(args, 'yes', False):
                     try:
                         resp = input(f"Delete {len(matches)} matched files? (y/N): ")

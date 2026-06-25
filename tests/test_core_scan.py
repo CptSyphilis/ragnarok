@@ -4,12 +4,9 @@ from pathlib import Path
 
 
 def test_scan_writes_report(tmp_path):
-    # Import from backend.scr package
     from backend.scr import core
     scr_dir = Path('backend/scr').resolve()
 
-    # Load signatures and run a scan against a dummy fixture generated on the fly
-    # (kept out of the repo entirely rather than committing malware-like sample text)
     sigs = core.load_signatures(scr_dir / 'signatures.json')
     assert isinstance(sigs, list), 'signatures should be a list'
 
@@ -24,7 +21,6 @@ def test_scan_writes_report(tmp_path):
     assert isinstance(matches, list)
     assert len(matches) >= 1
 
-    # Write report to temporary logs dir and validate contents
     out_dir = tmp_path / 'logs'
     out = core.write_report(matches, out_dir=out_dir)
     assert out.exists()

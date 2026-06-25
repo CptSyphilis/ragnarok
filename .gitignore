@@ -1,92 +1,72 @@
 # Ragnarok .gitignore
+# Only ignores what someone cloning the repo does not need:
+# build junk, local runtime state, secrets, editor files, and personal working files.
 
-# Python
+# Python build / cache
 __pycache__/
 *.py[cod]
 *.so
+*.egg
 *.egg-info/
 dist/
 build/
+pip-wheel-metadata/
+
+# Virtual environments
 venv/
 .venv/
 .env
 .env*
-pip-wheel-metadata/
-*.egg
-*.pyc
 
-# Runtime / app artifacts
-backend/scr/logs/
-backend/scr/backups/
-backend/scr/restored/
-backend/scr/secure/
-backend/scr/secure/keystore.json
-
-# User-level config and keystore
-.letkrypt/
-*.key
-*.pem
-
-# SECURITY: Keystore secrets (NEVER commit these!)
-keystore.json
-*.keystore
-
-# SECURITY: Encrypted/backup files
-*.encrypted
-*.enc
-*.backup
-backend/scr/backups/**/*
-backend/scr/restored/**/*
-
-# SECURITY: Test/temp files that may contain sensitive data
-Untitled*.png
-*.bak
-*.broken
-gui.py.bak
-gui.py.broken
-
-# Claude Code project instructions (local-only)
-CLAUDE.md
-
-# Editor / OS files
-.DS_Store
-Thumbs.db
-*.swp
-*.swo
+# Local tool/editor config (not needed by others)
+.claude/
 .vscode/
 .idea/
 *.iml
 
-# Frontend
-frontend/node_modules/
-frontend/dist/
-frontend/build/
-
-# Test / temp
-/tmp/
-*.log
-TEST_RUNS.md
-intro.md
-backend/scr/settings.json
+# Runtime app state (generated at runtime, not source)
+backend/scr/logs/
+backend/scr/backups/
+backend/scr/restored/
 backend/scr/quarantine/
+backend/scr/settings.json
 backend/scr/schedules.json
 backend/scr/schedules_state.json
+PROJECT_STATUS.txt
+
+# Secrets / keystore (NEVER commit)
+backend/scr/secure/keystore.json
+keystore.json
+*.keystore
+.letkrypt/
+*.key
+*.pem
+
+# Encrypted / backup / scratch files
+*.encrypted
+*.enc
+*.backup
+*.bak
+*.broken
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Local-only / personal working files
+CLAUDE.md
+TEST_RUNS.md
+intro.md
 QA_results_*.txt
 PR[0-9]*.diff
-
-# Generated research/scan artifacts (not source)
+Untitled*.png
+*.log
+HAL_Circle_Animation_Generated.mp4
 artifacts/
 
-# Pytest results / cache
-.pytest_cache/
-.cache/
-.ipynb_checkpoints/
-pytest-results.xml
-pytest.xml
-
-HAL_Circle_Animation_Generated.mp4
-
-# Chat / AI artifacts (never commit)
+# Chat / AI transcripts (never commit)
 chat_logs/
 logs/chat/
 *.chat.md
@@ -97,3 +77,10 @@ logs/chat/
 *.conversation.txt
 session_*.jsonl
 *.trace.jsonl
+
+# Pytest cache / results
+.pytest_cache/
+.cache/
+.ipynb_checkpoints/
+pytest-results.xml
+pytest.xml

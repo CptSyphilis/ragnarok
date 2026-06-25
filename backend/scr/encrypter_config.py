@@ -11,7 +11,6 @@ from cryptography.hazmat.backends import default_backend
 
 import sys
 
-# ensure local scr package directory is importable when loaded as a module
 _SCR_DIR = Path(__file__).parent
 if str(_SCR_DIR) not in sys.path:
     sys.path.insert(0, str(_SCR_DIR))
@@ -23,18 +22,8 @@ except ImportError:
     from pathmanager import SECURE_DIR
     from config_path import get_config_path
 
-# Prefer user-configured keystore location (outside repo) when available
-_config_dir = get_config_path()
-try:
-    _config_dir.mkdir(parents=True, exist_ok=True)
-    try:
-        os.chmod(_config_dir, 0o700)
-    except Exception:
-        pass
-except Exception:
-    _config_dir = SECURE_DIR
-
-KEYSTORE_PATH = (_config_dir / 'keystore.json') if _config_dir else (SECURE_DIR / 'keystore.json')
+_config_dir = get_config_path() or SECURE_DIR
+KEYSTORE_PATH = _config_dir / 'keystore.json'
 
 
 def generate_new_master_key() -> bytes:
@@ -54,6 +43,11 @@ def _derive_key(password: str, salt: bytes) -> bytes:
 
 def save_master_key(master_key: bytes, password: str) -> bool:
     try:
+        KEYSTORE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            os.chmod(KEYSTORE_PATH.parent, 0o700)
+        except Exception:
+            pass
         salt = os.urandom(16)
         fkey = _derive_key(password, salt)
         token = Fernet(fkey).encrypt(master_key)

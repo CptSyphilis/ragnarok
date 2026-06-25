@@ -5,7 +5,6 @@ import datetime
 import hashlib
 import sys
 
-# ensure local scr package directory is importable when loaded as a script
 _SCR_DIR = Path(__file__).parent
 if str(_SCR_DIR) not in sys.path:
     sys.path.insert(0, str(_SCR_DIR))
@@ -53,18 +52,15 @@ def run_quarantine_encrypt(target: str, password: str, dry: bool = False, logger
             logger(f"Skipping missing file: {src}")
             continue
 
-        # determine relative path to preserve structure
         try:
             rel = src.relative_to(p)
         except Exception:
             rel = src.name
 
         (BACKUPS_DIR / rel).parent.mkdir(parents=True, exist_ok=True)
-        # copy to backups
         shutil.copy2(src, BACKUPS_DIR / rel)
         checksum = _sha256(BACKUPS_DIR / rel)
 
-        # move original to quarantine
         quarantine_path = quarantine_base / rel
         quarantine_path.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(str(src), str(quarantine_path))
@@ -76,7 +72,6 @@ def run_quarantine_encrypt(target: str, password: str, dry: bool = False, logger
             'sha256': checksum,
         })
 
-    # Obtain master key (create keystore if needed) and encrypt backups
     master_key = encrypter.get_or_create_master_key(password, logger=logger)
     if not master_key:
         logger("Failed to obtain master key; aborting encryption step.")
@@ -88,7 +83,6 @@ def run_quarantine_encrypt(target: str, password: str, dry: bool = False, logger
         backup_path = Path(e['backup'])
         if not backup_path.exists():
             continue
-        # determine encrypted output dir keeping relative structure
         try:
             rel = backup_path.relative_to(BACKUPS_DIR)
             out_dir = encrypted_base / rel.parent
@@ -103,7 +97,6 @@ def run_quarantine_encrypt(target: str, password: str, dry: bool = False, logger
             encrypted_count += 1
             e['encrypted'] = str(enc)
 
-    # write log
     LOGS_DIR.mkdir(parents=True, exist_ok=True)
     ts = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     out_path = LOGS_DIR / f'quarantine_encrypt_{ts}.json'

@@ -15,15 +15,12 @@ def load_source(path: Path):
             return data['signatures']
         if isinstance(data, list):
             return data
-        # unsupported JSON shape -> treat as empty list
         return []
     except Exception:
-        # fallback: treat as newline-separated
         return [line.strip() for line in text.splitlines() if line.strip()]
 
 
 def save_signatures(sigs):
-    # Deduplicate and do basic schema checks
     clean = []
     seen = set()
     for s in sigs:
@@ -55,7 +52,6 @@ def main():
             old = json.loads(SIG_FILE.read_text(encoding='utf-8')).get('signatures', [])
         except Exception:
             old = []
-        # Dedup: convert dicts to JSON strings for hashing, then rebuild
         seen = set()
         combined = []
         for sig in old + new:
@@ -64,7 +60,8 @@ def main():
                 seen.add(key)
                 combined.append(sig)
         save_signatures(combined)
-        print(f"Merged {len(new)} signatures, total now {len(combined)}")
+        added = len(combined) - len(old)
+        print(f"Merged {added} new signatures, total now {len(combined)}")
     else:
         save_signatures(new)
         print(f"Wrote {len(new)} signatures to {SIG_FILE}")

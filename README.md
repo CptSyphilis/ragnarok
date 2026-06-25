@@ -70,7 +70,7 @@ python3 backend/scr/encrypter.py -p /path/to/encrypt -w PASSWORD
 python3 backend/scr/decrypter.py -p PASSWORD
 ```
 
-The first time you encrypt, a master key is generated and stored (password-protected) in your user config directory — by default `~/Documents/LettKrypt_Config/keystore.json` on Linux/macOS, `Documents\LettKrypt_Config\keystore.json` on Windows. Keep your password safe: there is no recovery if it's lost.
+The first time you encrypt, a master key is generated and stored (password-protected) in your user config directory — by default `~/.config/ragnarok/keystore.json`. You can point this elsewhere with a `config_dir_path` entry in `~/.config/ragnarok/config_path.json`. Keep your password safe: there is no recovery if it's lost.
 
 Update the signature list from a local file (JSON list or plain text, one signature per line), or from a remote URL that returns `{"signatures": [...], "sha256": "..."}` (verified before being applied):
 

@@ -38,7 +38,6 @@ def cron_match(expr: str, dt: datetime) -> bool:
     for part, actual in zip(parts, vals):
         if part == '*':
             continue
-        # support comma-separated integers
         ok = False
         for token in part.split(','):
             token = token.strip()
@@ -79,7 +78,6 @@ def main(poll_interval=30):
             key = f'sched_{idx}_last'
             if cron_match(cron, now):
                 last = state.get(key)
-                # avoid running twice in same minute
                 if last == now.strftime('%Y%m%d%H%M'):
                     continue
                 run_scan(s)

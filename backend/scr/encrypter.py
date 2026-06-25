@@ -2,7 +2,6 @@ import os
 import sys
 from pathlib import Path
 
-# ensure local scr package directory is importable when loaded as a script
 _SCR_DIR = Path(__file__).parent
 if str(_SCR_DIR) not in sys.path:
     sys.path.insert(0, str(_SCR_DIR))
@@ -101,7 +100,7 @@ def encrypt_path(target: str, password: str, dry: bool = False, logger: Callable
 
     if not files_to_process:
         log_func(" No files found to encrypt.")
-        return True # No files to process is not an error
+        return True
 
     log_func(f"Found {len(files_to_process)} file(s) to process...")
 
