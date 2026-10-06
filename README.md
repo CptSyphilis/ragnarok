@@ -1,29 +1,76 @@
 # Ragnarok
 
-Ragnarok is a signature-based malware scanner with built-in quarantine and file encryption/decryption utilities, available via both a desktop GUI and a command-line interface.
+Ragnarok is a signature-based malware scanner with quarantine and file encryption/decryption built in, usable from a Tkinter GUI or a command line. Linux only. It's an educational/research project: detection relies on a small, user-maintained list of string, regex, and hex signatures, not a real malware database, heuristics, or sandboxing. Don't treat it as a replacement for a commercial antivirus product.
 
-**Status:** Educational / research project. Detection is based on a small, user-maintained signature list (string, regex, and hex patterns) — it is not a replacement for a commercial antivirus product.
+It can modify files and system state, so keep backups before scanning, quarantining, or encrypting anything, and read what an action does before confirming it, especially `--delete`. No warranty — you're responsible for your own data. The GUI's Settings menu has a "Show EULA" option that repeats this notice at any time.
 
-## Responsible use
+Install with Python 3.10+:
 
-This tool can modify files and system state. By using it, you agree to maintain current backups before scanning, quarantining, or encrypting anything; to review and understand an action before confirming it, especially `--delete`; and to use the software responsibly, lawfully, and at your own risk. No warranty is provided — the authors are not liable for data loss, damage, or misuse. The in-app Settings → "Show EULA" option reviews this notice at any time.
+```bash
+pip install -r backend/requirements.txt
+```
 
-## Features
+## Usage
 
-- Signature-based file scanning (literal strings, `/regex/flags`, and hex byte patterns)
-- JSON scan reports written to `backend/scr/logs/`, with optional path anonymization
-- Quarantine (move) or destructive delete (`--delete --yes`) of matched files
-- Combined quarantine + encrypted-backup workflow (`quarantine_encrypt.py`)
-- Password-based file encryption/decryption (Fernet, PBKDF2-derived key)
-- Manual and remote (sha256-verified) signature list updates
-- A simple polling scheduler for recurring scans
-- Tkinter desktop GUI with an optional OpenGL "HAL eye" visual, falling back to a plain canvas if OpenGL isn't available
-- Static demo frontend (not wired up to the backend — it just prints the equivalent CLI command)
+Scan a path and write a JSON report (non-destructive by default):
 
-## Repository layout
+```bash
+python3 backend/scr/core.py scan --debug --path /path/to/scan
+```
 
-```backend/
-  scr/            Core Python package: scanning, encryption, GUI, scheduler
+`--quarantine` moves matches instead of just reporting them; `--delete --yes` removes them outright. Scanning the filesystem root or system directories is blocked unless you pass `--allow-root` / `--allow-system`. If `settings.json` sets `"safe_delete": true`, `--delete` also needs `--force-delete`. Other flags: `--anonymize` hashes file paths in the report, `--follow-symlinks` is off by default, `--max-size` caps scanned file size (default 5MB).
+
+Store a recurring scan in `schedules.json` — this just writes the entry, it doesn't run anything:
+
+```bash
+python3 backend/scr/core.py schedule --cron "*/30 * * * *" --path /path/to/scan
+```
+
+`scheduler_worker.py` is the long-running process that actually polls `schedules.json` and runs scans on a match:
+
+```bash
+python3 backend/scr/scheduler_worker.py --poll 30
+```
+
+The combined quarantine + encrypt workflow scans a path, copies matches into a backup directory, moves the originals to quarantine, then encrypts the backups:
+
+```bash
+python -m backend.scr.quarantine_encrypt --path /path/to/scan --yes
+```
+
+Encrypt or decrypt directly (Fernet, key derived with PBKDF2):
+
+```bash
+python3 backend/scr/encrypter.py -p /path/to/encrypt -w PASSWORD
+python3 backend/scr/decrypter.py -p PASSWORD
+```
+
+The first encryption generates a password-protected master key, stored by default at `~/.config/ragnarok/keystore.json`. Point it elsewhere with a `config_dir_path` entry in `~/.config/ragnarok/config_path.json`. There's no recovery if you lose the password.
+
+Update signatures from a local file (JSON list or one signature per line) or a remote URL returning `{"signatures": [...], "sha256": "..."}` (verified before writing):
+
+```bash
+python3 backend/scr/signatures_updater.py /path/to/signatures.txt --merge
+python3 backend/scr/signatures_autoupdater.py https://example.com/sigs.json
+```
+
+The desktop GUI wraps scan, quarantine, encrypt, and decrypt in one window. It needs Tkinter (`python3-tk` on Debian/Ubuntu/Pop!_OS); Pillow is optional and only affects the splash screen.
+
+```bash
+python3 backend/scr/gui.py
+```
+
+`project_status.py` is a diagnostic: checks every module imports cleanly, summarizes the signature list, optionally runs a live scan, runs the test suite, and writes the result to `PROJECT_STATUS.txt`.
+
+```bash
+python3 backend/scr/project_status.py --scan-path /path/to/scan
+```
+
+Repository layout:
+
+```text
+backend/
+  scr/                Core package: scanning, encryption, GUI, scheduler
     core.py             Scan engine, signature loading, report writing, CLI
     encrypter.py        Encryption CLI and logic
     decrypter.py        Decryption CLI and logic
@@ -34,89 +81,12 @@ This tool can modify files and system state. By using it, you agree to maintain 
     signatures_autoupdater.py Remote signature updates (sha256-verified)
     scheduler_worker.py       Polls schedules.json and runs scans
     gui.py               Tkinter desktop GUI
-frontend/         Static demo page (not connected to the backend)
+    project_status.py    Diagnostic report: module imports, signature summary, live scan, test run
+frontend/         Static demo page (not connected to the backend, just prints the equivalent CLI command)
 assets/           Icons and images
 tests/            pytest test suite
 ```
 
-## Installation
+A few things that trip people up: if the GUI won't launch, install Tkinter (`sudo apt-get install python3-tk` on Debian/Ubuntu/Pop!_OS) or stick to the CLI. Import errors usually mean `pip install -r backend/requirements.txt` wasn't run, or you're on an older Python. "Permission denied" while scanning means you hit a directory you don't own or a protected system path. Encryption/decryption failures are almost always the `cryptography` package missing or a wrong password — a wrong password just fails to unlock the keystore rather than producing garbage output. If no signatures load, check that `backend/scr/signatures.json` exists, or run `signatures_updater.py` to populate it.
 
-Requires Python 3.10+.
-
-```bash
-pip install -r backend/requirements.txt
-```
-
-## Usage
-
-Scan a path and report matches:
-
-```bash
-python3 backend/scr/core.py scan --debug --path /path/to/scan
-```
-
-Add `--quarantine` to move matched files instead of just reporting them, or `--delete --yes` to delete them outright (destructive — confirm you mean it). By default, scanning the filesystem root or known system directories is blocked; override with `--allow-root` / `--allow-system` if you really need to.
-
-Run the combined quarantine-and-encrypt workflow, which scans a path, copies matches to a backup directory, moves the originals to quarantine, and encrypts the backups:
-
-```bash
-python -m backend.scr.quarantine_encrypt --path /path/to/scan --yes
-```
-
-Encrypt a file or folder, and decrypt everything in the backup directory:
-
-```bash
-python3 backend/scr/encrypter.py -p /path/to/encrypt -w PASSWORD
-python3 backend/scr/decrypter.py -p PASSWORD
-```
-
-The first time you encrypt, a master key is generated and stored (password-protected) in your user config directory — by default `~/.config/ragnarok/keystore.json`. You can point this elsewhere with a `config_dir_path` entry in `~/.config/ragnarok/config_path.json`. Keep your password safe: there is no recovery if it's lost.
-
-Update the signature list from a local file (JSON list or plain text, one signature per line), or from a remote URL that returns `{"signatures": [...], "sha256": "..."}` (verified before being applied):
-
-```bash
-python3 backend/scr/signatures_updater.py /path/to/signatures.txt --merge
-python3 backend/scr/signatures_autoupdater.py https://example.com/sigs.json
-```
-
-Run the scheduler, which polls `schedules.json` and matches simple 5-field cron expressions against the current time:
-
-```bash
-python3 backend/scr/scheduler_worker.py --poll 30
-```
-
-Launch the desktop GUI, which provides scan, quarantine, encrypt, and decrypt controls in one window. It requires Tkinter (`python3-tk` on Debian/Ubuntu/Pop!_OS); Pillow is optional and the GUI still runs without it, just with a simpler visual.
-
-```bash
-python3 backend/scr/gui.py
-```
-
-## FAQ
-
-**Is this a replacement for antivirus software?** No. Detection relies on a small, hand-maintained signature list, not a real malware-signature database, heuristics, or sandboxing. Use a dedicated antivirus product for real protection.
-
-**Will this delete my files?** Only if you explicitly pass `--delete --yes` to the scan command. By default, Ragnarok only reports matches; quarantining (moving files) requires `--quarantine`.
-
-**Can I use this on macOS/Linux?** Yes — all the Python tooling is cross-platform.
-
-**How often should I update signatures?** As often as you maintain your own signature list — there's no built-in threat-intelligence feed. Use the scheduler to automate repeat scans.
-
-## Troubleshooting
-
-**GUI won't launch** — install Tkinter (`sudo apt-get install python3-tk` on Debian/Ubuntu/Pop!_OS), or use the command-line tools instead.
-
-**Import errors** — run `pip install -r backend/requirements.txt` and confirm you're on Python 3.10+.
-
-**"Permission denied" while scanning** — you're likely scanning a directory you don't own, or a protected system path. Scan your own user directories, or re-run with elevated privileges if you understand the risk.
-
-**Encryption/decryption fails** — confirm the `cryptography` package is installed, and double-check the password; a wrong password fails to unlock the keystore rather than producing garbled output.
-
-**No signatures loaded** — confirm `backend/scr/signatures.json` exists, or run `signatures_updater.py` to populate it.
-
-## Contributing
-
-Contributions are welcome. Please open an issue for larger changes, and include tests or reproduction steps where applicable.
-
-## License
-
-This project is licensed under the MIT License. See `LICENSE` for details.
+Licensed under MIT — see `LICENSE`.

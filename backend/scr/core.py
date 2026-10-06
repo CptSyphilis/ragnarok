@@ -25,6 +25,11 @@ except ImportError:
     from pathmanager import LOGS_DIR, SECURE_DIR, BACKUPS_DIR, RESTORE_DIR
 
 try:
+    from .clamav_scan import clamav_scan_path, clamscan_available
+except ImportError:
+    from clamav_scan import clamav_scan_path, clamscan_available
+
+try:
     LOG_DIR = LOGS_DIR
 except Exception:
     pass
@@ -99,7 +104,7 @@ def load_signatures(path=None):
     return compiled
 
 
-def scan_path(root, signatures, max_size=5 * 1024 * 1024, follow_symlinks: bool = False):
+def scan_path(root, signatures, max_size=5 * 1024 * 1024, follow_symlinks: bool = False, result_meta=None):
     matches = []
     root = Path(root)
     if DEBUG:
@@ -126,6 +131,8 @@ def scan_path(root, signatures, max_size=5 * 1024 * 1024, follow_symlinks: bool 
                 continue
     if DEBUG:
         print(f"[DEBUG] TOTAL: {len(candidates)}")
+    if result_meta is not None:
+        result_meta['scanned_count'] = len(candidates)
     for p in candidates:
         if p.is_file():
             if DEBUG:
@@ -173,11 +180,11 @@ def scan_path(root, signatures, max_size=5 * 1024 * 1024, follow_symlinks: bool 
     return matches
 
 
-def write_report(matches, out_dir=None, anonymize: bool = False):
+def write_report(matches, out_dir=None, anonymize: bool = False, scanned_count: int = 0):
     out_dir = Path(out_dir) if out_dir else LOG_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
-    ts = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
-    out_path = out_dir / f'scan_{ts}.json'
+    ts = datetime.datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
+    out_path = out_dir / f'scan_report_{ts}.json'
     def _anon(path: str) -> str:
         try:
             import hashlib
@@ -193,6 +200,7 @@ def write_report(matches, out_dir=None, anonymize: bool = False):
     ]
     report = {
         'timestamp': ts,
+        'scanned_count': scanned_count,
         'matches': sanitized,
         'summary': {
             'files_found': len(matches)
@@ -268,6 +276,7 @@ def main():
     scan_p.add_argument('--allow-root', action='store_true', help='Allow scanning drive root or / (dangerous)')
     scan_p.add_argument('--allow-system', action='store_true', help='Allow scanning system directories like Windows/, System32, /proc, /sys, /dev')
     scan_p.add_argument('--anonymize', action='store_true', help='Anonymize file paths in reports by hashing')
+    scan_p.add_argument('--clamav', action='store_true', help='Also scan with ClamAV for known malware signatures')
 
     sched_p = sub.add_parser('schedule')
     sched_p.add_argument('--cron', required=True, help='Cron-like expression for schedule (stored, not executed)')
@@ -281,6 +290,9 @@ def main():
 
     if args.cmd == 'scan':
         target = Path(args.path).resolve()
+        if not target.exists():
+            print(f'Path does not exist: {target}', file=sys.stderr)
+            sys.exit(1)
         is_root = False
         try:
             if target == target.anchor and target.anchor != '':
@@ -314,8 +326,19 @@ def main():
         if not sigs:
             print('No signatures found; create signatures.json next to core.py or pass --signatures', file=sys.stderr)
             sys.exit(1)
-        matches = scan_path(args.path, sigs, max_size=args.max_size, follow_symlinks=getattr(args, 'follow_symlinks', False))
-        out = write_report(matches, anonymize=getattr(args, 'anonymize', False))
+        scan_meta = {}
+        matches = scan_path(args.path, sigs, max_size=args.max_size, follow_symlinks=getattr(args, 'follow_symlinks', False), result_meta=scan_meta)
+        if getattr(args, 'clamav', False):
+            if not clamscan_available():
+                print('clamscan not found; install the clamav package to use --clamav', file=sys.stderr)
+            else:
+                if DEBUG:
+                    print('[DEBUG] Running ClamAV scan...')
+                clam_matches = clamav_scan_path(args.path)
+                if DEBUG:
+                    print(f'[DEBUG] ClamAV found {len(clam_matches)} matches')
+                matches.extend(clam_matches)
+        out = write_report(matches, anonymize=getattr(args, 'anonymize', False), scanned_count=scan_meta.get('scanned_count', 0))
         print(f'Scan complete. Report written to: {out}')
         if args.delete and matches:
             if SETTINGS.get('safe_delete') and not getattr(args, 'force_delete', False):

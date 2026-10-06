@@ -13,6 +13,8 @@ from pathmanager import BACKUPS_DIR, LOGS_DIR
 import core
 import encrypter
 
+QUARANTINE_DIR = Path(__file__).with_name('quarantine')
+
 
 def _sha256(path: Path) -> str:
     h = hashlib.sha256()
@@ -35,7 +37,7 @@ def run_quarantine_encrypt(target: str, password: str, dry: bool = False, logger
         logger("No matches found; nothing to quarantine/encrypt.")
         return {'matches': 0}
 
-    quarantine_base = Path(__file__).with_name('quarantine')
+    quarantine_base = QUARANTINE_DIR
     encrypted_base = BACKUPS_DIR / 'encrypted'
     quarantine_base.mkdir(parents=True, exist_ok=True)
     encrypted_base.mkdir(parents=True, exist_ok=True)

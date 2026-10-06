@@ -109,7 +109,7 @@ def check_live_scan(scan_path):
 def check_reports():
     lines = ['== SCAN REPORTS ON DISK ==']
     logs_dir = SCR_DIR / 'logs'
-    reports = sorted(logs_dir.glob('scan_*.json')) if logs_dir.exists() else []
+    reports = sorted(logs_dir.glob('scan_*.json'), key=lambda p: p.stat().st_mtime) if logs_dir.exists() else []
     lines.append(f'  Reports directory: {logs_dir}')
     lines.append(f'  Report count     : {len(reports)}')
     if reports:

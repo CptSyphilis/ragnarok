@@ -2,6 +2,7 @@ import sys
 import threading
 import subprocess
 import json
+import math
 import os
 import tempfile
 from pathlib import Path
@@ -78,19 +79,26 @@ if HAVE_TK:
             self.log_entry_map: dict[str, dict] = {}
             self.last_process_args: list[str] | None = None
             self.selected_log_entry = None
-            self.bg_dark = '#020308'
-            self.bg_darker = '#000000'
-            self.bg_panel = '#05060d'
-            self.bg_panel_hover = '#0a0f1a'
-            self.border_color = '#2b2f3a'
-            self.accent_red = '*"ff4b4b'
-            self.accent_blue = '#5ea7ff'
-            self.accent_green = '#40e07a'
-            self.accent_purple = '#bd8cff'
-            self.text_primary = '#f3f4f6'
-            self.text_secondary = '#8b91a2'
-            
+            self.bg_dark = '#14171c'
+            self.bg_darker = '#0d0f13'
+            self.bg_panel = '#1b1f26'
+            self.bg_panel_hover = '#242932'
+            self.border_color = '#2c313b'
+            self.accent_red = '#e2596b'
+            self.accent_blue = '#5fd0c0'
+            self.accent_green = '#6cce85'
+            self.accent_purple = '#9d8cff'
+            self.text_primary = '#eef0f4'
+            self.text_secondary = '#8e95a3'
+            self.tab_colors = {
+                'scan': self.accent_red,
+                'reports': self.accent_purple,
+                'encrypt': self.accent_blue,
+                'decrypt': self.accent_green,
+            }
+
             self.configure(bg=self.bg_dark)
+            self.option_add('*Button.highlightThickness', 0)
             try:
                 from .splash import Splash
                 Splash(self, BG_IMAGE, self.settings).show_and_then_init(self._splash_init_callback)
@@ -120,10 +128,10 @@ if HAVE_TK:
             logo_frame.pack_propagate(False)
 
             tk.Label(logo_frame, text='RAGNAROK SCANNER',
-                    font=('Segoe UI', 13, 'bold'),
+                    font=('Fira Sans', 13, 'bold'),
                     bg=self.bg_darker, fg=self.text_primary).pack(pady=(28, 0))
             tk.Label(logo_frame, text='Signature-based malware scanner',
-                    font=('Segoe UI', 8),
+                    font=('Fira Sans', 8),
                     bg=self.bg_darker, fg=self.text_secondary).pack(pady=(2, 6))
             
             tk.Frame(sidebar, bg=self.border_color, height=1).pack(fill='x')
@@ -135,17 +143,22 @@ if HAVE_TK:
                 ('Decrypt', 'decrypt')
             ]
             
+            self.nav_buttons = {}
             for text, view in nav_items:
-                btn = tk.Button(sidebar, text=text, 
+                row = tk.Frame(sidebar, bg=self.bg_darker)
+                row.pack(fill='x', pady=1)
+                tk.Frame(row, bg=self.tab_colors[view], width=4).pack(side='left', fill='y')
+                btn = tk.Button(row, text=text,
                                command=lambda v=view: self.show_view(v),
-                               bg=self.bg_panel if view == self.current_view else self.bg_darker,
+                               bg=self.bg_darker,
                                fg=self.text_primary,
                                relief='flat', bd=0, padx=20, pady=14,
-                               font=('Segoe UI', 10),
+                               font=('Fira Sans', 10),
                                anchor='w',
                                cursor='hand2',
                                activebackground=self.bg_panel_hover)
-                btn.pack(fill='x', pady=1)
+                btn.pack(side='left', fill='x', expand=True)
+                self.nav_buttons[view] = btn
             
             tk.Frame(sidebar, bg=self.bg_darker).pack(fill='both', expand=True)
             tk.Frame(sidebar, bg=self.border_color, height=1).pack(fill='x')
@@ -154,14 +167,14 @@ if HAVE_TK:
                                     command=self.open_settings,
                                     bg=self.bg_darker, fg=self.text_secondary,
                                     relief='flat', bd=0, padx=20, pady=14,
-                                    font=('Segoe UI', 9),
+                                    font=('Fira Sans', 9),
                                     anchor='w', cursor='hand2')
             settings_btn.pack(fill='x')
             
             main = tk.Frame(self, bg=self.bg_dark)
             main.pack(side='left', fill='both', expand=True)
             
-            top_bar = tk.Frame(main, bg=self.bg_panel, height=70)
+            top_bar = tk.Frame(main, bg=self.bg_panel, height=110)
             top_bar.pack(fill='x', padx=2, pady=2)
             top_bar.pack_propagate(False)
             
@@ -169,35 +182,41 @@ if HAVE_TK:
             top_inner.pack(fill='both', expand=True, padx=20, pady=15)
             
             tk.Label(top_inner, text='SELECT FILES OR FOLDER TO SCAN', 
-                    font=('Segoe UI', 10, 'bold'),
+                    font=('Fira Sans', 10, 'bold'),
                     bg=self.bg_panel, fg=self.text_primary).pack(anchor='w')
             
-            path_frame = tk.Frame(top_inner, bg=self.bg_dark, highlightbackground=self.border_color,
-                                 highlightthickness=2)
+            path_frame = tk.Frame(top_inner, bg=self.bg_darker, highlightbackground=self.border_color,
+                                 highlightthickness=1)
             path_frame.pack(fill='x', pady=(4, 0))
-            
+
             self.path_var = tk.StringVar(value='.')
             self.path_entry = tk.Entry(path_frame, textvariable=self.path_var,
-                                      font=('Segoe UI', 11),
-                                      bg='#0a0f14', fg=self.text_primary,
+                                      font=('Fira Mono', 11),
+                                      bg=self.bg_panel, fg=self.text_primary,
                                       relief='flat', bd=0,
+                                      highlightthickness=0,
                                       insertbackground=self.accent_blue)
-            self.path_entry.pack(side='left', fill='both', expand=True, padx=12, pady=10)
-            
+            self.path_entry.pack(side='left', fill='both', expand=True, padx=(12, 6), pady=8, ipady=4)
+
             btn_folder = tk.Button(path_frame, text='Folder',
-                                  command=lambda: self.path_var.set(filedialog.askdirectory(initialdir='.')),
+                                  command=lambda: self._pick_path(filedialog.askdirectory),
                                   bg=self.bg_panel, fg=self.text_primary,
                                   relief='flat', bd=0, padx=14, pady=8,
-                                  font=('Segoe UI', 12, 'bold'), cursor='hand2')
-            btn_folder.pack(side='right', padx=6)
-            
+                                  highlightthickness=0,
+                                  font=('Fira Sans', 11, 'bold'), cursor='hand2')
+            btn_folder.pack(side='right', padx=(0, 8), pady=8)
+
             btn_file = tk.Button(path_frame, text='File',
-                                command=lambda: self.path_var.set(filedialog.askopenfilename(initialdir='.')),
+                                command=lambda: self._pick_path(filedialog.askopenfilename),
                                 bg=self.bg_panel, fg=self.text_primary,
                                 relief='flat', bd=0, padx=14, pady=8,
-                                font=('Segoe UI', 12, 'bold'), cursor='hand2')
-            btn_file.pack(side='right')
-            
+                                highlightthickness=0,
+                                font=('Fira Sans', 11, 'bold'), cursor='hand2')
+            btn_file.pack(side='right', pady=8)
+
+            self.accent_line = tk.Frame(main, bg=self.tab_colors['scan'], height=3)
+            self.accent_line.pack(fill='x')
+
             action_bar = tk.Frame(main, bg=self.bg_dark, height=60)
             action_bar.pack(fill='x', padx=2)
             action_bar.pack_propagate(False)
@@ -209,7 +228,7 @@ if HAVE_TK:
                                 command=self.run_scan,
                                 bg=self.accent_red, fg='white',
                                 relief='flat', bd=0, padx=28, pady=10,
-                                font=('Segoe UI', 10, 'bold'),
+                                font=('Fira Sans', 10, 'bold'),
                                 cursor='hand2')
             self.primary_action_btn.pack(side='left', padx=(0, 10))
 
@@ -217,7 +236,7 @@ if HAVE_TK:
                                 command=self.run_demo_scan,
                                 bg=self.bg_panel, fg=self.accent_green,
                                 relief='flat', bd=0, padx=16, pady=10,
-                                font=('Segoe UI', 9, 'bold'),
+                                font=('Fira Sans', 9, 'bold'),
                                 cursor='hand2',
                                 highlightbackground=self.border_color,
                                 highlightthickness=1)
@@ -230,7 +249,7 @@ if HAVE_TK:
                 btn = tk.Button(action_inner, text=text, command=cmd,
                                bg=self.bg_panel, fg=color,
                                relief='flat', bd=0, padx=20, pady=10,
-                               font=('Segoe UI', 9, 'bold'),
+                               font=('Fira Sans', 9, 'bold'),
                                cursor='hand2',
                                highlightbackground=self.border_color,
                                highlightthickness=1)
@@ -242,6 +261,8 @@ if HAVE_TK:
 
             hub_inner = tk.Frame(hub_frame, bg=self.bg_panel)
             hub_inner.pack(expand=True)
+            self.hub_inner = hub_inner
+            self.reports_panel = tk.Frame(hub_frame, bg=self.bg_panel)
 
             metrics_frame = tk.Frame(hub_inner, bg=self.bg_panel)
             metrics_frame.pack(pady=(18, 6))
@@ -250,14 +271,14 @@ if HAVE_TK:
             self.match_var = tk.StringVar(value='0')
 
             tk.Label(metrics_frame, text='FILES CHECKED',
-                     font=('Consolas', 9), bg=self.bg_panel, fg=self.text_secondary).pack(side='left', padx=(0, 6))
+                     font=('Fira Mono', 9), bg=self.bg_panel, fg=self.text_secondary).pack(side='left', padx=(0, 6))
             tk.Label(metrics_frame, textvariable=self.scanned_var,
-                     font=('Consolas', 11, 'bold'), bg=self.bg_panel, fg=self.accent_blue).pack(side='left', padx=(0, 26))
+                     font=('Fira Mono', 11, 'bold'), bg=self.bg_panel, fg=self.accent_blue).pack(side='left', padx=(0, 26))
 
             tk.Label(metrics_frame, text='THREATS FOUND',
-                     font=('Consolas', 9), bg=self.bg_panel, fg=self.text_secondary).pack(side='left', padx=(0, 6))
+                     font=('Fira Mono', 9), bg=self.bg_panel, fg=self.text_secondary).pack(side='left', padx=(0, 6))
             tk.Label(metrics_frame, textvariable=self.match_var,
-                     font=('Consolas', 11, 'bold'), bg=self.bg_panel, fg=self.accent_red).pack(side='left')
+                     font=('Fira Mono', 11, 'bold'), bg=self.bg_panel, fg=self.accent_red).pack(side='left')
 
             status_bar = tk.Frame(main, bg=self.bg_panel, height=35)
             status_bar.pack(fill='x', side='bottom')
@@ -276,6 +297,8 @@ if HAVE_TK:
             self.status_label = tk.Label(status_bar, textvariable=self.status_var,
                 font=('Segoe UI Semibold', 10), bg=self.bg_panel, fg=self.text_primary)
             self.status_label.pack(side='right', padx=20, pady=8)
+
+            self._apply_tab_colors(self.current_view)
 
         def setup_background(self):
             if not HAVE_PIL or not BG_IMAGE.exists():
@@ -321,48 +344,45 @@ if HAVE_TK:
             except Exception:
                 pass
         
+        def _draw_pill(self, canvas, x0, y0, x1, y1, fill):
+            r = (y1 - y0) / 2
+            if x1 - x0 < 1:
+                return
+            if x1 - x0 < 2 * r:
+                x1 = x0 + 2 * r
+            canvas.create_oval(x0, y0, x0 + 2 * r, y1, fill=fill, outline='')
+            canvas.create_oval(x1 - 2 * r, y0, x1, y1, fill=fill, outline='')
+            canvas.create_rectangle(x0 + r, y0, x1 - r, y1, fill=fill, outline='')
+
         def draw_loader(self):
             if not self.is_scanning:
                 self.loader_canvas.delete('all')
                 return
-            
+
             self.loader_canvas.delete('all')
-            
+
             canvas_w = int(self.loader_canvas.cget('width'))
             canvas_h = int(self.loader_canvas.cget('height'))
-            
+
             bar_height = 10
             y_bar = (canvas_h - bar_height) // 2
-            
-            self.loader_canvas.create_rectangle(0, y_bar, canvas_w, y_bar+bar_height, 
-                                               fill=self.bg_darker, outline='')
-            
-            pct = 0.0
+
+            self._draw_pill(self.loader_canvas, 0, y_bar, canvas_w, y_bar + bar_height, self.bg_darker)
+
             total = getattr(self, 'progress_total', 0) or 0
             scanned = self.scanned_count
             if total > 0:
                 pct = max(0.0, min(1.0, scanned / total))
-            fill_w = int(pct * canvas_w)
-            self.loader_canvas.create_rectangle(0, y_bar, fill_w, y_bar+bar_height, 
-                                               fill=self.accent_green, outline='')
+                fill_w = max(bar_height, int(pct * canvas_w))
+                self._draw_pill(self.loader_canvas, 0, y_bar, fill_w, y_bar + bar_height, self.accent_blue)
+            else:
+                seg_w = max(bar_height, canvas_w // 4)
+                span = canvas_w - seg_w
+                pos = int(span * (0.5 + 0.5 * math.sin(math.radians(self.loader_angle)))) if span > 0 else 0
+                self._draw_pill(self.loader_canvas, pos, y_bar, pos + seg_w, y_bar + bar_height, self.accent_blue)
 
-            center_x = canvas_w // 2
-            center_y = canvas_h // 2
-            size = 16
-            
-            start_angle = self.loader_angle
-            extent = 270
-            
-            self.loader_canvas.create_arc(
-                center_x - size//2, center_y - size//2,
-                center_x + size//2, center_y + size//2,
-                start=start_angle, extent=extent,
-                outline=self.accent_red, width=3,
-                style='arc'
-            )
-            
-            self.loader_angle = (self.loader_angle + 10) % 360
-            
+            self.loader_angle = (self.loader_angle + 6) % 360
+
             if self.is_scanning:
                 self.after(self.loader_speed_ms, self.draw_loader)
         
@@ -399,13 +419,30 @@ if HAVE_TK:
                 messagebox.showinfo('Notice', 'Consent not accepted. Operation cancelled.')
                 return False
         
+        def _apply_tab_colors(self, view):
+            color = self.tab_colors.get(view, self.accent_red)
+            for name, btn in getattr(self, 'nav_buttons', {}).items():
+                if name == view:
+                    btn.configure(bg=self.bg_panel, fg=color, font=('Fira Sans', 10, 'bold'))
+                else:
+                    btn.configure(bg=self.bg_darker, fg=self.text_primary, font=('Fira Sans', 10))
+            if hasattr(self, 'accent_line'):
+                self.accent_line.configure(bg=color)
+            if hasattr(self, 'primary_action_btn'):
+                fg = 'white' if view == 'scan' else self.bg_darker
+                self.primary_action_btn.configure(bg=color, fg=fg, activebackground=color, activeforeground=fg)
+
         def show_view(self, view):
             self.current_view = view
-            for widget in self.winfo_children():
-                if isinstance(widget, tk.Frame):
-                    for child in widget.winfo_children():
-                        if isinstance(child, tk.Button) and child.cget('text').split()[-1].lower() == view:
-                            child.configure(bg=self.bg_panel)
+            self._apply_tab_colors(view)
+
+            if hasattr(self, 'reports_panel'):
+                if view == 'reports':
+                    self.hub_inner.pack_forget()
+                    self.reports_panel.pack(fill='both', expand=True, padx=20, pady=20)
+                else:
+                    self.reports_panel.pack_forget()
+                    self.hub_inner.pack(expand=True)
 
             if hasattr(self, 'primary_action_btn'):
                 if view == 'scan':
@@ -424,11 +461,11 @@ if HAVE_TK:
                     if hasattr(self, 'output_header_label'):
                         self.output_header_label.config(text='DECRYPTION PROGRESS')
                 elif view == 'reports':
-                    self.primary_action_btn.configure(text='REFRESH LIST', command=self.list_reports)
+                    self.primary_action_btn.configure(text='REFRESH LIST', command=self.show_inline_reports)
                     if hasattr(self, 'output_header_label'):
                         self.output_header_label.config(text='SCAN HISTORY')
                     self._reset_log_entries()
-                    self.list_reports()
+                    self.show_inline_reports()
                 else:
                     self.primary_action_btn.configure(text='START', command=self.run_scan)
                     self._reset_log_entries()
@@ -542,7 +579,14 @@ if HAVE_TK:
             self.append_output('')
             self.append_output(f'Scan finished (status: {proc.returncode})', event_meta={'scan_result': True})
             
-            self.after(1000, lambda: self.show_view('reports'))
+            self.after(1000, self.list_reports)
+
+        def _pick_path(self, dialog_fn):
+            current = self.path_var.get().strip()
+            start_dir = current if current and Path(current).is_dir() else str(Path(current).parent) if current and Path(current).parent.exists() else os.path.expanduser('~')
+            chosen = dialog_fn(initialdir=start_dir)
+            if chosen:
+                self.path_var.set(chosen)
 
         def run_scan(self):
             if not self.ensure_consent():
@@ -553,6 +597,8 @@ if HAVE_TK:
                 args.append('--anonymize')
             if bool(self.settings.get('follow_symlinks', False)):
                 args.append('--follow-symlinks')
+            if bool(self.settings.get('use_clamav', True)):
+                args.append('--clamav')
             if bool(self.settings.get('advanced_mode', False)) and bool(self.settings.get('allow_root_scan', False)):
                 args.append('--allow-root')
             if bool(self.settings.get('advanced_mode', False)) and bool(self.settings.get('allow_system_scan', False)):
@@ -588,6 +634,8 @@ if HAVE_TK:
                 args.append('--anonymize')
             if bool(self.settings.get('follow_symlinks', False)):
                 args.append('--follow-symlinks')
+            if bool(self.settings.get('use_clamav', True)):
+                args.append('--clamav')
             if bool(self.settings.get('advanced_mode', False)) and bool(self.settings.get('allow_root_scan', False)):
                 args.append('--allow-root')
             if bool(self.settings.get('advanced_mode', False)) and bool(self.settings.get('allow_system_scan', False)):
@@ -610,6 +658,8 @@ if HAVE_TK:
                 args.append('--anonymize')
             if bool(self.settings.get('follow_symlinks', False)):
                 args.append('--follow-symlinks')
+            if bool(self.settings.get('use_clamav', True)):
+                args.append('--clamav')
             if bool(self.settings.get('advanced_mode', False)) and bool(self.settings.get('allow_root_scan', False)):
                 args.append('--allow-root')
             if bool(self.settings.get('advanced_mode', False)) and bool(self.settings.get('allow_system_scan', False)):
@@ -622,123 +672,220 @@ if HAVE_TK:
             except Exception:
                 os._exit(0)
 
+        def _load_reports(self):
+            LOGS.mkdir(parents=True, exist_ok=True)
+            return sorted(LOGS.glob('scan_report_*.json'), key=lambda p: p.stat().st_mtime, reverse=True)
+
+        def _fill_report_list(self, container, reports, refresh, bg):
+            for child in container.winfo_children():
+                child.destroy()
+
+            if not reports:
+                tk.Label(container, text='No scan reports yet. Run a scan to generate one.',
+                         font=('Fira Sans', 11), bg=bg, fg=self.text_secondary).pack(pady=40)
+                return
+
+            canvas = tk.Canvas(container, bg=bg, highlightthickness=0)
+            scrollbar = tk.Scrollbar(container, orient='vertical', command=canvas.yview)
+            scrollable_frame = tk.Frame(canvas, bg=bg)
+
+            scrollable_frame.bind(
+                '<Configure>',
+                lambda e: canvas.configure(scrollregion=canvas.bbox('all'))
+            )
+
+            window_id = canvas.create_window((0, 0), window=scrollable_frame, anchor='nw')
+            canvas.bind('<Configure>', lambda e: canvas.itemconfigure(window_id, width=e.width))
+            canvas.configure(yscrollcommand=scrollbar.set)
+
+            canvas.pack(side='left', fill='both', expand=True)
+            scrollbar.pack(side='right', fill='y')
+
+            for report_path in reports:
+                try:
+                    data = json.loads(report_path.read_text(encoding='utf-8'))
+
+                    card = tk.Frame(scrollable_frame, bg=self.bg_darker,
+                                   highlightbackground=self.border_color, highlightthickness=1)
+                    card.pack(fill='x', pady=(0, 10))
+
+                    inner = tk.Frame(card, bg=self.bg_darker)
+                    inner.pack(fill='x', padx=15, pady=12)
+
+                    ts = data.get('timestamp', report_path.stem.replace('scan_report_', ''))
+                    tk.Label(inner, text=ts,
+                             font=('Fira Mono', 11, 'bold'),
+                             bg=self.bg_darker, fg=self.text_primary).pack(anchor='w')
+
+                    stats_frame = tk.Frame(inner, bg=self.bg_darker)
+                    stats_frame.pack(anchor='w', pady=(4, 0))
+
+                    scanned = data.get('scanned_count', 0)
+                    matches = len(data.get('matches', []))
+
+                    tk.Label(stats_frame, text=f'{scanned} files',
+                             font=('Fira Sans', 9),
+                             bg=self.bg_darker, fg=self.text_secondary).pack(side='left', padx=(0, 15))
+
+                    threat_color = self.accent_red if matches > 0 else self.accent_green
+                    tk.Label(stats_frame, text=f'{matches} threats',
+                             font=('Fira Sans', 9, 'bold'),
+                             bg=self.bg_darker, fg=threat_color).pack(side='left')
+
+                    btn_frame = tk.Frame(inner, bg=self.bg_darker)
+                    btn_frame.pack(anchor='e', pady=(8, 0))
+
+                    tk.Button(btn_frame, text='Open Report',
+                             command=lambda p=report_path, d=data: self._show_report_detail(p, d),
+                             bg=self.bg_panel, fg=self.accent_blue,
+                             relief='flat', bd=0, padx=12, pady=6,
+                             font=('Fira Sans', 9, 'bold'),
+                             cursor='hand2').pack(side='left', padx=(0, 6))
+
+                    if matches > 0:
+                        tk.Button(btn_frame, text='Delete Report',
+                                 command=lambda p=report_path: self._delete_report(p, refresh),
+                                 bg=self.bg_panel, fg=self.text_secondary,
+                                 relief='flat', bd=0, padx=12, pady=6,
+                                 font=('Fira Sans', 9),
+                                 cursor='hand2').pack(side='left')
+
+                except Exception:
+                    continue
+
+        def show_inline_reports(self):
+            if not hasattr(self, 'reports_panel'):
+                return
+            self._fill_report_list(self.reports_panel, self._load_reports(),
+                                   self.show_inline_reports, self.bg_panel)
+
         def list_reports(self):
-            if not LOGS.exists():
-                LOGS.mkdir(parents=True, exist_ok=True)
-            
-            reports = sorted(LOGS.glob('scan_report_*.json'), key=lambda p: p.stat().st_mtime, reverse=True)
-            
+            reports = self._load_reports()
+
             if not reports and messagebox:
                 messagebox.showinfo('No Reports', 'No scan reports found yet.\n\nRun a scan to generate reports.')
                 return
-            
+
             win = tk.Toplevel(self)
             win.title('Scan Reports')
             win.geometry('900x650')
             win.configure(bg=self.bg_dark)
             win.transient(self)
-            
+
             header = tk.Frame(win, bg=self.bg_panel, height=60)
             header.pack(fill='x')
             header.pack_propagate(False)
-            
-            tk.Label(header, text='Scan Reports', 
-                     font=('Segoe UI', 16, 'bold'),
+
+            tk.Label(header, text='Scan Reports',
+                     font=('Fira Sans', 16, 'bold'),
                      bg=self.bg_panel, fg=self.text_primary).pack(side='left', padx=20, pady=15)
-            
-            tk.Label(header, text=f'{len(reports)} reports found', 
-                     font=('Segoe UI', 10),
+
+            tk.Label(header, text=f'{len(reports)} reports found',
+                     font=('Fira Sans', 10),
                      bg=self.bg_panel, fg=self.text_secondary).pack(side='left', padx=10)
-            
+
             tk.Frame(win, bg=self.border_color, height=1).pack(fill='x')
-            
-            list_container = tk.Frame(win, bg=self.bg_dark)
-            list_container.pack(fill='both', expand=True, padx=20, pady=20)
-            
-            canvas = tk.Canvas(list_container, bg=self.bg_dark, highlightthickness=0)
-            scrollbar = tk.Scrollbar(list_container, orient='vertical', command=canvas.yview)
-            scrollable_frame = tk.Frame(canvas, bg=self.bg_dark)
-            
-            scrollable_frame.bind(
-                '<Configure>',
-                lambda e: canvas.configure(scrollregion=canvas.bbox('all'))
-            )
-            
-            canvas.create_window((0, 0), window=scrollable_frame, anchor='nw')
-            canvas.configure(yscrollcommand=scrollbar.set)
-            
-            canvas.pack(side='left', fill='both', expand=True)
-            scrollbar.pack(side='right', fill='y')
-            
-            for report_path in reports:
-                try:
-                    data = json.loads(report_path.read_text(encoding='utf-8'))
-                    
-                    card = tk.Frame(scrollable_frame, bg=self.bg_panel, 
-                                   highlightbackground=self.border_color, highlightthickness=1)
-                    card.pack(fill='x', pady=(0, 10))
-                    
-                    inner = tk.Frame(card, bg=self.bg_panel)
-                    inner.pack(fill='x', padx=15, pady=12)
-                    
-                    ts = data.get('timestamp', report_path.stem.replace('scan_report_', ''))
-                    tk.Label(inner, text=ts,
-                             font=('Consolas', 11, 'bold'),
-                             bg=self.bg_panel, fg=self.text_primary).pack(anchor='w')
-                    
-                    stats_frame = tk.Frame(inner, bg=self.bg_panel)
-                    stats_frame.pack(anchor='w', pady=(4, 0))
-                    
-                    scanned = data.get('scanned_count', 0)
-                    matches = len(data.get('matches', []))
-                    
-                    tk.Label(stats_frame, text=f'{scanned} files',
-                             font=('Segoe UI', 9),
-                             bg=self.bg_panel, fg=self.text_secondary).pack(side='left', padx=(0, 15))
-                    
-                    threat_color = self.accent_red if matches > 0 else self.accent_green
-                    tk.Label(stats_frame, text=f'{matches} threats',
-                             font=('Segoe UI', 9, 'bold'),
-                             bg=self.bg_panel, fg=threat_color).pack(side='left')
-                    
-                    btn_frame = tk.Frame(inner, bg=self.bg_panel)
-                    btn_frame.pack(anchor='e', pady=(8, 0))
-                    
-                    tk.Button(btn_frame, text='Open Report',
-                             command=lambda p=report_path: self._open_path(p),
-                             bg=self.bg_darker, fg=self.accent_blue,
-                             relief='flat', bd=0, padx=12, pady=6,
-                             font=('Segoe UI', 9, 'bold'),
-                             cursor='hand2').pack(side='left', padx=(0, 6))
-                    
-                    if matches > 0:
-                        tk.Button(btn_frame, text='Delete Report',
-                                 command=lambda p=report_path, w=win: self._delete_report(p, w),
-                                 bg=self.bg_darker, fg=self.text_secondary,
-                                 relief='flat', bd=0, padx=12, pady=6,
-                                 font=('Segoe UI', 9),
-                                 cursor='hand2').pack(side='left')
-                    
-                except Exception as e:
-                    continue
-            
+
             btn_bar = tk.Frame(win, bg=self.bg_dark)
-            btn_bar.pack(fill='x', padx=20, pady=(0, 20))
-            
+            btn_bar.pack(fill='x', side='bottom', padx=20, pady=(0, 20))
+
             tk.Button(btn_bar, text='CLOSE',
                      command=win.destroy,
                      bg=self.bg_panel, fg=self.text_secondary,
                      relief='flat', bd=0, padx=20, pady=10,
-                     font=('Segoe UI', 9),
+                     font=('Fira Sans', 9),
                      cursor='hand2').pack(side='right')
-        
-        def _delete_report(self, report_path, window):
-            if messagebox and messagebox.askyesno('Delete Report', 
+
+            list_container = tk.Frame(win, bg=self.bg_dark)
+            list_container.pack(fill='both', expand=True, padx=20, pady=20)
+
+            def _refresh():
+                win.destroy()
+                self.list_reports()
+
+            self._fill_report_list(list_container, reports, _refresh, self.bg_dark)
+
+        def _format_report_text(self, data):
+            ts = data.get('timestamp', 'unknown')
+            scanned = data.get('scanned_count', 0)
+            matches = data.get('matches', [])
+            lines = [f'Scan time: {ts}', f'Files scanned: {scanned}', '']
+
+            if not matches:
+                lines.append('No threats found. This scan came back clean.')
+                return '\n'.join(lines)
+
+            by_file = {}
+            for m in matches:
+                by_file.setdefault(m.get('file', 'unknown'), []).append(m.get('signature', 'unknown'))
+
+            lines.append(f'{len(matches)} threat(s) found in {len(by_file)} file(s):')
+            lines.append('')
+            for fname, sigs in by_file.items():
+                lines.append(fname)
+                for sig in sigs:
+                    if sig.startswith('clamav:'):
+                        lines.append(f'    - ClamAV detection: {sig[len("clamav:"):]}')
+                    else:
+                        lines.append(f'    - Matched signature: {sig}')
+                lines.append('')
+            return '\n'.join(lines)
+
+        def _show_report_detail(self, report_path, data):
+            existing = getattr(self, '_report_detail_win', None)
+            if existing is not None:
+                try:
+                    existing.destroy()
+                except Exception:
+                    pass
+
+            win = tk.Toplevel(self)
+            self._report_detail_win = win
+            win.title(report_path.name)
+            sw = win.winfo_screenwidth()
+            sh = win.winfo_screenheight()
+            win.geometry(f'{sw}x{sh}+0+0')
+            win.configure(bg=self.bg_dark)
+            win.transient(self)
+
+            header = tk.Frame(win, bg=self.bg_panel, height=60)
+            header.pack(fill='x')
+            header.pack_propagate(False)
+            tk.Label(header, text=report_path.name,
+                     font=('Fira Sans', 14, 'bold'),
+                     bg=self.bg_panel, fg=self.text_primary).pack(side='left', padx=20, pady=15)
+
+            text_frame = tk.Frame(win, bg=self.bg_dark)
+            text_frame.pack(fill='both', expand=True, padx=40, pady=20)
+
+            scrollbar = tk.Scrollbar(text_frame, orient='vertical')
+            scrollbar.pack(side='right', fill='y')
+
+            text = tk.Text(text_frame, bg=self.bg_panel, fg=self.text_primary,
+                            font=('Fira Mono', 13), relief='flat', bd=0, wrap='word',
+                            padx=20, pady=20, spacing1=2, spacing3=4,
+                            yscrollcommand=scrollbar.set)
+            text.pack(side='left', fill='both', expand=True)
+            scrollbar.config(command=text.yview)
+
+            text.insert('1.0', self._format_report_text(data))
+            text.config(state='disabled')
+
+            win.bind('<Escape>', lambda e: win.destroy())
+            tk.Button(win, text='CLOSE', command=win.destroy,
+                     bg=self.bg_panel, fg=self.text_secondary,
+                     relief='flat', bd=0, padx=20, pady=10,
+                     font=('Fira Sans', 9),
+                     cursor='hand2').pack(pady=(0, 15))
+
+        def _delete_report(self, report_path, refresh):
+            if messagebox and messagebox.askyesno('Delete Report',
                                                   f'Delete this report?\n\n{report_path.name}'):
                 try:
                     report_path.unlink()
-                    window.destroy()
-                    self.list_reports()
+                    refresh()
+                    if self.current_view == 'reports':
+                        self.show_inline_reports()
                 except Exception as e:
                     if messagebox:
                         messagebox.showerror('Error', f'Failed to delete report: {e}')
@@ -867,14 +1014,14 @@ if HAVE_TK:
             header.pack_propagate(False)
 
             tk.Label(header, text='Settings', 
-                     font=('Segoe UI', 16, 'bold'),
+                     font=('Fira Sans', 16, 'bold'),
                      bg=self.bg_panel, fg=self.text_primary).pack(side='left', padx=20, pady=15)
 
             eula_btn = tk.Button(header, text='Show EULA',
                                  command=self.show_eula,
                                  bg=self.bg_panel, fg=self.accent_blue,
                                  relief='flat', bd=0, padx=10, pady=8,
-                                 font=('Segoe UI', 9, 'underline'),
+                                 font=('Fira Sans', 9, 'underline'),
                                  cursor='hand2', activebackground=self.bg_panel)
             eula_btn.pack(side='right', padx=12)
             
@@ -891,28 +1038,28 @@ if HAVE_TK:
             fields = {}
             
             tk.Label(content, text='Max Scan Size (bytes)', 
-                    font=('Segoe UI', 10, 'bold'),
+                    font=('Fira Sans', 10, 'bold'),
                     bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(0, 5))
             
             fields['scan_max_size'] = tk.Entry(content, 
-                                              font=('Consolas', 10),
+                                              font=('Fira Mono', 10),
                                               bg=self.bg_panel, fg=self.text_primary,
                                               relief='flat', bd=0)
             fields['scan_max_size'].pack(fill='x', pady=(0, 15), ipady=8, ipadx=10)
             fields['scan_max_size'].insert(0, str(settings_data.get('scan_max_size', 5242880)))
 
             tk.Label(content, text='Loader Speed (ms per frame)', 
-                    font=('Segoe UI', 10, 'bold'),
+                    font=('Fira Sans', 10, 'bold'),
                     bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(0, 5))
             fields['loader_speed_ms'] = tk.Entry(content,
-                                                font=('Consolas', 10),
+                                                font=('Fira Mono', 10),
                                                 bg=self.bg_panel, fg=self.text_primary,
                                                 relief='flat', bd=0)
             fields['loader_speed_ms'].pack(fill='x', pady=(0, 15), ipady=8, ipadx=10)
             fields['loader_speed_ms'].insert(0, str(settings_data.get('loader_speed_ms', self.loader_speed_ms)))
 
             tk.Label(content, text='Ask Permissions', 
-                    font=('Segoe UI', 10, 'bold'),
+                    font=('Fira Sans', 10, 'bold'),
                     bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(0, 5))
             
             fields['ask_permissions'] = tk.BooleanVar(value=settings_data.get('ask_permissions', True))
@@ -921,11 +1068,11 @@ if HAVE_TK:
                                bg=self.bg_dark, fg=self.text_secondary,
                                selectcolor=self.bg_panel,
                                activebackground=self.bg_dark,
-                               font=('Segoe UI', 9))
+                               font=('Fira Sans', 9))
             chk.pack(anchor='w', pady=(0, 15))
 
             tk.Label(content, text='Safe Delete', 
-                    font=('Segoe UI', 10, 'bold'),
+                    font=('Fira Sans', 10, 'bold'),
                     bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(0, 5))
             
             fields['safe_delete'] = tk.BooleanVar(value=settings_data.get('safe_delete', False))
@@ -934,11 +1081,11 @@ if HAVE_TK:
                                 bg=self.bg_dark, fg=self.text_secondary,
                                 selectcolor=self.bg_panel,
                                 activebackground=self.bg_dark,
-                                font=('Segoe UI', 9))
+                                font=('Fira Sans', 9))
             chk2.pack(anchor='w', pady=(0, 15))
 
             tk.Label(content, text='Privacy & Safety', 
-                    font=('Segoe UI', 10, 'bold'),
+                    font=('Fira Sans', 10, 'bold'),
                     bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(0, 5))
             fields['anonymize_reports'] = tk.BooleanVar(value=settings_data.get('anonymize_reports', True))
             tk.Checkbutton(content, text='Anonymize file paths in reports',
@@ -946,17 +1093,24 @@ if HAVE_TK:
                            bg=self.bg_dark, fg=self.text_secondary,
                            selectcolor=self.bg_panel,
                            activebackground=self.bg_dark,
-                           font=('Segoe UI', 9)).pack(anchor='w')
+                           font=('Fira Sans', 9)).pack(anchor='w')
             fields['follow_symlinks'] = tk.BooleanVar(value=settings_data.get('follow_symlinks', False))
             tk.Checkbutton(content, text='Follow symlinks during scans (may loop)',
                            variable=fields['follow_symlinks'],
                            bg=self.bg_dark, fg=self.text_secondary,
                            selectcolor=self.bg_panel,
                            activebackground=self.bg_dark,
-                           font=('Segoe UI', 9)).pack(anchor='w', pady=(0, 15))
+                           font=('Fira Sans', 9)).pack(anchor='w')
+            fields['use_clamav'] = tk.BooleanVar(value=settings_data.get('use_clamav', True))
+            tk.Checkbutton(content, text='Also scan with ClamAV (requires clamscan installed)',
+                           variable=fields['use_clamav'],
+                           bg=self.bg_dark, fg=self.text_secondary,
+                           selectcolor=self.bg_panel,
+                           activebackground=self.bg_dark,
+                           font=('Fira Sans', 9)).pack(anchor='w', pady=(0, 15))
 
             tk.Label(content, text='Advanced Mode', 
-                    font=('Segoe UI', 10, 'bold'),
+                    font=('Fira Sans', 10, 'bold'),
                     bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(0, 5))
             fields['advanced_mode'] = tk.BooleanVar(value=settings_data.get('advanced_mode', False))
             adv_chk = tk.Checkbutton(content, text='Enable advanced options (dangerous if misused)',
@@ -964,7 +1118,7 @@ if HAVE_TK:
                                      bg=self.bg_dark, fg=self.text_secondary,
                                      selectcolor=self.bg_panel,
                                      activebackground=self.bg_dark,
-                                     font=('Segoe UI', 9))
+                                     font=('Fira Sans', 9))
             adv_chk.pack(anchor='w')
 
             adv_frame = tk.Frame(content, bg=self.bg_dark)
@@ -976,14 +1130,14 @@ if HAVE_TK:
                                       bg=self.bg_dark, fg=self.text_secondary,
                                       selectcolor=self.bg_panel,
                                       activebackground=self.bg_dark,
-                                      font=('Segoe UI', 9))
+                                      font=('Fira Sans', 9))
             chk_root.pack(anchor='w')
             chk_sys = tk.Checkbutton(adv_frame, text='Allow scanning system directories',
                                      variable=fields['allow_system_scan'],
                                      bg=self.bg_dark, fg=self.text_secondary,
                                      selectcolor=self.bg_panel,
                                      activebackground=self.bg_dark,
-                                     font=('Segoe UI', 9))
+                                     font=('Fira Sans', 9))
             chk_sys.pack(anchor='w')
 
             def _update_adv_state(*_):
@@ -997,14 +1151,14 @@ if HAVE_TK:
             _update_adv_state()
 
             tk.Label(content, text='Signature Sources', 
-                    font=('Segoe UI', 10, 'bold'),
+                    font=('Fira Sans', 10, 'bold'),
                     bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(0, 5))
             
             sources_frame = tk.Frame(content, bg=self.bg_panel)
             sources_frame.pack(fill='both', expand=True, pady=(0, 15))
             
             fields['signature_sources'] = tk.Text(sources_frame, 
-                                                 font=('Consolas', 9),
+                                                 font=('Fira Mono', 9),
                                                  bg=self.bg_darker, fg=self.text_primary,
                                                  relief='flat', bd=0,
                                                  padx=10, pady=10)
@@ -1014,7 +1168,7 @@ if HAVE_TK:
             fields['signature_sources'].insert('1.0', '\n'.join(sources))
 
             tk.Label(content, text='Crypto Settings', 
-                    font=('Segoe UI', 10, 'bold'),
+                    font=('Fira Sans', 10, 'bold'),
                     bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(10, 5))
             fields['crypto_dry_run'] = tk.BooleanVar(value=settings_data.get('crypto_dry_run', False))
             tk.Checkbutton(content, text='Dry run for encrypt/decrypt',
@@ -1022,13 +1176,13 @@ if HAVE_TK:
                            bg=self.bg_dark, fg=self.text_secondary,
                            selectcolor=self.bg_panel,
                            activebackground=self.bg_dark,
-                           font=('Segoe UI', 9)).pack(anchor='w', pady=(0, 10))
+                           font=('Fira Sans', 9)).pack(anchor='w', pady=(0, 10))
             tk.Label(content, text='Keystore Password (optional save)', 
-                    font=('Segoe UI', 10, 'bold'),
+                    font=('Fira Sans', 10, 'bold'),
                     bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(0, 5))
             fields['crypto_password'] = tk.Entry(content,
                                                 show='•',
-                                                font=('Consolas', 10),
+                                                font=('Fira Mono', 10),
                                                 bg=self.bg_panel, fg=self.text_primary,
                                                 relief='flat', bd=0)
             fields['crypto_password'].pack(fill='x', pady=(0, 15), ipady=8, ipadx=10)
@@ -1061,6 +1215,7 @@ if HAVE_TK:
                         'safe_delete': fields['safe_delete'].get(),
                         'anonymize_reports': fields['anonymize_reports'].get(),
                         'follow_symlinks': fields['follow_symlinks'].get(),
+                        'use_clamav': fields['use_clamav'].get(),
                         'advanced_mode': fields['advanced_mode'].get(),
                         'allow_root_scan': fields['allow_root_scan'].get(),
                         'allow_system_scan': fields['allow_system_scan'].get(),
@@ -1085,7 +1240,7 @@ if HAVE_TK:
                                command=save,
                                bg=self.accent_green, fg='white',
                                relief='flat', bd=0, padx=30, pady=12,
-                               font=('Segoe UI', 10, 'bold'),
+                               font=('Fira Sans', 10, 'bold'),
                                cursor='hand2')
             btn_save.pack(side='right')
             
@@ -1093,7 +1248,7 @@ if HAVE_TK:
                                   command=win.destroy,
                                   bg=self.bg_panel, fg=self.text_secondary,
                                   relief='flat', bd=0, padx=20, pady=12,
-                                  font=('Segoe UI', 9),
+                                  font=('Fira Sans', 9),
                                   cursor='hand2')
             btn_cancel.pack(side='right', padx=10)
 
@@ -1101,7 +1256,7 @@ if HAVE_TK:
                                   command=reset_consent,
                                   bg=self.bg_panel, fg=self.accent_blue,
                                   relief='flat', bd=0, padx=20, pady=12,
-                                  font=('Segoe UI', 9, 'bold'),
+                                  font=('Fira Sans', 9, 'bold'),
                                   cursor='hand2', activebackground=self.bg_panel)
             btn_reset.pack(side='left')
 
