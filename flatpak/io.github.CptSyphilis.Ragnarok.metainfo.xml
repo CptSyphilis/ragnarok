@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.CptSyphilis.Ragnarok</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Ragnarok</name>
+  <summary>Scan files for known malware signatures</summary>
+  <developer id="io.github.cptsyphilis">
+    <name>CptSyphilis</name>
+  </developer>
+  <description>
+    <p>
+      Ragnarok scans your files against a list of text, pattern and byte signatures and writes a report of what it finds.
+      Matches can be left alone, moved to quarantine or deleted, and files can be encrypted with a password-protected key.
+    </p>
+    <p>
+      Ragnarok is an educational project. Its small signature list is not a replacement for a full antivirus product.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.CptSyphilis.Ragnarok.desktop</launchable>
+  <url type="homepage">https://github.com/CptSyphilis/ragnarok</url>
+  <url type="bugtracker">https://github.com/CptSyphilis/ragnarok/issues</url>
+  <categories>
+    <category>System</category>
+    <category>Security</category>
+  </categories>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.0.15" date="2026-10-27">
+      <description>
+        <p>First Flatpak release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

@@ -26,18 +26,33 @@ except Exception:
 
 BASE = Path(__file__).parent
 CORE = BASE / 'core.py'
-LOGS = BASE / 'logs'
-SETTINGS_FILE = BASE / 'settings.json'
-SIGNATURES = BASE / 'signatures.json'
-ASSETS_DIR = BASE.parent.parent / 'assets'
+if str(BASE) not in sys.path:
+    sys.path.insert(0, str(BASE))
+
+try:
+    from .pathmanager import LOGS_DIR as LOGS, SETTINGS_FILE, ASSETS_DIR
+    from .clamav_scan import clamscan_available
+except ImportError:
+    from pathmanager import LOGS_DIR as LOGS, SETTINGS_FILE, ASSETS_DIR
+    from clamav_scan import clamscan_available
 BG_IMAGE = ASSETS_DIR / 'gui.png'
 
 try:
     from .encrypter import encrypt_path as _encrypt_path
+except ImportError:
+    try:
+        from encrypter import encrypt_path as _encrypt_path
+    except Exception:
+        _encrypt_path = None
 except Exception:
     _encrypt_path = None
 try:
     from .decrypter import run_decryption as _run_decryption
+except ImportError:
+    try:
+        from decrypter import run_decryption as _run_decryption
+    except Exception:
+        _run_decryption = None
 except Exception:
     _run_decryption = None
 
@@ -61,7 +76,7 @@ def read_settings():
 if HAVE_TK:
     class RagnarokGUI(tk.Tk):
         def __init__(self):
-            super().__init__()
+            super().__init__(className='Ragnarok')
             self.withdraw()
             self.title('Ragnarok Scanner')
             self.geometry('1200x750')
@@ -100,7 +115,10 @@ if HAVE_TK:
             self.configure(bg=self.bg_dark)
             self.option_add('*Button.highlightThickness', 0)
             try:
-                from .splash import Splash
+                try:
+                    from .splash import Splash
+                except ImportError:
+                    from splash import Splash
                 Splash(self, BG_IMAGE, self.settings).show_and_then_init(self._splash_init_callback)
             except Exception:
                 self._splash_init_callback()
@@ -588,21 +606,25 @@ if HAVE_TK:
             if chosen:
                 self.path_var.set(chosen)
 
-        def run_scan(self):
-            if not self.ensure_consent():
-                return
-            path = self.path_var.get() or '.'
-            args = [str(CORE), 'scan', '--path', path, '--signatures', str(SIGNATURES), '--debug']
+        def _scan_args(self, path, *action):
+            args = [str(CORE), 'scan', '--path', path, *action, '--debug']
             if bool(self.settings.get('anonymize_reports', True)):
                 args.append('--anonymize')
             if bool(self.settings.get('follow_symlinks', False)):
                 args.append('--follow-symlinks')
-            if bool(self.settings.get('use_clamav', True)):
+            if bool(self.settings.get('use_clamav', True)) and clamscan_available():
                 args.append('--clamav')
             if bool(self.settings.get('advanced_mode', False)) and bool(self.settings.get('allow_root_scan', False)):
                 args.append('--allow-root')
             if bool(self.settings.get('advanced_mode', False)) and bool(self.settings.get('allow_system_scan', False)):
                 args.append('--allow-system')
+            return args
+
+        def run_scan(self):
+            if not self.ensure_consent():
+                return
+            path = self.path_var.get() or '.'
+            args = self._scan_args(path)
             threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
 
         def run_demo_scan(self):
@@ -615,7 +637,7 @@ if HAVE_TK:
             )
             demo_path = str(demo_dir)
             self.path_var.set(demo_path)
-            args = [str(CORE), 'scan', '--path', demo_path, '--signatures', str(SIGNATURES), '--debug']
+            args = [str(CORE), 'scan', '--path', demo_path, '--debug']
             if bool(self.settings.get('anonymize_reports', True)):
                 args.append('--anonymize')
             if bool(self.settings.get('follow_symlinks', False)):
@@ -629,17 +651,7 @@ if HAVE_TK:
             if not path:
                 messagebox.showerror('Path required', 'Please select a path before quarantining files.')
                 return
-            args = [str(CORE), 'scan', '--path', path, '--signatures', str(SIGNATURES), '--quarantine', '--debug']
-            if bool(self.settings.get('anonymize_reports', True)):
-                args.append('--anonymize')
-            if bool(self.settings.get('follow_symlinks', False)):
-                args.append('--follow-symlinks')
-            if bool(self.settings.get('use_clamav', True)):
-                args.append('--clamav')
-            if bool(self.settings.get('advanced_mode', False)) and bool(self.settings.get('allow_root_scan', False)):
-                args.append('--allow-root')
-            if bool(self.settings.get('advanced_mode', False)) and bool(self.settings.get('allow_system_scan', False)):
-                args.append('--allow-system')
+            args = self._scan_args(path, '--quarantine')
             threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
 
         def run_delete(self):
@@ -653,17 +665,7 @@ if HAVE_TK:
                                       'Are you sure you want to permanently remove all detected threats?\n\n' +
                                       'This action cannot be undone.'):
                 return
-            args = [str(CORE), 'scan', '--path', path, '--signatures', str(SIGNATURES), '--delete', '--yes', '--debug']
-            if bool(self.settings.get('anonymize_reports', True)):
-                args.append('--anonymize')
-            if bool(self.settings.get('follow_symlinks', False)):
-                args.append('--follow-symlinks')
-            if bool(self.settings.get('use_clamav', True)):
-                args.append('--clamav')
-            if bool(self.settings.get('advanced_mode', False)) and bool(self.settings.get('allow_root_scan', False)):
-                args.append('--allow-root')
-            if bool(self.settings.get('advanced_mode', False)) and bool(self.settings.get('allow_system_scan', False)):
-                args.append('--allow-system')
+            args = self._scan_args(path, '--delete', '--yes')
             threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
 
         def _on_close(self):
@@ -1102,8 +1104,10 @@ if HAVE_TK:
                            activebackground=self.bg_dark,
                            font=('Fira Sans', 9)).pack(anchor='w')
             fields['use_clamav'] = tk.BooleanVar(value=settings_data.get('use_clamav', True))
-            tk.Checkbutton(content, text='Also scan with ClamAV (requires clamscan installed)',
+            have_clamav = clamscan_available()
+            tk.Checkbutton(content, text='Also scan with ClamAV' if have_clamav else 'Also scan with ClamAV (not installed)',
                            variable=fields['use_clamav'],
+                           state='normal' if have_clamav else 'disabled',
                            bg=self.bg_dark, fg=self.text_secondary,
                            selectcolor=self.bg_panel,
                            activebackground=self.bg_dark,

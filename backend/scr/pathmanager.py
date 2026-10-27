@@ -6,14 +6,35 @@ SCR_DIR = Path(__file__).parent
 BACKEND_DIR = SCR_DIR.parent
 ASSETS_DIR = REPO_ROOT / 'assets'
 
-SECURE_DIR = SCR_DIR / 'secure'
-LOGS_DIR = SCR_DIR / 'logs'
-BACKUPS_DIR = SCR_DIR / 'backups'
-RESTORE_DIR = SCR_DIR / 'restored'
+
+def _app_dir(override_var, xdg_var, fallback):
+    override = os.environ.get(override_var)
+    if override:
+        return Path(override).expanduser()
+    base = os.environ.get(xdg_var)
+    if base and os.path.isabs(base):
+        return Path(base) / 'ragnarok'
+    return Path.home() / fallback / 'ragnarok'
+
+
+CONFIG_DIR = _app_dir('RAGNAROK_CONFIG_DIR', 'XDG_CONFIG_HOME', '.config')
+DATA_DIR = _app_dir('RAGNAROK_DATA_DIR', 'XDG_DATA_HOME', '.local/share')
+
+SETTINGS_FILE = CONFIG_DIR / 'settings.json'
+SCHEDULES_FILE = CONFIG_DIR / 'schedules.json'
+SIGNATURES_FILE = SCR_DIR / 'signatures.json'
+USER_SIGNATURES_FILE = DATA_DIR / 'signatures.json'
+SCHEDULES_STATE_FILE = DATA_DIR / 'schedules_state.json'
+
+SECURE_DIR = DATA_DIR / 'secure'
+LOGS_DIR = DATA_DIR / 'logs'
+BACKUPS_DIR = DATA_DIR / 'backups'
+RESTORE_DIR = DATA_DIR / 'restored'
+QUARANTINE_DIR = DATA_DIR / 'quarantine'
 
 
 def ensure_dirs():
-    for d in (SECURE_DIR, LOGS_DIR, BACKUPS_DIR, RESTORE_DIR):
+    for d in (CONFIG_DIR, DATA_DIR, SECURE_DIR, LOGS_DIR, BACKUPS_DIR, RESTORE_DIR, QUARANTINE_DIR):
         d.mkdir(parents=True, exist_ok=True)
         try:
             os.chmod(d, 0o700)

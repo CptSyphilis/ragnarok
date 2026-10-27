@@ -22,7 +22,19 @@ Ragnarok scans files against a list of string, regex and hex signatures, writes 
 
 ## Install
 
-Requires Python 3.10 or newer.
+As a Flatpak (recommended). This builds Ragnarok with everything it needs and adds it to your app menu:
+
+```bash
+git clone https://github.com/CptSyphilis/ragnarok.git
+cd ragnarok
+flatpak install --user flathub org.freedesktop.Platform//26.08 org.freedesktop.Sdk//26.08
+flatpak-builder --user --install --force-clean build-dir flatpak/io.github.CptSyphilis.Ragnarok.yml
+flatpak run io.github.CptSyphilis.Ragnarok
+```
+
+The Flatpak can read and change files in your home folder, has no internet access, and keeps its settings, reports and quarantine in `~/.var/app/io.github.CptSyphilis.Ragnarok/`. ClamAV isn't available inside the Flatpak.
+
+From source, with Python 3.10 or newer:
 
 ```bash
 git clone https://github.com/CptSyphilis/ragnarok.git
@@ -32,19 +44,25 @@ sudo apt install python3-tk      # for the GUI (Debian, Ubuntu, Pop!_OS)
 sudo apt install clamav          # optional, for --clamav
 ```
 
+Run from source, Ragnarok keeps its settings in `~/.config/ragnarok/` and its reports, quarantine and backups in `~/.local/share/ragnarok/`.
+
 ## Usage
 
-Start the desktop app:
+Start the desktop app from your app menu, or:
 
 ```bash
-python3 backend/scr/gui.py
+flatpak run io.github.CptSyphilis.Ragnarok      # Flatpak
+python3 backend/scr/gui.py                      # from source
 ```
 
 Or use the command line. A plain scan only reports what it finds; nothing is moved or deleted.
 
 ```bash
-python3 backend/scr/core.py scan --path ~/Downloads
+flatpak run --command=ragnarok-cli io.github.CptSyphilis.Ragnarok scan --path ~/Downloads   # Flatpak
+python3 backend/scr/core.py scan --path ~/Downloads                                         # from source
 ```
+
+The other commands below are shown for the source version.
 
 | Option | What it does |
 | --- | --- |

@@ -9,11 +9,9 @@ _SCR_DIR = Path(__file__).parent
 if str(_SCR_DIR) not in sys.path:
     sys.path.insert(0, str(_SCR_DIR))
 
-from pathmanager import BACKUPS_DIR, LOGS_DIR
+from pathmanager import BACKUPS_DIR, LOGS_DIR, QUARANTINE_DIR
 import core
 import encrypter
-
-QUARANTINE_DIR = Path(__file__).with_name('quarantine')
 
 
 def _sha256(path: Path) -> str:

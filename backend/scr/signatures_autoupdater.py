@@ -4,8 +4,16 @@ import hashlib
 from pathlib import Path
 from urllib.request import urlopen, Request
 from urllib.parse import urlparse
+import sys
 
-SIG_FILE = Path(__file__).with_name('signatures.json')
+_SCR_DIR = Path(__file__).parent
+if str(_SCR_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCR_DIR))
+
+try:
+    from .pathmanager import USER_SIGNATURES_FILE as SIG_FILE
+except ImportError:
+    from pathmanager import USER_SIGNATURES_FILE as SIG_FILE
 MAX_PAYLOAD_BYTES = 5 * 1024 * 1024  # 5MB cap
 DEFAULT_ALLOWED_DOMAINS = {
     'raw.githubusercontent.com',

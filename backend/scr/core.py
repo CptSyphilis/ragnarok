@@ -6,10 +6,9 @@ import datetime
 from pathlib import Path
 import re
 
+import shutil
+
 SCAN_MAX_SIZE = 5 * 1024 * 1024
-SIGNATURES_FILENAME = 'signatures.json'
-QUARANTINE_DIRNAME = 'quarantine'
-LOG_DIRNAME = 'logs'
 
 _SCR_DIR = Path(__file__).parent
 if str(_SCR_DIR) not in sys.path:
@@ -17,27 +16,23 @@ if str(_SCR_DIR) not in sys.path:
 
 DEBUG = False
 
-DEFAULT_SIG_FILE = Path(__file__).with_name(SIGNATURES_FILENAME)
-LOG_DIR = Path(__file__).with_name(LOG_DIRNAME)
 try:
-    from .pathmanager import LOGS_DIR, SECURE_DIR, BACKUPS_DIR, RESTORE_DIR
+    from .pathmanager import (LOGS_DIR, SECURE_DIR, BACKUPS_DIR, RESTORE_DIR, QUARANTINE_DIR,
+                              SETTINGS_FILE, SCHEDULES_FILE, SIGNATURES_FILE, USER_SIGNATURES_FILE)
 except ImportError:
-    from pathmanager import LOGS_DIR, SECURE_DIR, BACKUPS_DIR, RESTORE_DIR
+    from pathmanager import (LOGS_DIR, SECURE_DIR, BACKUPS_DIR, RESTORE_DIR, QUARANTINE_DIR,
+                             SETTINGS_FILE, SCHEDULES_FILE, SIGNATURES_FILE, USER_SIGNATURES_FILE)
 
 try:
     from .clamav_scan import clamav_scan_path, clamscan_available
 except ImportError:
     from clamav_scan import clamav_scan_path, clamscan_available
 
-try:
-    LOG_DIR = LOGS_DIR
-except Exception:
-    pass
+DEFAULT_SIG_FILE = SIGNATURES_FILE
+LOG_DIR = LOGS_DIR
 
 try:
-    import json as _json
-    SETTINGS_FILE = Path(__file__).with_name('settings.json')
-    SETTINGS = _json.loads(SETTINGS_FILE.read_text(encoding='utf-8')) if SETTINGS_FILE.exists() else {}
+    SETTINGS = json.loads(SETTINGS_FILE.read_text(encoding='utf-8')) if SETTINGS_FILE.exists() else {}
 except Exception:
     SETTINGS = {}
 
@@ -45,8 +40,7 @@ if SETTINGS.get('scan_max_size'):
     SCAN_MAX_SIZE = SETTINGS.get('scan_max_size')
 
 
-def load_signatures(path=None):
-    path = Path(path) if path else DEFAULT_SIG_FILE
+def _read_signature_file(path):
     if not path.exists():
         if DEBUG:
             print(f"[DEBUG] Signatures file not found at {path}", file=sys.stderr)
@@ -57,7 +51,24 @@ def load_signatures(path=None):
         if DEBUG:
             print(f"[DEBUG] Failed to read/parse signatures file {path}: {e}", file=sys.stderr)
         return []
-    raw_sigs = data.get('signatures', [])
+    return data.get('signatures', [])
+
+
+def load_signatures(path=None):
+    if path:
+        paths = [Path(path)]
+    else:
+        paths = [DEFAULT_SIG_FILE]
+        if USER_SIGNATURES_FILE.exists():
+            paths.append(USER_SIGNATURES_FILE)
+    raw_sigs = []
+    seen = set()
+    for p in paths:
+        for s in _read_signature_file(p):
+            key = json.dumps(s, sort_keys=True)
+            if key not in seen:
+                seen.add(key)
+                raw_sigs.append(s)
 
     def _compile_sig(s):
         if isinstance(s, dict):
@@ -100,7 +111,7 @@ def load_signatures(path=None):
         if entry:
             compiled.append(entry)
     if DEBUG:
-        print(f"[DEBUG] Loaded {len(compiled)} signatures from {path}")
+        print(f"[DEBUG] Loaded {len(compiled)} signatures from {', '.join(str(p) for p in paths)}")
     return compiled
 
 
@@ -110,7 +121,7 @@ def scan_path(root, signatures, max_size=5 * 1024 * 1024, follow_symlinks: bool 
     if DEBUG:
         print(f"[DEBUG] Starting scan of {root} with max_size={max_size} and {len(signatures)} signatures")
     candidates = []
-    excluded_dirs = {SECURE_DIR.resolve(), LOGS_DIR.resolve(), BACKUPS_DIR.resolve(), RESTORE_DIR.resolve()}
+    excluded_dirs = {d.resolve() for d in (SECURE_DIR, LOGS_DIR, BACKUPS_DIR, RESTORE_DIR, QUARANTINE_DIR)}
     for p in root.rglob('*'):
         if p.is_file():
             try:
@@ -120,7 +131,7 @@ def scan_path(root, signatures, max_size=5 * 1024 * 1024, follow_symlinks: bool 
                 pass
             try:
                 parent_res = p.parent.resolve()
-                if any(str(parent_res).startswith(str(ed)) for ed in excluded_dirs):
+                if any(parent_res == ed or ed in parent_res.parents for ed in excluded_dirs):
                     continue
             except Exception:
                 pass
@@ -214,7 +225,7 @@ def write_report(matches, out_dir=None, anonymize: bool = False, scanned_count: 
 
 
 def quarantine_files(matches, quarantine_dir=None):
-    quarantine_dir = Path(quarantine_dir) if quarantine_dir else Path(__file__).with_name('quarantine')
+    quarantine_dir = Path(quarantine_dir) if quarantine_dir else QUARANTINE_DIR
     quarantine_dir.mkdir(parents=True, exist_ok=True)
     moved = []
     for m in matches:
@@ -224,8 +235,12 @@ def quarantine_files(matches, quarantine_dir=None):
                 print(f"[DEBUG] Source not found, skipping: {src}")
             continue
         dest = quarantine_dir / src.name
+        n = 1
+        while dest.exists():
+            dest = quarantine_dir / f'{src.stem}_{n}{src.suffix}'
+            n += 1
         try:
-            src.replace(dest)
+            shutil.move(str(src), str(dest))
             moved.append({'from': str(src), 'to': str(dest)})
             if DEBUG:
                 print(f"[DEBUG] Moved {src} -> {dest}")
@@ -239,13 +254,14 @@ def quarantine_files(matches, quarantine_dir=None):
 
 
 def schedule_scan(cron_expr, path, signatures=None):
-    sched_file = Path(__file__).with_name('schedules.json')
+    sched_file = SCHEDULES_FILE
     entry = {
         'when': cron_expr,
         'path': path,
-        'signatures': signatures or str(Path(__file__).with_name('signatures.json')),
         'created_at': datetime.datetime.now(datetime.timezone.utc).isoformat()
     }
+    if signatures:
+        entry['signatures'] = signatures
     data = []
     if sched_file.exists():
         try:
@@ -293,18 +309,13 @@ def main():
         if not target.exists():
             print(f'Path does not exist: {target}', file=sys.stderr)
             sys.exit(1)
-        is_root = False
-        try:
-            if target == target.anchor and target.anchor != '':
-                is_root = True
-        except Exception:
-            pass
+        is_root = target.anchor != '' and str(target) == target.anchor
         system_dirs = []
         if os.name == 'nt':
             system_dirs = [Path(os.environ.get('WINDIR', 'C\\Windows')).resolve(), Path('C:/Windows/System32').resolve()]
         else:
             system_dirs = [Path('/proc'), Path('/sys'), Path('/dev')]
-        in_system = any(str(target).startswith(str(sd)) for sd in system_dirs)
+        in_system = any(target == sd or sd in target.parents for sd in system_dirs)
         if is_root and not getattr(args, 'allow_root', False):
             print('Refusing to scan drive root without --allow-root')
             sys.exit(2)
@@ -313,18 +324,8 @@ def main():
             sys.exit(2)
 
         sigs = load_signatures(args.signatures)
-        if not sigs and DEBUG:
-            try:
-                sample = {'signatures': ['TEST_SIGNATURE']}
-                DEFAULT_SIG_FILE.write_text(json.dumps(sample, indent=2), encoding='utf-8')
-                if DEBUG:
-                    print(f"[DEBUG] Created sample signatures file at {DEFAULT_SIG_FILE}")
-                sigs = load_signatures(args.signatures)
-            except Exception as e:
-                if DEBUG:
-                    print(f"[DEBUG] Failed to create sample signatures file: {e}", file=sys.stderr)
         if not sigs:
-            print('No signatures found; create signatures.json next to core.py or pass --signatures', file=sys.stderr)
+            print(f'No signatures found in {args.signatures or DEFAULT_SIG_FILE}', file=sys.stderr)
             sys.exit(1)
         scan_meta = {}
         matches = scan_path(args.path, sigs, max_size=args.max_size, follow_symlinks=getattr(args, 'follow_symlinks', False), result_meta=scan_meta)

@@ -1,8 +1,16 @@
 import argparse
 import json
+import sys
 from pathlib import Path
 
-SIG_FILE = Path(__file__).with_name('signatures.json')
+_SCR_DIR = Path(__file__).parent
+if str(_SCR_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCR_DIR))
+
+try:
+    from .pathmanager import USER_SIGNATURES_FILE as SIG_FILE
+except ImportError:
+    from pathmanager import USER_SIGNATURES_FILE as SIG_FILE
 
 
 def load_source(path: Path):

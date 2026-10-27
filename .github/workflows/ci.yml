@@ -11,16 +11,19 @@ jobs:
   build:
     name: Linux build (primary)
     runs-on: ubuntu-latest
+    env:
+      RAGNAROK_DATA_DIR: ${{ github.workspace }}/ci-data
+      RAGNAROK_CONFIG_DIR: ${{ github.workspace }}/ci-config
     strategy:
       matrix:
-        python-version: ["3.10", "3.11", "3.12"]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
 
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
 
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
         python-version: ${{ matrix.python-version }}
         cache: 'pip'
@@ -62,12 +65,15 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: scan-logs-${{ matrix.python-version }}
-        path: backend/scr/logs
+        path: ci-data/logs
         if-no-files-found: warn
 
   windows_fallback:
     name: Windows fallback (runs if Linux build failed)
     runs-on: windows-latest
+    env:
+      RAGNAROK_DATA_DIR: ${{ github.workspace }}/ci-data
+      RAGNAROK_CONFIG_DIR: ${{ github.workspace }}/ci-config
     needs: build
     if: needs.build.result == 'failure'
     steps:
@@ -75,7 +81,7 @@ jobs:
       uses: actions/checkout@v4
 
     - name: Set up Python 3.11
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
         python-version: '3.11'
 
@@ -114,5 +120,5 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: scan-logs-windows-3.11
-        path: backend/scr/logs
+        path: ci-data/logs
         if-no-files-found: warn

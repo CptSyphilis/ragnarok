@@ -9,6 +9,12 @@ __pycache__/
 *.egg
 *.egg-info/
 dist/
+
+# Flatpak build output
+.flatpak-builder/
+build-dir/
+repo/
+*.flatpak
 build/
 pip-wheel-metadata/
 

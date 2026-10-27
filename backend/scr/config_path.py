@@ -1,9 +1,19 @@
 import json
+import sys
 from pathlib import Path
 
-APP_DATA_DIR = Path.home() / ".config" / "ragnarok"
+_SCR_DIR = Path(__file__).parent
+if str(_SCR_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCR_DIR))
+
+try:
+    from .pathmanager import CONFIG_DIR
+except ImportError:
+    from pathmanager import CONFIG_DIR
+
+APP_DATA_DIR = CONFIG_DIR
 CONFIG_POINTER_FILE = APP_DATA_DIR / "config_path.json"
-DEFAULT_CONFIG_DIR = Path.home() / ".config" / "ragnarok"
+DEFAULT_CONFIG_DIR = CONFIG_DIR
 
 
 def get_config_path() -> Path:

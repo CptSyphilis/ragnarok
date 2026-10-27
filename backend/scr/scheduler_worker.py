@@ -1,11 +1,18 @@
+import sys
 import time
 import json
 from pathlib import Path
 import subprocess
 from datetime import datetime
 
-SCHED_FILE = Path(__file__).with_name('schedules.json')
-STATE_FILE = Path(__file__).with_name('schedules_state.json')
+_SCR_DIR = Path(__file__).parent
+if str(_SCR_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCR_DIR))
+
+try:
+    from .pathmanager import SCHEDULES_FILE as SCHED_FILE, SCHEDULES_STATE_FILE as STATE_FILE
+except ImportError:
+    from pathmanager import SCHEDULES_FILE as SCHED_FILE, SCHEDULES_STATE_FILE as STATE_FILE
 
 
 def load_schedules():
@@ -60,7 +67,7 @@ def run_scan(entry):
         print(f"[scheduler_worker] Skipping entry with no path: {entry}")
         return
     sigs = entry.get('signatures')
-    args = ['python3', str(Path(__file__).with_name('core.py')) ,'scan','--path', path, '--debug']
+    args = [sys.executable, str(Path(__file__).with_name('core.py')), 'scan', '--path', path, '--debug']
     if sigs:
         args += ['--signatures', sigs]
     subprocess.Popen(args)

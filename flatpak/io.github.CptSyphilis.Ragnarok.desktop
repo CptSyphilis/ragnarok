@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Ragnarok
+Comment=Scan files for known malware signatures
+Exec=ragnarok
+Icon=io.github.CptSyphilis.Ragnarok
+Terminal=false
+Categories=System;Security;
+Keywords=antivirus;malware;scanner;virus;quarantine;encryption;
+StartupWMClass=Ragnarok
