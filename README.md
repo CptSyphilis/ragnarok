@@ -1,91 +1,98 @@
-# Ragnarok
+<p align="center">
+  <img src="assets/gui.png" alt="Ragnarok - End of Days for Malware" width="720">
+</p>
 
-Ragnarok is a signature-based malware scanner with quarantine and file encryption/decryption built in, usable from a Tkinter GUI or a command line. Linux only. It's an educational/research project: detection relies on a small, user-maintained list of string, regex, and hex signatures, not a real malware database, heuristics, or sandboxing. Don't treat it as a replacement for a commercial antivirus product.
+<p align="center">
+  A signature-based malware scanner for Linux, with quarantine and file encryption built in.<br>
+  Desktop GUI or command line.
+</p>
 
-It can modify files and system state, so keep backups before scanning, quarantining, or encrypting anything, and read what an action does before confirming it, especially `--delete`. No warranty — you're responsible for your own data. The GUI's Settings menu has a "Show EULA" option that repeats this notice at any time.
+<p align="center">
+  <img src="https://img.shields.io/badge/platform-Linux-informational" alt="Linux">
+  <img src="https://img.shields.io/badge/python-3.10%2B-blue" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license">
+</p>
 
-Install with Python 3.10+:
+---
+
+Ragnarok scans files against a list of string, regex and hex signatures, writes a JSON report, and can move matches into quarantine or encrypt them. It can also run ClamAV alongside its own signatures, and scan on a schedule.
+
+> [!WARNING]
+> Ragnarok is an educational project, not a replacement for a commercial antivirus. Quarantine, delete and encrypt change real files on your disk. Keep backups and check what an action does before you confirm it. There is no warranty, and a lost encryption password cannot be recovered.
+
+## Install
+
+Requires Python 3.10 or newer.
 
 ```bash
+git clone https://github.com/CptSyphilis/ragnarok.git
+cd ragnarok
 pip install -r backend/requirements.txt
+sudo apt install python3-tk      # for the GUI (Debian, Ubuntu, Pop!_OS)
+sudo apt install clamav          # optional, for --clamav
 ```
 
 ## Usage
 
-Scan a path and write a JSON report (non-destructive by default):
-
-```bash
-python3 backend/scr/core.py scan --debug --path /path/to/scan
-```
-
-`--quarantine` moves matches instead of just reporting them; `--delete --yes` removes them outright. Scanning the filesystem root or system directories is blocked unless you pass `--allow-root` / `--allow-system`. If `settings.json` sets `"safe_delete": true`, `--delete` also needs `--force-delete`. Other flags: `--anonymize` hashes file paths in the report, `--follow-symlinks` is off by default, `--max-size` caps scanned file size (default 5MB).
-
-Store a recurring scan in `schedules.json` — this just writes the entry, it doesn't run anything:
-
-```bash
-python3 backend/scr/core.py schedule --cron "*/30 * * * *" --path /path/to/scan
-```
-
-`scheduler_worker.py` is the long-running process that actually polls `schedules.json` and runs scans on a match:
-
-```bash
-python3 backend/scr/scheduler_worker.py --poll 30
-```
-
-The combined quarantine + encrypt workflow scans a path, copies matches into a backup directory, moves the originals to quarantine, then encrypts the backups:
-
-```bash
-python -m backend.scr.quarantine_encrypt --path /path/to/scan --password PASSWORD
-```
-
-Encrypt or decrypt directly (Fernet, key derived with PBKDF2):
-
-```bash
-python3 backend/scr/encrypter.py -p /path/to/encrypt -w PASSWORD
-python3 backend/scr/decrypter.py -p PASSWORD
-```
-
-The first encryption generates a password-protected master key, stored by default at `~/.config/ragnarok/keystore.json`. Point it elsewhere with a `config_dir_path` entry in `~/.config/ragnarok/config_path.json`. There's no recovery if you lose the password.
-
-Update signatures from a local file (JSON list or one signature per line) or a remote URL returning `{"signatures": [...], "sha256": "..."}` (verified before writing):
-
-```bash
-python3 backend/scr/signatures_updater.py /path/to/signatures.txt --merge
-python3 backend/scr/signatures_autoupdater.py https://example.com/sigs.json
-```
-
-The desktop GUI wraps scan, quarantine, encrypt, and decrypt in one window. It needs Tkinter (`python3-tk` on Debian/Ubuntu/Pop!_OS); Pillow is optional and only affects the splash screen.
+Start the desktop app:
 
 ```bash
 python3 backend/scr/gui.py
 ```
 
-`project_status.py` is a diagnostic: checks every module imports cleanly, summarizes the signature list, optionally runs a live scan, runs the test suite, and writes the result to `PROJECT_STATUS.txt`.
+Or use the command line. A plain scan only reports what it finds; nothing is moved or deleted.
 
 ```bash
-python3 backend/scr/project_status.py --scan-path /path/to/scan
+python3 backend/scr/core.py scan --path ~/Downloads
 ```
 
-Repository layout:
+| Option | What it does |
+| --- | --- |
+| `--quarantine` | Move matched files into quarantine |
+| `--delete --yes` | Permanently delete matched files |
+| `--clamav` | Also scan with ClamAV |
+| `--anonymize` | Store hashed file paths in the report instead of real ones |
+| `--max-size N` | Skip files larger than N bytes (default 5 MB) |
+| `--follow-symlinks` | Follow symbolic links (off by default) |
+| `--allow-root`, `--allow-system` | Allow scanning `/` or system folders like `/proc` and `/dev` (blocked by default) |
 
-```text
-backend/
-  scr/                Core package: scanning, encryption, GUI, scheduler
-    core.py             Scan engine, signature loading, report writing, CLI
-    encrypter.py        Encryption CLI and logic
-    decrypter.py        Decryption CLI and logic
-    quarantine_encrypt.py  Combined quarantine + encrypt workflow
-    pathmanager.py      Central definitions for logs/backups/quarantine/restore paths
-    config_path.py      Resolves the user's keystore/config directory
-    signatures_updater.py     Manual signature updates
-    signatures_autoupdater.py Remote signature updates (sha256-verified)
-    scheduler_worker.py       Polls schedules.json and runs scans
-    gui.py               Tkinter desktop GUI
-    project_status.py    Diagnostic report: module imports, signature summary, live scan, test run
-assets/           Icons and images
-tests/            pytest test suite
+Quarantine and encrypt in one step. Matches are backed up, moved to quarantine, and the backups are encrypted:
+
+```bash
+python -m backend.scr.quarantine_encrypt --path ~/Downloads --password PASSWORD
 ```
 
-A few things that trip people up: if the GUI won't launch, install Tkinter (`sudo apt-get install python3-tk` on Debian/Ubuntu/Pop!_OS) or stick to the CLI. Import errors usually mean `pip install -r backend/requirements.txt` wasn't run, or you're on an older Python. "Permission denied" while scanning means you hit a directory you don't own or a protected system path. Encryption/decryption failures are almost always the `cryptography` package missing or a wrong password — a wrong password just fails to unlock the keystore rather than producing garbage output. If no signatures load, check that `backend/scr/signatures.json` exists, or run `signatures_updater.py` to populate it.
+Encrypt or decrypt files directly:
 
-Licensed under MIT — see `LICENSE`.
+```bash
+python3 backend/scr/encrypter.py -p /path/to/folder -w PASSWORD
+python3 backend/scr/decrypter.py -p PASSWORD
+```
+
+The first encryption creates a password-protected key at `~/.config/ragnarok/keystore.json`.
+
+Scheduled scans. The first command saves a schedule; the second keeps running and starts scans when the schedule matches:
+
+```bash
+python3 backend/scr/core.py schedule --cron "*/30 * * * *" --path ~/Downloads
+python3 backend/scr/scheduler_worker.py --poll 30
+```
+
+Update signatures from a local file, or from a URL that returns `{"signatures": [...], "sha256": "..."}`:
+
+```bash
+python3 backend/scr/signatures_updater.py signatures.txt --merge
+python3 backend/scr/signatures_autoupdater.py https://raw.githubusercontent.com/you/repo/main/sigs.json
+```
+
+## Troubleshooting
+
+- **GUI won't start:** install Tkinter with `sudo apt install python3-tk`, or use the command line.
+- **Import errors:** run `pip install -r backend/requirements.txt` and check that you're on Python 3.10+.
+- **Permission denied:** you're scanning a folder you don't own, or a protected system path.
+- **Decryption fails:** the password is wrong, or the `cryptography` package is missing.
+- **No signatures loaded:** check that `backend/scr/signatures.json` exists.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
