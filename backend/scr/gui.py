@@ -923,7 +923,7 @@ if HAVE_TK:
                     _enc_cfg.KEYSTORE_PATH = Path(keystore_path)
                 except Exception:
                     pass
-            pwd = self.settings.get('crypto_password') or simpledialog.askstring('Password', 'Enter keystore password:', show='•')
+            pwd = simpledialog.askstring('Password', 'Enter keystore password:', show='•')
             if not pwd:
                 return
             dry = bool(self.settings.get('crypto_dry_run', False))
@@ -970,7 +970,7 @@ if HAVE_TK:
                 )
                 if not ok:
                     return
-            pwd = self.settings.get('crypto_password') or simpledialog.askstring('Password', 'Enter keystore password:', show='•')
+            pwd = simpledialog.askstring('Password', 'Enter keystore password:', show='•')
             if not pwd:
                 return
             dry = bool(self.settings.get('crypto_dry_run', False))
@@ -1177,17 +1177,7 @@ if HAVE_TK:
                            selectcolor=self.bg_panel,
                            activebackground=self.bg_dark,
                            font=('Fira Sans', 9)).pack(anchor='w', pady=(0, 10))
-            tk.Label(content, text='Keystore Password (optional save)', 
-                    font=('Fira Sans', 10, 'bold'),
-                    bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(0, 5))
-            fields['crypto_password'] = tk.Entry(content,
-                                                show='•',
-                                                font=('Fira Mono', 10),
-                                                bg=self.bg_panel, fg=self.text_primary,
-                                                relief='flat', bd=0)
-            fields['crypto_password'].pack(fill='x', pady=(0, 15), ipady=8, ipadx=10)
-            fields['crypto_password'].insert(0, settings_data.get('crypto_password', ''))
-            
+
             btn_frame = tk.Frame(win, bg=self.bg_dark)
             btn_frame.pack(fill='x', padx=20, pady=20)
             
@@ -1225,7 +1215,6 @@ if HAVE_TK:
                             if line.strip()
                         ],
                         'crypto_dry_run': fields['crypto_dry_run'].get(),
-                        'crypto_password': fields['crypto_password'].get(),
                     }
                     
                     SETTINGS_FILE.write_text(json.dumps(new_settings, indent=2), encoding='utf-8')
