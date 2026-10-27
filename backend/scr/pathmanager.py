@@ -4,7 +4,6 @@ import os
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCR_DIR = Path(__file__).parent
 BACKEND_DIR = SCR_DIR.parent
-FRONTEND_DIR = REPO_ROOT / 'frontend'
 ASSETS_DIR = REPO_ROOT / 'assets'
 
 SECURE_DIR = SCR_DIR / 'secure'

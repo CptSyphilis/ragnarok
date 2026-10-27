@@ -35,7 +35,7 @@ python3 backend/scr/scheduler_worker.py --poll 30
 The combined quarantine + encrypt workflow scans a path, copies matches into a backup directory, moves the originals to quarantine, then encrypts the backups:
 
 ```bash
-python -m backend.scr.quarantine_encrypt --path /path/to/scan --yes
+python -m backend.scr.quarantine_encrypt --path /path/to/scan --password PASSWORD
 ```
 
 Encrypt or decrypt directly (Fernet, key derived with PBKDF2):
@@ -82,7 +82,6 @@ backend/
     scheduler_worker.py       Polls schedules.json and runs scans
     gui.py               Tkinter desktop GUI
     project_status.py    Diagnostic report: module imports, signature summary, live scan, test run
-frontend/         Static demo page (not connected to the backend, just prints the equivalent CLI command)
 assets/           Icons and images
 tests/            pytest test suite
 ```

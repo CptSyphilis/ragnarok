@@ -65,6 +65,8 @@ Untitled*.png
 *.log
 HAL_Circle_Animation_Generated.mp4
 artifacts/
+frontend/
+/json
 
 # Chat / AI transcripts (never commit)
 chat_logs/
