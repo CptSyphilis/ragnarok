@@ -1,0 +1,467 @@
+[
+  {
+    "id": "thumbnails",
+    "name": "Thumbnails",
+    "group": "Caches",
+    "kind": "files",
+    "default": true,
+    "paths": [
+      "~/.cache/thumbnails"
+    ]
+  },
+  {
+    "id": "app_caches",
+    "name": "Application caches",
+    "group": "Caches",
+    "kind": "files",
+    "default": true,
+    "paths": [
+      "~/.cache"
+    ],
+    "exclude": [
+      "thumbnails",
+      "mozilla",
+      "BraveSoftware",
+      "google-chrome",
+      "chromium",
+      "huggingface",
+      "lm-studio",
+      "claude-cli-nodejs"
+    ]
+  },
+  {
+    "id": "flatpak_caches",
+    "name": "Flatpak app caches",
+    "group": "Caches",
+    "kind": "files",
+    "default": true,
+    "paths": [
+      "~/.var/app/*/cache"
+    ],
+    "skip": [
+      "~/.var/app/org.mozilla.firefox/cache",
+      "~/.var/app/com.brave.Browser/cache",
+      "~/.var/app/com.google.Chrome/cache",
+      "~/.var/app/org.chromium.Chromium/cache"
+    ]
+  },
+  {
+    "id": "temp_files",
+    "name": "Temporary files",
+    "group": "Caches",
+    "kind": "files",
+    "default": true,
+    "paths": [
+      "/tmp"
+    ],
+    "owner_only": true,
+    "min_age_days": 1
+  },
+  {
+    "id": "firefox_cache",
+    "name": "Firefox cache",
+    "group": "Browsers",
+    "kind": "files",
+    "default": true,
+    "paths": [
+      "~/.cache/mozilla/firefox/*/cache2",
+      "~/.var/app/org.mozilla.firefox/cache/mozilla/firefox/*/cache2"
+    ],
+    "app": "Firefox",
+    "locks": [
+      "~/.mozilla/firefox/*/lock",
+      "~/.config/mozilla/firefox/*/lock",
+      "~/.var/app/org.mozilla.firefox/.mozilla/firefox/*/lock"
+    ]
+  },
+  {
+    "id": "brave_cache",
+    "name": "Brave cache",
+    "group": "Browsers",
+    "kind": "files",
+    "default": true,
+    "paths": [
+      "~/.cache/BraveSoftware",
+      "~/.var/app/com.brave.Browser/cache"
+    ],
+    "app": "Brave",
+    "locks": [
+      "~/.config/BraveSoftware/Brave-Browser/SingletonLock",
+      "~/.var/app/com.brave.Browser/config/BraveSoftware/Brave-Browser/SingletonLock"
+    ]
+  },
+  {
+    "id": "chrome_cache",
+    "name": "Chrome cache",
+    "group": "Browsers",
+    "kind": "files",
+    "default": true,
+    "paths": [
+      "~/.cache/google-chrome",
+      "~/.var/app/com.google.Chrome/cache"
+    ],
+    "app": "Chrome",
+    "locks": [
+      "~/.config/google-chrome/SingletonLock",
+      "~/.var/app/com.google.Chrome/config/google-chrome/SingletonLock"
+    ]
+  },
+  {
+    "id": "chromium_cache",
+    "name": "Chromium cache",
+    "group": "Browsers",
+    "kind": "files",
+    "default": true,
+    "paths": [
+      "~/.cache/chromium",
+      "~/.var/app/org.chromium.Chromium/cache"
+    ],
+    "app": "Chromium",
+    "locks": [
+      "~/.config/chromium/SingletonLock",
+      "~/.var/app/org.chromium.Chromium/config/chromium/SingletonLock"
+    ]
+  },
+  {
+    "id": "trash",
+    "name": "Trash",
+    "group": "Privacy",
+    "kind": "trash",
+    "default": false,
+    "paths": [],
+    "warning": "Cannot be undone"
+  },
+  {
+    "id": "recent_files",
+    "name": "Recent files list",
+    "group": "Privacy",
+    "kind": "files",
+    "default": false,
+    "paths": [
+      "~/.local/share/recently-used.xbel"
+    ],
+    "warning": "Clears the recent files in your file manager"
+  },
+  {
+    "id": "firefox_cookies",
+    "name": "Firefox cookies",
+    "group": "Privacy",
+    "kind": "files",
+    "default": false,
+    "paths": [
+      "~/.mozilla/firefox/*/cookies.sqlite*",
+      "~/.config/mozilla/firefox/*/cookies.sqlite*",
+      "~/.var/app/org.mozilla.firefox/.mozilla/firefox/*/cookies.sqlite*"
+    ],
+    "warning": "Signs you out of websites",
+    "app": "Firefox",
+    "locks": [
+      "~/.mozilla/firefox/*/lock",
+      "~/.config/mozilla/firefox/*/lock",
+      "~/.var/app/org.mozilla.firefox/.mozilla/firefox/*/lock"
+    ]
+  },
+  {
+    "id": "firefox_history",
+    "name": "Firefox history",
+    "group": "Privacy",
+    "kind": "firefox_history",
+    "default": false,
+    "paths": [
+      "~/.mozilla/firefox/*/places.sqlite",
+      "~/.config/mozilla/firefox/*/places.sqlite",
+      "~/.var/app/org.mozilla.firefox/.mozilla/firefox/*/places.sqlite"
+    ],
+    "warning": "Bookmarks are kept",
+    "app": "Firefox",
+    "locks": [
+      "~/.mozilla/firefox/*/lock",
+      "~/.config/mozilla/firefox/*/lock",
+      "~/.var/app/org.mozilla.firefox/.mozilla/firefox/*/lock"
+    ]
+  },
+  {
+    "id": "brave_cookies",
+    "name": "Brave cookies",
+    "group": "Privacy",
+    "kind": "files",
+    "default": false,
+    "paths": [
+      "~/.config/BraveSoftware/Brave-Browser/*/Cookies*",
+      "~/.config/BraveSoftware/Brave-Browser/*/Network/Cookies*",
+      "~/.var/app/com.brave.Browser/config/BraveSoftware/Brave-Browser/*/Cookies*",
+      "~/.var/app/com.brave.Browser/config/BraveSoftware/Brave-Browser/*/Network/Cookies*"
+    ],
+    "warning": "Signs you out of websites",
+    "app": "Brave",
+    "locks": [
+      "~/.config/BraveSoftware/Brave-Browser/SingletonLock",
+      "~/.var/app/com.brave.Browser/config/BraveSoftware/Brave-Browser/SingletonLock"
+    ]
+  },
+  {
+    "id": "brave_history",
+    "name": "Brave history",
+    "group": "Privacy",
+    "kind": "files",
+    "default": false,
+    "paths": [
+      "~/.config/BraveSoftware/Brave-Browser/*/History",
+      "~/.config/BraveSoftware/Brave-Browser/*/History-journal",
+      "~/.var/app/com.brave.Browser/config/BraveSoftware/Brave-Browser/*/History",
+      "~/.var/app/com.brave.Browser/config/BraveSoftware/Brave-Browser/*/History-journal"
+    ],
+    "warning": "Bookmarks are kept",
+    "app": "Brave",
+    "locks": [
+      "~/.config/BraveSoftware/Brave-Browser/SingletonLock",
+      "~/.var/app/com.brave.Browser/config/BraveSoftware/Brave-Browser/SingletonLock"
+    ]
+  },
+  {
+    "id": "chrome_cookies",
+    "name": "Chrome cookies",
+    "group": "Privacy",
+    "kind": "files",
+    "default": false,
+    "paths": [
+      "~/.config/google-chrome/*/Cookies*",
+      "~/.config/google-chrome/*/Network/Cookies*",
+      "~/.var/app/com.google.Chrome/config/google-chrome/*/Cookies*",
+      "~/.var/app/com.google.Chrome/config/google-chrome/*/Network/Cookies*"
+    ],
+    "warning": "Signs you out of websites",
+    "app": "Chrome",
+    "locks": [
+      "~/.config/google-chrome/SingletonLock",
+      "~/.var/app/com.google.Chrome/config/google-chrome/SingletonLock"
+    ]
+  },
+  {
+    "id": "chrome_history",
+    "name": "Chrome history",
+    "group": "Privacy",
+    "kind": "files",
+    "default": false,
+    "paths": [
+      "~/.config/google-chrome/*/History",
+      "~/.config/google-chrome/*/History-journal",
+      "~/.var/app/com.google.Chrome/config/google-chrome/*/History",
+      "~/.var/app/com.google.Chrome/config/google-chrome/*/History-journal"
+    ],
+    "warning": "Bookmarks are kept",
+    "app": "Chrome",
+    "locks": [
+      "~/.config/google-chrome/SingletonLock",
+      "~/.var/app/com.google.Chrome/config/google-chrome/SingletonLock"
+    ]
+  },
+  {
+    "id": "chromium_cookies",
+    "name": "Chromium cookies",
+    "group": "Privacy",
+    "kind": "files",
+    "default": false,
+    "paths": [
+      "~/.config/chromium/*/Cookies*",
+      "~/.config/chromium/*/Network/Cookies*",
+      "~/.var/app/org.chromium.Chromium/config/chromium/*/Cookies*",
+      "~/.var/app/org.chromium.Chromium/config/chromium/*/Network/Cookies*"
+    ],
+    "warning": "Signs you out of websites",
+    "app": "Chromium",
+    "locks": [
+      "~/.config/chromium/SingletonLock",
+      "~/.var/app/org.chromium.Chromium/config/chromium/SingletonLock"
+    ]
+  },
+  {
+    "id": "chromium_history",
+    "name": "Chromium history",
+    "group": "Privacy",
+    "kind": "files",
+    "default": false,
+    "paths": [
+      "~/.config/chromium/*/History",
+      "~/.config/chromium/*/History-journal",
+      "~/.var/app/org.chromium.Chromium/config/chromium/*/History",
+      "~/.var/app/org.chromium.Chromium/config/chromium/*/History-journal"
+    ],
+    "warning": "Bookmarks are kept",
+    "app": "Chromium",
+    "locks": [
+      "~/.config/chromium/SingletonLock",
+      "~/.var/app/org.chromium.Chromium/config/chromium/SingletonLock"
+    ]
+  },
+  {
+    "id": "claude_desktop",
+    "name": "Claude Desktop caches and logs",
+    "group": "AI tools",
+    "kind": "files",
+    "default": true,
+    "paths": [
+      "~/.config/Claude/Cache",
+      "~/.config/Claude/Code Cache",
+      "~/.config/Claude/GPUCache",
+      "~/.config/Claude/GPUPersistentCache",
+      "~/.config/Claude/DawnGraphiteCache",
+      "~/.config/Claude/DawnWebGPUCache",
+      "~/.config/Claude/Crashpad",
+      "~/.config/Claude/logs"
+    ],
+    "app": "Claude Desktop",
+    "locks": [
+      "~/.config/Claude/SingletonLock"
+    ]
+  },
+  {
+    "id": "claude_code",
+    "name": "Claude Code caches",
+    "group": "AI tools",
+    "kind": "files",
+    "default": true,
+    "paths": [
+      "~/.claude/paste-cache",
+      "~/.claude/shell-snapshots",
+      "~/.claude/cache",
+      "~/.cache/claude-cli-nodejs"
+    ]
+  },
+  {
+    "id": "codex",
+    "name": "Codex caches",
+    "group": "AI tools",
+    "kind": "files",
+    "default": true,
+    "paths": [
+      "~/.codex/cache",
+      "~/.codex/.tmp",
+      "~/.codex/tmp",
+      "~/.codex/shell_snapshots"
+    ]
+  },
+  {
+    "id": "antigravity",
+    "name": "Antigravity caches and logs",
+    "group": "AI tools",
+    "kind": "files",
+    "default": true,
+    "paths": [
+      "~/.config/Antigravity/Cache",
+      "~/.config/Antigravity/Code Cache",
+      "~/.config/Antigravity/GPUCache",
+      "~/.config/Antigravity/GPUPersistentCache",
+      "~/.config/Antigravity/DawnGraphiteCache",
+      "~/.config/Antigravity/DawnWebGPUCache",
+      "~/.config/Antigravity/Crashpad",
+      "~/.config/Antigravity/logs",
+      "~/.config/Antigravity/CachedData",
+      "~/.config/Antigravity/CachedExtensionVSIXs"
+    ],
+    "app": "Antigravity",
+    "locks": [
+      "~/.config/Antigravity/SingletonLock"
+    ]
+  },
+  {
+    "id": "cursor",
+    "name": "Cursor caches and logs",
+    "group": "AI tools",
+    "kind": "files",
+    "default": true,
+    "paths": [
+      "~/.config/Cursor/Cache",
+      "~/.config/Cursor/Code Cache",
+      "~/.config/Cursor/GPUCache",
+      "~/.config/Cursor/GPUPersistentCache",
+      "~/.config/Cursor/DawnGraphiteCache",
+      "~/.config/Cursor/DawnWebGPUCache",
+      "~/.config/Cursor/Crashpad",
+      "~/.config/Cursor/logs",
+      "~/.config/Cursor/CachedData",
+      "~/.config/Cursor/CachedExtensionVSIXs"
+    ],
+    "app": "Cursor",
+    "locks": [
+      "~/.config/Cursor/SingletonLock"
+    ]
+  },
+  {
+    "id": "lm_studio",
+    "name": "LM Studio caches and logs",
+    "group": "AI tools",
+    "kind": "files",
+    "default": true,
+    "paths": [
+      "~/.config/LM Studio/Cache",
+      "~/.config/LM Studio/Code Cache",
+      "~/.config/LM Studio/GPUCache",
+      "~/.config/LM Studio/GPUPersistentCache",
+      "~/.config/LM Studio/DawnGraphiteCache",
+      "~/.config/LM Studio/DawnWebGPUCache",
+      "~/.config/LM Studio/Crashpad",
+      "~/.config/LM Studio/logs"
+    ],
+    "app": "LM Studio",
+    "locks": [
+      "~/.config/LM Studio/SingletonLock"
+    ]
+  },
+  {
+    "id": "apt_cache",
+    "name": "Package cache (apt)",
+    "group": "System",
+    "kind": "system",
+    "default": true,
+    "needs_root": true,
+    "command": "apt_cache",
+    "paths": [
+      "/var/cache/apt/archives"
+    ]
+  },
+  {
+    "id": "old_logs",
+    "name": "Old system logs",
+    "group": "System",
+    "kind": "system",
+    "default": true,
+    "needs_root": true,
+    "command": "old_logs",
+    "paths": [
+      "/var/log"
+    ],
+    "include": [
+      "*.gz",
+      "*.[0-9]",
+      "*.old"
+    ],
+    "exclude": [
+      "journal"
+    ]
+  },
+  {
+    "id": "journal",
+    "name": "System journal older than 2 weeks",
+    "group": "System",
+    "kind": "system",
+    "default": true,
+    "needs_root": true,
+    "command": "journal",
+    "paths": [
+      "/var/log/journal"
+    ]
+  },
+  {
+    "id": "crash_reports",
+    "name": "Crash reports",
+    "group": "System",
+    "kind": "system",
+    "default": true,
+    "needs_root": true,
+    "command": "crash_reports",
+    "paths": [
+      "/var/crash"
+    ]
+  }
+]
