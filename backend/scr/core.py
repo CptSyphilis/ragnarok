@@ -25,10 +25,17 @@ except ImportError:
 
 try:
     from .clamav_scan import clamav_scan_path, clamscan_available
+    from . import events
+    from .signature_loader import load_signatures, DEFAULT_SIG_FILE
+    from .report import write_report
+    from .schedule import schedule_scan
 except ImportError:
     from clamav_scan import clamav_scan_path, clamscan_available
+    import events
+    from signature_loader import load_signatures, DEFAULT_SIG_FILE
+    from report import write_report
+    from schedule import schedule_scan
 
-DEFAULT_SIG_FILE = SIGNATURES_FILE
 LOG_DIR = LOGS_DIR
 
 try:
@@ -38,81 +45,6 @@ except Exception:
 
 if SETTINGS.get('scan_max_size'):
     SCAN_MAX_SIZE = SETTINGS.get('scan_max_size')
-
-
-def _read_signature_file(path):
-    if not path.exists():
-        if DEBUG:
-            print(f"[DEBUG] Signatures file not found at {path}", file=sys.stderr)
-        return []
-    try:
-        data = json.loads(path.read_text(encoding='utf-8'))
-    except Exception as e:
-        if DEBUG:
-            print(f"[DEBUG] Failed to read/parse signatures file {path}: {e}", file=sys.stderr)
-        return []
-    return data.get('signatures', [])
-
-
-def load_signatures(path=None):
-    if path:
-        paths = [Path(path)]
-    else:
-        paths = [DEFAULT_SIG_FILE]
-        if USER_SIGNATURES_FILE.exists():
-            paths.append(USER_SIGNATURES_FILE)
-    raw_sigs = []
-    seen = set()
-    for p in paths:
-        for s in _read_signature_file(p):
-            key = json.dumps(s, sort_keys=True)
-            if key not in seen:
-                seen.add(key)
-                raw_sigs.append(s)
-
-    def _compile_sig(s):
-        if isinstance(s, dict):
-            if s.get('type') == 'hex' and 'pattern' in s:
-                raw = str(s.get('pattern'))
-                try:
-                    cleaned = raw.replace(' ', '').replace('\n', '').replace('0x', '').replace('0X', '')
-                    b = bytes.fromhex(cleaned)
-                    return {'kind': 'bytes', 'pattern': b, 'source': raw}
-                except Exception:
-                    return None
-            return None
-
-        if isinstance(s, str) and len(s) >= 2 and s.startswith('/') and '/' in s[1:]:
-            last = s.rfind('/')
-            pattern = s[1:last]
-            flags = 0
-            suffix = s[last+1:]
-            if 'i' in suffix:
-                flags |= re.IGNORECASE
-            try:
-                return {'kind': 'regex', 'pattern': re.compile(pattern, flags | re.MULTILINE | re.DOTALL), 'source': s}
-            except re.error:
-                return {'kind': 'regex', 'pattern': re.compile(re.escape(s), re.MULTILINE | re.DOTALL), 'source': s}
-
-        if isinstance(s, str) and (s.startswith('hex:') or s.startswith('0x:')):
-            raw = s.split(':', 1)[1]
-            try:
-                cleaned = raw.replace(' ', '').replace('\n', '').replace('0x', '').replace('0X', '')
-                b = bytes.fromhex(cleaned)
-                return {'kind': 'bytes', 'pattern': b, 'source': s}
-            except Exception:
-                pass
-
-        return {'kind': 'regex', 'pattern': re.compile(re.escape(str(s)), re.MULTILINE | re.DOTALL), 'source': str(s)}
-
-    compiled = []
-    for s in raw_sigs:
-        entry = _compile_sig(s)
-        if entry:
-            compiled.append(entry)
-    if DEBUG:
-        print(f"[DEBUG] Loaded {len(compiled)} signatures from {', '.join(str(p) for p in paths)}")
-    return compiled
 
 
 FULL_SCAN_SKIP = ('/proc', '/sys', '/dev', '/run')
@@ -242,39 +174,6 @@ def scan_path(root, signatures, max_size=5 * 1024 * 1024, follow_symlinks: bool 
     return matches
 
 
-def write_report(matches, out_dir=None, anonymize: bool = False, scanned_count: int = 0):
-    out_dir = Path(out_dir) if out_dir else LOG_DIR
-    out_dir.mkdir(parents=True, exist_ok=True)
-    ts = datetime.datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
-    out_path = out_dir / f'scan_report_{ts}.json'
-    def _anon(path: str) -> str:
-        try:
-            import hashlib
-            return 'sha256:' + hashlib.sha256(path.encode('utf-8', errors='ignore')).hexdigest()
-        except Exception:
-            return 'sha256:'
-    sanitized = [
-        {
-            **m,
-            'file': _anon(m['file']) if anonymize else m['file']
-        }
-        for m in matches
-    ]
-    report = {
-        'timestamp': ts,
-        'scanned_count': scanned_count,
-        'matches': sanitized,
-        'summary': {
-            'files_found': len(matches)
-        }
-    }
-    out_path.write_text(json.dumps(report, indent=2), encoding='utf-8')
-    if DEBUG:
-        print(f"[DEBUG] Report written to {out_path}")
-        print(f"[DEBUG] Summary: {report['summary']}")
-    return out_path
-
-
 def quarantine_files(matches, quarantine_dir=None):
     quarantine_dir = Path(quarantine_dir) if quarantine_dir else QUARANTINE_DIR
     quarantine_dir.mkdir(parents=True, exist_ok=True)
@@ -302,28 +201,6 @@ def quarantine_files(matches, quarantine_dir=None):
     if DEBUG:
         print(f"[DEBUG] Quarantine complete. Moved {len(moved)} files")
     return moved
-
-
-def schedule_scan(cron_expr, path, signatures=None):
-    sched_file = SCHEDULES_FILE
-    entry = {
-        'when': cron_expr,
-        'path': path,
-        'created_at': datetime.datetime.now(datetime.timezone.utc).isoformat()
-    }
-    if signatures:
-        entry['signatures'] = signatures
-    data = []
-    if sched_file.exists():
-        try:
-            data = json.loads(sched_file.read_text(encoding='utf-8'))
-        except Exception:
-            data = []
-    data.append(entry)
-    sched_file.write_text(json.dumps(data, indent=2), encoding='utf-8')
-    if DEBUG:
-        print(f"[DEBUG] Saved schedule entry to {sched_file}")
-    return sched_file
 
 
 def main():
@@ -355,6 +232,7 @@ def main():
 
     global DEBUG
     DEBUG = getattr(args, 'debug', False)
+    events.set_debug(DEBUG)
 
     if args.cmd == 'scan':
         if os.name == 'nt':

@@ -47,10 +47,10 @@ def test_scan_skips_the_quarantine_folder(tmp_path, monkeypatch):
 
 
 def test_user_signatures_are_added_to_the_built_in_list(tmp_path, monkeypatch):
-    from backend.scr import core
+    from backend.scr import core, signature_loader
     user_file = tmp_path / 'signatures.json'
     user_file.write_text('{"signatures": ["MY_CUSTOM_MARKER"]}', encoding='utf-8')
-    monkeypatch.setattr(core, 'USER_SIGNATURES_FILE', user_file)
+    monkeypatch.setattr(signature_loader, 'USER_SIGNATURES_FILE', user_file)
 
     sources = {s['source'] for s in core.load_signatures()}
     assert 'MY_CUSTOM_MARKER' in sources

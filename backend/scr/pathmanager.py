@@ -42,3 +42,14 @@ def ensure_dirs():
             pass
 
 ensure_dirs()
+
+
+def load_settings() -> dict:
+    import json
+    try:
+        if SETTINGS_FILE.exists() and SETTINGS_FILE.stat().st_size <= 1024 * 1024:
+            data = json.loads(SETTINGS_FILE.read_text(encoding='utf-8'))
+            return data if isinstance(data, dict) else {}
+    except Exception:
+        pass
+    return {}
