@@ -9,10 +9,12 @@ from cryptography.fernet import Fernet
 from typing import Callable
 
 try:
-    from .encrypter_config import load_master_key, generate_new_master_key, save_master_key, KEYSTORE_PATH
+    from . import encrypter_config
+    from .encrypter_config import load_master_key, generate_new_master_key, save_master_key
     from .encrypter_settings import BACKUP_ROOT
 except ImportError:
-    from encrypter_config import load_master_key, generate_new_master_key, save_master_key, KEYSTORE_PATH
+    import encrypter_config
+    from encrypter_config import load_master_key, generate_new_master_key, save_master_key
     from encrypter_settings import BACKUP_ROOT
 
 BACKUP_ROOT.mkdir(parents=True, exist_ok=True)
@@ -52,7 +54,7 @@ def encrypt_file(file_path: Path, master_key: bytes, output_base_dir: Path, logg
 def get_or_create_master_key(password: str, logger: Callable | None = None) -> bytes | None:
     log_func = logger or print
     
-    if KEYSTORE_PATH.exists():
+    if encrypter_config.KEYSTORE_PATH.exists():
         master_key = load_master_key(password)
         if master_key:
              log_func("Master Key loaded successfully.")
@@ -64,7 +66,7 @@ def get_or_create_master_key(password: str, logger: Callable | None = None) -> b
         log_func("Creating new Master Key and Keystore...")
         master_key = generate_new_master_key()
         if save_master_key(master_key, password):
-             log_func(f" New Master Key saved to {KEYSTORE_PATH.name}")
+             log_func(f" New Master Key saved to {encrypter_config.KEYSTORE_PATH.name}")
              return master_key
         else:
              log_func(" Error: Failed to save Master Key. Check file permissions.")

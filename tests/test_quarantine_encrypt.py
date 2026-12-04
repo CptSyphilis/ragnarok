@@ -13,7 +13,6 @@ def test_quarantine_encrypt_flow(tmp_path, monkeypatch):
 
     keystore = tmp_path / 'secure' / 'keystore.json'
     monkeypatch.setattr(encrypter_config, 'KEYSTORE_PATH', keystore)
-    monkeypatch.setattr(encrypter, 'KEYSTORE_PATH', keystore)
     monkeypatch.setattr(quarantine_encrypt, 'BACKUPS_DIR', tmp_path / 'backups')
     monkeypatch.setattr(quarantine_encrypt, 'LOGS_DIR', tmp_path / 'logs')
     monkeypatch.setattr(quarantine_encrypt, 'QUARANTINE_DIR', tmp_path / 'quarantine')
