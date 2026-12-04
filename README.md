@@ -78,20 +78,30 @@ The other commands below are shown for the source version.
 | `--follow-symlinks` | Follow symbolic links (off by default) |
 | `--allow-root`, `--allow-system` | Allow scanning `/` or system folders like `/proc` and `/dev` (blocked by default) |
 
+Act on what a scan found. `--matches-out` saves the list of matched files, and `quarantine` and `remove` work from that list without scanning again. `remove` deletes for good and is refused while Safe delete is on in the settings, unless you add `--force-delete`:
+
+```bash
+python3 backend/scr/core.py scan --path ~/Downloads --matches-out matches.json
+python3 backend/scr/core.py quarantine --from matches.json
+python3 backend/scr/core.py remove --from matches.json
+```
+
+Every command takes `--json` to print its progress as one JSON object per line, which is what the desktop app reads.
+
 Quarantine and encrypt in one step. Matches are backed up, moved to quarantine, and the backups are encrypted:
 
 ```bash
 python -m backend.scr.quarantine_encrypt --path ~/Downloads --password PASSWORD
 ```
 
-Encrypt or decrypt files directly:
+Encrypt or decrypt files directly. Both ask for the keystore password, or read it from standard input when it is piped in, so it never ends up in your shell history or the process list. Encrypt saves encrypted copies in the backups folder and leaves the originals alone; decrypt restores them into the `restored` folder:
 
 ```bash
-python3 backend/scr/encrypter.py -p /path/to/folder -w PASSWORD
-python3 backend/scr/decrypter.py -p PASSWORD
+python3 backend/scr/core.py encrypt --path /path/to/folder
+python3 backend/scr/core.py decrypt
 ```
 
-The first encryption creates a password-protected key at `~/.config/ragnarok/keystore.json`.
+The first encryption creates a password-protected key at `~/.config/ragnarok/keystore.json`. `--keystore FILE` uses a different one.
 
 Scheduled scans. The first command saves a schedule; the second keeps running and starts scans when the schedule matches:
 
