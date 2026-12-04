@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import time
@@ -8,9 +9,10 @@ SCR = Path(__file__).resolve().parents[1] / 'backend' / 'scr'
 CORE = SCR / 'core.py'
 
 
-def run_core(*args, stdin=None, timeout=120):
+def run_core(*args, stdin=None, timeout=120, env=None):
+    full_env = {**os.environ, **env} if env else None
     return subprocess.run([sys.executable, str(CORE), *args], input=stdin, capture_output=True,
-                          text=True, timeout=timeout)
+                          text=True, timeout=timeout, env=full_env)
 
 
 def parse(proc):

@@ -60,3 +60,11 @@ def test_lock_blocks_category(tmp_path):
 def test_tmp_maps_to_host_root_in_flatpak(monkeypatch):
     monkeypatch.setattr(cleaner_rules, 'IN_FLATPAK', True)
     assert cleaner_rules.host_path('/tmp') == Path('/run/host/root/tmp')
+
+
+def test_spotify_offline_music_is_its_own_unticked_category(tmp_path):
+    (tmp_path / '.var/app/com.spotify.Client/cache/spotify/Storage').mkdir(parents=True)
+    (tmp_path / '.var/app/org.other.App/cache').mkdir(parents=True)
+    cats = {c.id: c for c in cleaner_rules.discover(cleaner_rules.load_rules(), home=tmp_path, mounts=[])}
+    assert [r.parent.name for r in cats['flatpak_caches'].roots] == ['org.other.App']
+    assert cats['spotify_cache'].default is False and 'offline' in cats['spotify_cache'].warning

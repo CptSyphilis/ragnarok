@@ -115,3 +115,15 @@ def clean(category, now=None, should_stop=None, on_progress=None):
     if on_progress:
         on_progress(freed)
     return {'freed': freed, 'removed': removed, 'skipped': state['skipped'], 'stopped': state['stopped']}
+
+
+def human_size(n):
+    if n <= 0:
+        return '-'
+    if n < 1024:
+        return f'{n} B'
+    value = float(n)
+    for unit in ('KB', 'MB', 'GB', 'TB'):
+        value /= 1024
+        if value < 1024 or unit == 'TB':
+            return f'{value:.1f} {unit}'

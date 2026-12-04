@@ -26,7 +26,8 @@
       "chromium",
       "huggingface",
       "lm-studio",
-      "claude-cli-nodejs"
+      "claude-cli-nodejs",
+      "spotify"
     ]
   },
   {
@@ -42,7 +43,8 @@
       "~/.var/app/org.mozilla.firefox/cache",
       "~/.var/app/com.brave.Browser/cache",
       "~/.var/app/com.google.Chrome/cache",
-      "~/.var/app/org.chromium.Chromium/cache"
+      "~/.var/app/org.chromium.Chromium/cache",
+      "~/.var/app/com.spotify.Client/cache"
     ]
   },
   {
@@ -56,6 +58,18 @@
     ],
     "owner_only": true,
     "min_age_days": 1
+  },
+  {
+    "id": "spotify_cache",
+    "name": "Spotify cache",
+    "group": "Caches",
+    "kind": "files",
+    "default": false,
+    "paths": [
+      "~/.var/app/com.spotify.Client/cache",
+      "~/.cache/spotify"
+    ],
+    "warning": "Also removes songs downloaded for offline listening"
   },
   {
     "id": "firefox_cache",
