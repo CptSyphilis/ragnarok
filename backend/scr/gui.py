@@ -45,6 +45,14 @@ except ImportError:
 MATCHES_FILE = LOGS / 'last_scan_matches.json'
 
 try:
+    from . import gui_theme, gui_settings
+    from .gui_dialogs import Dialogs
+except ImportError:
+    import gui_theme
+    import gui_settings
+    from gui_dialogs import Dialogs
+
+try:
     from .encrypter import encrypt_path as _encrypt_path
 except ImportError:
     try:
@@ -106,17 +114,8 @@ if HAVE_TK:
             self.log_entry_map: dict[str, dict] = {}
             self.last_process_args: list[str] | None = None
             self.selected_log_entry = None
-            self.bg_dark = '#14171c'
-            self.bg_darker = '#0d0f13'
-            self.bg_panel = '#1b1f26'
-            self.bg_panel_hover = '#242932'
-            self.border_color = '#2c313b'
-            self.accent_red = '#e2596b'
-            self.accent_blue = '#5fd0c0'
-            self.accent_green = '#6cce85'
-            self.accent_purple = '#9d8cff'
-            self.text_primary = '#eef0f4'
-            self.text_secondary = '#8e95a3'
+            gui_theme.apply_to(self)
+            self.dialogs = Dialogs(self)
             self.tab_colors = {
                 'scan': self.accent_red,
                 'reports': self.accent_purple,
@@ -413,7 +412,7 @@ if HAVE_TK:
                 "By continuing you confirm that you have backups, understand the risks, "
                 "and agree to use this software responsibly and in accordance with all applicable laws."
             )
-            if self._confirm('Responsible use', msg, yes='I agree', no='Decline', danger=True):
+            if self.dialogs.confirm('Responsible use', msg, yes='I agree', no='Decline', danger=True):
                 try:
                     self.settings['consent_accepted'] = True
                     try:
@@ -428,103 +427,12 @@ if HAVE_TK:
             self.status_var.set('Cancelled: terms not accepted')
             return False
 
-        def _dialog(self, title, message, *, buttons=(('OK', True, True),), cancel_value=None,
-                    accent=None, entry_show=None):
-            try:
-                parent = self.focus_get().winfo_toplevel()
-                if not (parent.winfo_exists() and parent.winfo_viewable()):
-                    parent = self
-            except Exception:
-                parent = self
-            accent = accent or self.accent_blue
-            result = {'value': cancel_value}
+        def open_settings(self):
+            gui_settings.open_settings(self, self.dialogs, self.settings, self._on_settings_saved)
 
-            win = tk.Toplevel(parent)
-            win.withdraw()
-            win.title(title)
-            win.configure(bg=self.bg_panel, highlightthickness=1, highlightbackground=self.border_color)
-            win.resizable(False, False)
-            win.transient(parent)
-
-            tk.Frame(win, bg=accent, height=3).pack(fill='x')
-            body = tk.Frame(win, bg=self.bg_panel)
-            body.pack(fill='both', expand=True, padx=28, pady=(22, 20))
-            tk.Label(body, text=title, font=('Fira Sans', 14, 'bold'),
-                     bg=self.bg_panel, fg=self.text_primary,
-                     anchor='w', justify='left').pack(fill='x')
-            tk.Label(body, text=message, font=('Fira Sans', 10),
-                     bg=self.bg_panel, fg=self.text_secondary,
-                     anchor='w', justify='left', wraplength=440).pack(fill='x', pady=(10, 0))
-
-            entry = None
-            if entry_show is not None:
-                entry = tk.Entry(body, show=entry_show, font=('Fira Sans', 11),
-                                 bg=self.bg_darker, fg=self.text_primary,
-                                 insertbackground=self.text_primary, relief='flat',
-                                 highlightthickness=1, highlightbackground=self.border_color,
-                                 highlightcolor=accent)
-                entry.pack(fill='x', pady=(14, 0), ipady=6)
-
-            footer = tk.Frame(win, bg=self.bg_darker)
-            footer.pack(fill='x')
-            inner = tk.Frame(footer, bg=self.bg_darker)
-            inner.pack(side='right', padx=20, pady=14)
-
-            def _close(value):
-                if entry is not None and value is not cancel_value:
-                    value = entry.get()
-                result['value'] = value
-                win.grab_release()
-                win.destroy()
-
-            primary_value = cancel_value
-            for label, value, primary in buttons:
-                if primary:
-                    primary_value = value
-                    fg = 'white' if accent == self.accent_red else self.bg_darker
-                    bg, active = accent, accent
-                else:
-                    fg, bg, active = self.text_primary, self.bg_panel_hover, self.border_color
-                tk.Button(inner, text=label.upper(), command=lambda v=value: _close(v),
-                          bg=bg, fg=fg, activebackground=active, activeforeground=fg,
-                          relief='flat', bd=0, padx=20, pady=9,
-                          font=('Fira Sans', 9, 'bold'), cursor='hand2').pack(side='left', padx=(10, 0))
-
-            win.protocol('WM_DELETE_WINDOW', lambda: _close(cancel_value))
-            win.bind('<Escape>', lambda e: _close(cancel_value))
-            win.bind('<Return>', lambda e: _close(primary_value))
-
-            win.update_idletasks()
-            w, h = win.winfo_reqwidth(), win.winfo_reqheight()
-            x = parent.winfo_rootx() + max(0, (parent.winfo_width() - w) // 2)
-            y = parent.winfo_rooty() + max(0, (parent.winfo_height() - h) // 3)
-            win.geometry(f'+{x}+{y}')
-            win.deiconify()
-            try:
-                win.wait_visibility()
-                win.grab_set()
-            except Exception:
-                pass
-            (entry or win).focus_set()
-            self.wait_window(win)
-            return result['value']
-
-        def _info(self, title, message):
-            self._dialog(title, message)
-
-        def _error(self, title, message):
-            self._dialog(title, message, accent=self.accent_red)
-
-        def _confirm(self, title, message, yes='Continue', no='Cancel', danger=False):
-            return bool(self._dialog(title, message,
-                                     buttons=((no, False, False), (yes, True, True)),
-                                     cancel_value=False,
-                                     accent=self.accent_red if danger else self.accent_blue))
-
-        def _ask_password(self, title, message):
-            return self._dialog(title, message,
-                                buttons=(('Cancel', None, False), ('OK', True, True)),
-                                entry_show='•')
+        def _on_settings_saved(self, new_settings):
+            self.settings = new_settings
+            self.loader_speed_ms = max(8, min(100, int(new_settings.get('loader_speed_ms', self.loader_speed_ms))))
 
         def _apply_tab_colors(self, view):
             color = self.tab_colors.get(view, self.accent_red)
@@ -636,7 +544,7 @@ if HAVE_TK:
                 else:
                     subprocess.Popen(['xdg-open', str(path)])
             except Exception as exc:
-                self._error('Could not open file', f'{path}\n\n{exc}')
+                self.dialogs.error('Could not open file', f'{path}\n\n{exc}')
 
         def _signal_scan(self, sig):
             try:
@@ -684,7 +592,7 @@ if HAVE_TK:
         def stop_scan(self):
             if not self._scan_running():
                 return
-            if not self._confirm('Stop scan?',
+            if not self.dialogs.confirm('Stop scan?',
                                  'The scan will end now and no report will be written for it.',
                                  yes='Stop scan', no='Keep scanning', danger=True):
                 return
@@ -869,7 +777,7 @@ if HAVE_TK:
 
         def _pending_threats(self):
             if self.last_matches is None:
-                self._error('No scan results', 'Run a scan first. Quarantine and Remove Threats act on what the last finished scan found.')
+                self.dialogs.error('No scan results', 'Run a scan first. Quarantine and Remove Threats act on what the last finished scan found.')
                 return None
             files = []
             for m in self.last_matches:
@@ -877,7 +785,7 @@ if HAVE_TK:
                 if f not in files and Path(f).is_file():
                     files.append(f)
             if not files:
-                self._info('Nothing to do', 'The last scan found no threats, or they have already been handled.')
+                self.dialogs.info('Nothing to do', 'The last scan found no threats, or they have already been handled.')
                 return None
             return files
 
@@ -902,7 +810,7 @@ if HAVE_TK:
             files = self._pending_threats()
             if not files:
                 return
-            if not self._confirm('Move to quarantine?',
+            if not self.dialogs.confirm('Move to quarantine?',
                                  self._threat_summary(files) + '\n\nThey will be moved, not deleted.',
                                  yes='Move'):
                 return
@@ -928,10 +836,10 @@ if HAVE_TK:
             if not files:
                 return
             if self.settings.get('safe_delete'):
-                self._error('Safe delete is on',
+                self.dialogs.error('Safe delete is on',
                             'Turn off Safe delete in Settings to permanently remove files, or use Move to Quarantine instead.')
                 return
-            if not self._confirm('Remove threats?',
+            if not self.dialogs.confirm('Remove threats?',
                                  self._threat_summary(files) + '\n\nThey will be permanently deleted. This cannot be undone.',
                                  yes='Remove', danger=True):
                 return
@@ -1054,7 +962,7 @@ if HAVE_TK:
             reports = self._load_reports()
 
             if not reports:
-                self._info('No reports yet', 'Run a scan to generate a report.')
+                self.dialogs.info('No reports yet', 'Run a scan to generate a report.')
                 return
 
             win = tk.Toplevel(self)
@@ -1170,21 +1078,21 @@ if HAVE_TK:
                      cursor='hand2').pack(pady=(0, 15))
 
         def _delete_report(self, report_path, refresh):
-            if self._confirm('Delete report?', report_path.name, yes='Delete', danger=True):
+            if self.dialogs.confirm('Delete report?', report_path.name, yes='Delete', danger=True):
                 try:
                     report_path.unlink()
                     refresh()
                     if self.current_view == 'reports':
                         self.show_inline_reports()
                 except Exception as e:
-                    self._error('Could not delete report', str(e))
+                    self.dialogs.error('Could not delete report', str(e))
 
         def run_encrypt(self):
             if _encrypt_path is None:
-                self._error('Unavailable', 'The encryption module could not be loaded.')
+                self.dialogs.error('Unavailable', 'The encryption module could not be loaded.')
                 return
             if self.settings.get('ask_permissions', True):
-                ok = self._confirm(
+                ok = self.dialogs.confirm(
                     'Encrypt files?',
                     'The selected files will be encrypted. A backup is created first, '
                     'and you will need your password to decrypt them later.',
@@ -1212,7 +1120,7 @@ if HAVE_TK:
                     _enc_cfg.KEYSTORE_PATH = Path(keystore_path)
                 except Exception:
                     pass
-            pwd = self._ask_password('Keystore password', 'Enter the password for your keystore.')
+            pwd = self.dialogs.ask_password('Keystore password', 'Enter the password for your keystore.')
             if not pwd:
                 return
             dry = bool(self.settings.get('crypto_dry_run', False))
@@ -1248,10 +1156,10 @@ if HAVE_TK:
 
         def run_decrypt(self):
             if _run_decryption is None:
-                self._error('Unavailable', 'The decryption module could not be loaded.')
+                self.dialogs.error('Unavailable', 'The decryption module could not be loaded.')
                 return
             if self.settings.get('ask_permissions', True):
-                ok = self._confirm(
+                ok = self.dialogs.confirm(
                     'Decrypt files?',
                     'Your encrypted files will be decrypted and restored. '
                     'Make sure you have the correct password.',
@@ -1259,7 +1167,7 @@ if HAVE_TK:
                 )
                 if not ok:
                     return
-            pwd = self._ask_password('Keystore password', 'Enter the password for your keystore.')
+            pwd = self.dialogs.ask_password('Keystore password', 'Enter the password for your keystore.')
             if not pwd:
                 return
             dry = bool(self.settings.get('crypto_dry_run', False))
@@ -1291,263 +1199,6 @@ if HAVE_TK:
                             self.status_label.config(fg=self.text_primary)
             threading.Thread(target=_runner, daemon=True).start()
 
-        def open_settings(self):
-            win = tk.Toplevel(self)
-            win.title('Settings')
-            win.geometry('700x600')
-            win.configure(bg=self.bg_dark)
-            win.transient(self)
-            
-            header = tk.Frame(win, bg=self.bg_panel, height=60)
-            header.pack(fill='x')
-            header.pack_propagate(False)
-
-            tk.Label(header, text='Settings', 
-                     font=('Fira Sans', 16, 'bold'),
-                     bg=self.bg_panel, fg=self.text_primary).pack(side='left', padx=20, pady=15)
-
-            eula_btn = tk.Button(header, text='Show EULA',
-                                 command=self.show_eula,
-                                 bg=self.bg_panel, fg=self.accent_blue,
-                                 relief='flat', bd=0, padx=10, pady=8,
-                                 font=('Fira Sans', 9, 'underline'),
-                                 cursor='hand2', activebackground=self.bg_panel)
-            eula_btn.pack(side='right', padx=12)
-            
-            tk.Frame(win, bg=self.border_color, height=1).pack(fill='x')
-            
-            content = tk.Frame(win, bg=self.bg_dark)
-            content.pack(fill='both', expand=True, padx=20, pady=20)
-            
-            try:
-                settings_data = json.loads(SETTINGS_FILE.read_text(encoding='utf-8'))
-            except Exception:
-                settings_data = {}
-            
-            fields = {}
-            
-            tk.Label(content, text='Max Scan Size (bytes)', 
-                    font=('Fira Sans', 10, 'bold'),
-                    bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(0, 5))
-            
-            fields['scan_max_size'] = tk.Entry(content, 
-                                              font=('Fira Mono', 10),
-                                              bg=self.bg_panel, fg=self.text_primary,
-                                              relief='flat', bd=0)
-            fields['scan_max_size'].pack(fill='x', pady=(0, 15), ipady=8, ipadx=10)
-            fields['scan_max_size'].insert(0, str(settings_data.get('scan_max_size', 5242880)))
-
-            tk.Label(content, text='Loader Speed (ms per frame)', 
-                    font=('Fira Sans', 10, 'bold'),
-                    bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(0, 5))
-            fields['loader_speed_ms'] = tk.Entry(content,
-                                                font=('Fira Mono', 10),
-                                                bg=self.bg_panel, fg=self.text_primary,
-                                                relief='flat', bd=0)
-            fields['loader_speed_ms'].pack(fill='x', pady=(0, 15), ipady=8, ipadx=10)
-            fields['loader_speed_ms'].insert(0, str(settings_data.get('loader_speed_ms', self.loader_speed_ms)))
-
-            tk.Label(content, text='Ask Permissions', 
-                    font=('Fira Sans', 10, 'bold'),
-                    bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(0, 5))
-            
-            fields['ask_permissions'] = tk.BooleanVar(value=settings_data.get('ask_permissions', True))
-            chk = tk.Checkbutton(content, text='Prompt before quarantine/delete operations',
-                               variable=fields['ask_permissions'],
-                               bg=self.bg_dark, fg=self.text_secondary,
-                               selectcolor=self.bg_panel,
-                               activebackground=self.bg_dark,
-                               font=('Fira Sans', 9))
-            chk.pack(anchor='w', pady=(0, 15))
-
-            tk.Label(content, text='Safe Delete', 
-                    font=('Fira Sans', 10, 'bold'),
-                    bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(0, 5))
-            
-            fields['safe_delete'] = tk.BooleanVar(value=settings_data.get('safe_delete', False))
-            chk2 = tk.Checkbutton(content, text='Require --force-delete flag for destructive operations',
-                                variable=fields['safe_delete'],
-                                bg=self.bg_dark, fg=self.text_secondary,
-                                selectcolor=self.bg_panel,
-                                activebackground=self.bg_dark,
-                                font=('Fira Sans', 9))
-            chk2.pack(anchor='w', pady=(0, 15))
-
-            tk.Label(content, text='Privacy & Safety', 
-                    font=('Fira Sans', 10, 'bold'),
-                    bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(0, 5))
-            fields['anonymize_reports'] = tk.BooleanVar(value=settings_data.get('anonymize_reports', True))
-            tk.Checkbutton(content, text='Anonymize file paths in reports',
-                           variable=fields['anonymize_reports'],
-                           bg=self.bg_dark, fg=self.text_secondary,
-                           selectcolor=self.bg_panel,
-                           activebackground=self.bg_dark,
-                           font=('Fira Sans', 9)).pack(anchor='w')
-            fields['follow_symlinks'] = tk.BooleanVar(value=settings_data.get('follow_symlinks', False))
-            tk.Checkbutton(content, text='Follow symlinks during scans (may loop)',
-                           variable=fields['follow_symlinks'],
-                           bg=self.bg_dark, fg=self.text_secondary,
-                           selectcolor=self.bg_panel,
-                           activebackground=self.bg_dark,
-                           font=('Fira Sans', 9)).pack(anchor='w')
-            fields['use_clamav'] = tk.BooleanVar(value=settings_data.get('use_clamav', True))
-            have_clamav = clamscan_available()
-            tk.Checkbutton(content, text='Also scan with ClamAV' if have_clamav else 'Also scan with ClamAV (not installed)',
-                           variable=fields['use_clamav'],
-                           state='normal' if have_clamav else 'disabled',
-                           bg=self.bg_dark, fg=self.text_secondary,
-                           selectcolor=self.bg_panel,
-                           activebackground=self.bg_dark,
-                           font=('Fira Sans', 9)).pack(anchor='w', pady=(0, 15))
-
-            tk.Label(content, text='Advanced Mode', 
-                    font=('Fira Sans', 10, 'bold'),
-                    bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(0, 5))
-            fields['advanced_mode'] = tk.BooleanVar(value=settings_data.get('advanced_mode', False))
-            adv_chk = tk.Checkbutton(content, text='Enable advanced options (dangerous if misused)',
-                                     variable=fields['advanced_mode'],
-                                     bg=self.bg_dark, fg=self.text_secondary,
-                                     selectcolor=self.bg_panel,
-                                     activebackground=self.bg_dark,
-                                     font=('Fira Sans', 9))
-            adv_chk.pack(anchor='w')
-
-            adv_frame = tk.Frame(content, bg=self.bg_dark)
-            adv_frame.pack(fill='x', pady=(0, 15))
-            fields['allow_root_scan'] = tk.BooleanVar(value=settings_data.get('allow_root_scan', False))
-            fields['allow_system_scan'] = tk.BooleanVar(value=settings_data.get('allow_system_scan', False))
-            chk_root = tk.Checkbutton(adv_frame, text='Allow scanning drive root / /',
-                                      variable=fields['allow_root_scan'],
-                                      bg=self.bg_dark, fg=self.text_secondary,
-                                      selectcolor=self.bg_panel,
-                                      activebackground=self.bg_dark,
-                                      font=('Fira Sans', 9))
-            chk_root.pack(anchor='w')
-            chk_sys = tk.Checkbutton(adv_frame, text='Allow scanning system directories',
-                                     variable=fields['allow_system_scan'],
-                                     bg=self.bg_dark, fg=self.text_secondary,
-                                     selectcolor=self.bg_panel,
-                                     activebackground=self.bg_dark,
-                                     font=('Fira Sans', 9))
-            chk_sys.pack(anchor='w')
-
-            def _update_adv_state(*_):
-                state = 'normal' if fields['advanced_mode'].get() else 'disabled'
-                try:
-                    chk_root.configure(state=state)
-                    chk_sys.configure(state=state)
-                except Exception:
-                    pass
-            fields['advanced_mode'].trace_add('write', _update_adv_state)
-            _update_adv_state()
-
-            tk.Label(content, text='Signature Sources', 
-                    font=('Fira Sans', 10, 'bold'),
-                    bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(0, 5))
-            
-            sources_frame = tk.Frame(content, bg=self.bg_panel)
-            sources_frame.pack(fill='both', expand=True, pady=(0, 15))
-            
-            fields['signature_sources'] = tk.Text(sources_frame, 
-                                                 font=('Fira Mono', 9),
-                                                 bg=self.bg_darker, fg=self.text_primary,
-                                                 relief='flat', bd=0,
-                                                 padx=10, pady=10)
-            fields['signature_sources'].pack(fill='both', expand=True)
-            
-            sources = settings_data.get('signature_sources', ['signatures.json'])
-            fields['signature_sources'].insert('1.0', '\n'.join(sources))
-
-            tk.Label(content, text='Crypto Settings', 
-                    font=('Fira Sans', 10, 'bold'),
-                    bg=self.bg_dark, fg=self.text_primary).pack(anchor='w', pady=(10, 5))
-            fields['crypto_dry_run'] = tk.BooleanVar(value=settings_data.get('crypto_dry_run', False))
-            tk.Checkbutton(content, text='Dry run for encrypt/decrypt',
-                           variable=fields['crypto_dry_run'],
-                           bg=self.bg_dark, fg=self.text_secondary,
-                           selectcolor=self.bg_panel,
-                           activebackground=self.bg_dark,
-                           font=('Fira Sans', 9)).pack(anchor='w', pady=(0, 10))
-
-            btn_frame = tk.Frame(win, bg=self.bg_dark)
-            btn_frame.pack(fill='x', padx=20, pady=20)
-            
-            def reset_consent():
-                try:
-                    current = json.loads(SETTINGS_FILE.read_text(encoding='utf-8')) if SETTINGS_FILE.exists() else {}
-                except Exception:
-                    current = {}
-                current['consent_accepted'] = False
-                try:
-                    SETTINGS_FILE.write_text(json.dumps(current, indent=2), encoding='utf-8')
-                    self.settings = current
-                    self._info('Consent reset', 'You will be asked to accept the terms again on the next action.')
-                except Exception as e:
-                    self._error('Could not reset consent', str(e))
-
-            def save():
-                try:
-                    new_settings = {
-                        'scan_max_size': int(fields['scan_max_size'].get()),
-                        'loader_speed_ms': int(fields['loader_speed_ms'].get()),
-                        'ask_permissions': fields['ask_permissions'].get(),
-                        'safe_delete': fields['safe_delete'].get(),
-                        'anonymize_reports': fields['anonymize_reports'].get(),
-                        'follow_symlinks': fields['follow_symlinks'].get(),
-                        'use_clamav': fields['use_clamav'].get(),
-                        'advanced_mode': fields['advanced_mode'].get(),
-                        'allow_root_scan': fields['allow_root_scan'].get(),
-                        'allow_system_scan': fields['allow_system_scan'].get(),
-                        'signature_sources': [
-                            line.strip() 
-                            for line in fields['signature_sources'].get('1.0', 'end').strip().split('\n')
-                            if line.strip()
-                        ],
-                        'crypto_dry_run': fields['crypto_dry_run'].get(),
-                    }
-                    
-                    SETTINGS_FILE.write_text(json.dumps(new_settings, indent=2), encoding='utf-8')
-                    self.settings = new_settings
-                    self.loader_speed_ms = max(8, min(100, int(new_settings.get('loader_speed_ms', self.loader_speed_ms))))
-                    self._info('Settings saved', 'Your settings have been saved.')
-                    win.destroy()
-                except Exception as e:
-                    self._error('Could not save settings', str(e))
-            
-            btn_save = tk.Button(btn_frame, text='SAVE SETTINGS',
-                               command=save,
-                               bg=self.accent_green, fg='white',
-                               relief='flat', bd=0, padx=30, pady=12,
-                               font=('Fira Sans', 10, 'bold'),
-                               cursor='hand2')
-            btn_save.pack(side='right')
-            
-            btn_cancel = tk.Button(btn_frame, text='CANCEL',
-                                  command=win.destroy,
-                                  bg=self.bg_panel, fg=self.text_secondary,
-                                  relief='flat', bd=0, padx=20, pady=12,
-                                  font=('Fira Sans', 9),
-                                  cursor='hand2')
-            btn_cancel.pack(side='right', padx=10)
-
-            btn_reset = tk.Button(btn_frame, text='RESET CONSENT',
-                                  command=reset_consent,
-                                  bg=self.bg_panel, fg=self.accent_blue,
-                                  relief='flat', bd=0, padx=20, pady=12,
-                                  font=('Fira Sans', 9, 'bold'),
-                                  cursor='hand2', activebackground=self.bg_panel)
-            btn_reset.pack(side='left')
-
-        def show_eula(self):
-            eula_text = (
-                "This tool can modify files and system state. By using it, you agree to:\n\n"
-                "•  Keep current backups of important data.\n"
-                "•  Review and understand actions before proceeding.\n"
-                "•  Use the software responsibly, lawfully, and at your own risk.\n\n"
-                "No warranty is provided. The authors are not liable for data loss, "
-                "damage, or misuse. See the README for details."
-            )
-            self._info('Responsible use and EULA', eula_text)
 
 else:
     class RagnarokGUI:
