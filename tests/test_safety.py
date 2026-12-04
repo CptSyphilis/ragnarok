@@ -40,7 +40,8 @@ def test_scan_skips_the_quarantine_folder(tmp_path, monkeypatch):
     quarantine = tmp_path / 'quarantine'
     quarantine.mkdir()
     (quarantine / 'old.txt').write_text('evil_payload', encoding='utf-8')
-    monkeypatch.setattr(core, 'QUARANTINE_DIR', quarantine)
+    from backend.scr import scan
+    monkeypatch.setattr(scan, 'QUARANTINE_DIR', quarantine)
 
     sigs = core.load_signatures()
     assert core.scan_path(str(tmp_path), sigs) == []
