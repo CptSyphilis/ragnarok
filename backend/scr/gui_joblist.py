@@ -13,8 +13,10 @@ except Exception:
 
 try:
     from . import gui_theme as theme
+    from .cleaner_files import human_size
 except ImportError:
     import gui_theme as theme
+    from cleaner_files import human_size
 
 POLL_MS = 50
 LOG_LIMIT = 500
@@ -43,6 +45,11 @@ def describe(event):
     if kind in ('log', 'error'):
         return event.get('text', '')
     if kind == 'item':
+        if 'status' in event:
+            text = f"{event.get('name') or event.get('id')}: {event['status']}"
+            return text + (f", freed {human_size(event['freed'])}" if event.get('freed') else '')
+        if 'size' in event and 'name' in event:
+            return f"{event['name']}: {human_size(event['size'])}"
         if 'to' in event:
             return f"Moved {event.get('file')} -> {event.get('to')}"
         if 'signature' in event:

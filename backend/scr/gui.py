@@ -34,17 +34,19 @@ if HAVE_TK:
     try:
         from .gui_dialogs import Dialogs
         from .page_scanner import ScannerPage
+        from .page_cleaner import CleanerPage
         from .page_reports import ReportsPage
         from .page_encrypt import EncryptPage
         from .page_decrypt import DecryptPage
     except ImportError:
         from gui_dialogs import Dialogs
         from page_scanner import ScannerPage
+        from page_cleaner import CleanerPage
         from page_reports import ReportsPage
         from page_encrypt import EncryptPage
         from page_decrypt import DecryptPage
 
-    PAGES = [ScannerPage, ReportsPage, EncryptPage, DecryptPage]
+    PAGES = [ScannerPage, CleanerPage, ReportsPage, EncryptPage, DecryptPage]
 
     class RagnarokGUI(tk.Tk):
         def __init__(self):

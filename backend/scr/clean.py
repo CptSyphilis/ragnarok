@@ -42,10 +42,10 @@ def _ask(ids, cats):
     return answer.strip().lower() == 'y'
 
 
-def _item(cid, status, freed=0, removed=0, skipped=0):
-    events.emit('item', id=cid, status=status, freed=freed, removed=removed, skipped=skipped)
+def _item(cid, status, freed=0, removed=0, skipped=0, name=None):
+    events.emit('item', id=cid, name=name or cid, status=status, freed=freed, removed=removed, skipped=skipped)
     if not events.is_json():
-        print(f'{cid}: {status}, freed {cleaner_files.human_size(freed)}', flush=True)
+        print(f'{name or cid}: {status}, freed {cleaner_files.human_size(freed)}', flush=True)
 
 
 def _clear_history(category):
@@ -78,7 +78,7 @@ def _run_system(ids, cats, freed, done):
             failed = True
         freed += gained
         done += 1
-        _item(i, status, freed=gained)
+        _item(i, status, freed=gained, name=cats[i].name)
         events.emit('progress', done=done, freed=freed)
     return freed, done, failed
 
@@ -109,17 +109,18 @@ def run(args) -> int:
         if c is None:
             _item(i, 'missing')
         elif c.blocked:
-            _item(i, 'blocked')
+            _item(i, 'blocked', name=c.name)
         elif c.kind == 'firefox_history':
             removed, skipped = _clear_history(c)
-            _item(i, 'cleaned', removed=removed, skipped=skipped)
+            _item(i, 'cleaned', removed=removed, skipped=skipped, name=c.name)
         else:
             base = freed
             result = cleaner_files.clean(c, should_stop=events.stop_requested,
                                          on_progress=lambda f: events.emit('progress', done=done, freed=base + f))
             freed += result['freed']
             stopped = result['stopped']
-            _item(i, 'stopped' if stopped else 'cleaned', result['freed'], result['removed'], result['skipped'])
+            _item(i, 'stopped' if stopped else 'cleaned', result['freed'], result['removed'], result['skipped'],
+                  name=c.name)
         done += 1
         events.emit('progress', done=done, freed=freed)
         if stopped:
