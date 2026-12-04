@@ -1,4 +1,3 @@
-import json
 import os
 import stat
 import sys
@@ -18,6 +17,7 @@ try:
     from .clamav_scan import clamav_scan_path, clamscan_available
     from .quarantine import quarantine_files
     from .remove import remove_files
+    from .match_file import write_matches
 except ImportError:
     import events
     from pathmanager import LOGS_DIR, SECURE_DIR, BACKUPS_DIR, RESTORE_DIR, QUARANTINE_DIR, load_settings
@@ -26,6 +26,7 @@ except ImportError:
     from clamav_scan import clamav_scan_path, clamscan_available
     from quarantine import quarantine_files
     from remove import remove_files
+    from match_file import write_matches
 
 SCAN_MAX_SIZE = 5 * 1024 * 1024
 _configured_max = load_settings().get('scan_max_size')
@@ -237,14 +238,6 @@ def _check_targets(paths, args):
     return 0
 
 
-def _write_matches(path, matches):
-    out = Path(path)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, 'w', encoding='utf-8') as fh:
-        json.dump(matches, fh)
-
-
 def read_matches_list(matches):
     seen = set()
     unique = []
@@ -317,7 +310,7 @@ def run(args) -> int:
     out = write_report(matches, anonymize=args.anonymize, scanned_count=scanned_total)
     events.say(f'Scan complete. Report written to: {out}')
     if args.matches_out:
-        _write_matches(args.matches_out, matches)
+        write_matches(args.matches_out, matches)
     if args.delete and matches:
         _delete_matches(matches, args)
     elif args.quarantine and matches:

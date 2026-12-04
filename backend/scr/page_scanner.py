@@ -19,7 +19,7 @@ try:
     from .clamav_scan import clamscan_available
     from .gui_joblist import JobPanel
     from .jobs import Job
-    from .match_file import read_matches
+    from .match_file import read_matches, write_matches
     from .pathmanager import LOGS_DIR
 except ImportError:
     import gui_theme as theme
@@ -27,10 +27,11 @@ except ImportError:
     from clamav_scan import clamscan_available
     from gui_joblist import JobPanel
     from jobs import Job
-    from match_file import read_matches
+    from match_file import read_matches, write_matches
     from pathmanager import LOGS_DIR
 
 MATCHES_FILE = LOGS_DIR / 'last_scan_matches.json'
+ACTION_FILE = LOGS_DIR / 'confirmed_threats.json'
 SCAN_HARD_STOP = 10.0
 
 
@@ -233,8 +234,13 @@ class ScannerPage:
     def _run_threat_job(self, action, files, status):
         self._handled = []
         self._pending = files
+        try:
+            write_matches(ACTION_FILE, [{'file': f} for f in files])
+        except OSError as e:
+            self.app.dialogs.error('Could not prepare the file list', str(e))
+            return
         self.panel.clear_log()
-        job = Job(action, ['--from', str(MATCHES_FILE)])
+        job = Job(action, ['--from', str(ACTION_FILE)])
         if self.panel.run(job, self._on_threat_event, lambda code, stopped: self._on_threat_exit(action, code, stopped)):
             self.app.set_status(status)
 

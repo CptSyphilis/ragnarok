@@ -196,7 +196,10 @@ class JobPanel:
             if ev.get('event') == 'exit':
                 self._finish(ev.get('code', 1))
                 return
-            self._handle(ev)
+            try:
+                self._handle(ev)
+            except Exception as e:
+                self.log_line(f'Display error: {e}')
         self._draw()
         self.top.after(POLL_MS, self._tick)
 

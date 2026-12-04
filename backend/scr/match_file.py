@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 MAX_BYTES = 256 * 1024 * 1024
@@ -25,3 +26,11 @@ def read_matches(path) -> list:
             seen.add(m['file'])
             result.append(m)
     return result
+
+
+def write_matches(path, matches) -> None:
+    out = Path(path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+        json.dump(matches, fh)
