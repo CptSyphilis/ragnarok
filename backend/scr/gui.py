@@ -4,18 +4,18 @@ import subprocess
 import json
 import math
 import os
+import signal
 import tempfile
 from pathlib import Path
 
 try:
     import tkinter as tk
-    from tkinter import ttk, filedialog, messagebox, simpledialog
+    from tkinter import ttk, filedialog
     HAVE_TK = True
 except Exception:
     tk = None
     ttk = None
     filedialog = None
-    messagebox = None
     HAVE_TK = False
 
 try:
@@ -36,6 +36,13 @@ except ImportError:
     from pathmanager import LOGS_DIR as LOGS, SETTINGS_FILE, ASSETS_DIR
     from clamav_scan import clamscan_available
 BG_IMAGE = ASSETS_DIR / 'gui.png'
+
+try:
+    from .core import quarantine_files as _quarantine_files
+except ImportError:
+    from core import quarantine_files as _quarantine_files
+
+MATCHES_FILE = LOGS / 'last_scan_matches.json'
 
 try:
     from .encrypter import encrypt_path as _encrypt_path
@@ -85,6 +92,11 @@ if HAVE_TK:
             self.match_count = 0
             self.current_view = 'scan'
             self.is_scanning = False
+            self.scan_proc = None
+            self.scan_paused = False
+            self.scan_stopped = False
+            self.scan_status = 'Scanning...'
+            self.last_matches = None
             self.loader_angle = 0
             self.loader_speed_ms = max(8, min(100, int(self.settings.get('loader_speed_ms', 16))))
             self.bg_image = None
@@ -192,45 +204,7 @@ if HAVE_TK:
             main = tk.Frame(self, bg=self.bg_dark)
             main.pack(side='left', fill='both', expand=True)
             
-            top_bar = tk.Frame(main, bg=self.bg_panel, height=110)
-            top_bar.pack(fill='x', padx=2, pady=2)
-            top_bar.pack_propagate(False)
-            
-            top_inner = tk.Frame(top_bar, bg=self.bg_panel)
-            top_inner.pack(fill='both', expand=True, padx=20, pady=15)
-            
-            tk.Label(top_inner, text='SELECT FILES OR FOLDER TO SCAN', 
-                    font=('Fira Sans', 10, 'bold'),
-                    bg=self.bg_panel, fg=self.text_primary).pack(anchor='w')
-            
-            path_frame = tk.Frame(top_inner, bg=self.bg_darker, highlightbackground=self.border_color,
-                                 highlightthickness=1)
-            path_frame.pack(fill='x', pady=(4, 0))
-
-            self.path_var = tk.StringVar(value='.')
-            self.path_entry = tk.Entry(path_frame, textvariable=self.path_var,
-                                      font=('Fira Mono', 11),
-                                      bg=self.bg_panel, fg=self.text_primary,
-                                      relief='flat', bd=0,
-                                      highlightthickness=0,
-                                      insertbackground=self.accent_blue)
-            self.path_entry.pack(side='left', fill='both', expand=True, padx=(12, 6), pady=8, ipady=4)
-
-            btn_folder = tk.Button(path_frame, text='Folder',
-                                  command=lambda: self._pick_path(filedialog.askdirectory),
-                                  bg=self.bg_panel, fg=self.text_primary,
-                                  relief='flat', bd=0, padx=14, pady=8,
-                                  highlightthickness=0,
-                                  font=('Fira Sans', 11, 'bold'), cursor='hand2')
-            btn_folder.pack(side='right', padx=(0, 8), pady=8)
-
-            btn_file = tk.Button(path_frame, text='File',
-                                command=lambda: self._pick_path(filedialog.askopenfilename),
-                                bg=self.bg_panel, fg=self.text_primary,
-                                relief='flat', bd=0, padx=14, pady=8,
-                                highlightthickness=0,
-                                font=('Fira Sans', 11, 'bold'), cursor='hand2')
-            btn_file.pack(side='right', pady=8)
+            self.scan_targets = None
 
             self.accent_line = tk.Frame(main, bg=self.tab_colors['scan'], height=3)
             self.accent_line.pack(fill='x')
@@ -260,6 +234,19 @@ if HAVE_TK:
                                 highlightthickness=1)
             demo_btn.pack(side='left', padx=4)
 
+            self.pick_menu = tk.Menu(self, tearoff=0, bg=self.bg_panel, fg=self.text_primary,
+                                     activebackground=self.bg_panel_hover, activeforeground=self.text_primary,
+                                     relief='flat', bd=1, font=('Fira Sans', 10))
+            self.pick_menu.add_command(label='Choose folder...', command=self.run_folder_scan)
+            self.pick_menu.add_command(label='Choose files...', command=self.run_files_scan)
+            self.pick_btn = tk.Button(action_inner, text='SCAN SELECTED FOLDER/FILES',
+                                      command=self._open_pick_menu,
+                                      bg=self.bg_panel, fg=self.text_primary,
+                                      relief='flat', bd=0, padx=16, pady=10,
+                                      font=('Fira Sans', 9, 'bold'), cursor='hand2',
+                                      highlightbackground=self.border_color, highlightthickness=1)
+            self.pick_btn.pack(side='left', padx=4, before=demo_btn)
+
             for text, cmd, color in [
                 ('MOVE TO QUARANTINE', self.run_quarantine, self.accent_blue),
                 ('REMOVE THREATS', self.run_delete, self.text_secondary)
@@ -272,7 +259,14 @@ if HAVE_TK:
                                highlightbackground=self.border_color,
                                highlightthickness=1)
                 btn.pack(side='left', padx=4)
-            
+
+            self.stop_btn = tk.Button(action_inner, text='STOP', command=self.stop_scan,
+                                      bg=self.bg_panel, fg=self.accent_red,
+                                      activebackground=self.bg_panel_hover, activeforeground=self.accent_red,
+                                      relief='flat', bd=0, padx=20, pady=10,
+                                      font=('Fira Sans', 9, 'bold'), cursor='hand2',
+                                      highlightbackground=self.border_color, highlightthickness=1)
+
             hub_frame = tk.Frame(main, bg=self.bg_panel, highlightbackground=self.border_color,
                                  highlightthickness=1)
             hub_frame.pack(fill='both', expand=True, padx=2, pady=2)
@@ -387,19 +381,21 @@ if HAVE_TK:
 
             self._draw_pill(self.loader_canvas, 0, y_bar, canvas_w, y_bar + bar_height, self.bg_darker)
 
+            bar_color = '#f0ad4e' if self.scan_paused else self.accent_blue
             total = getattr(self, 'progress_total', 0) or 0
             scanned = self.scanned_count
             if total > 0:
                 pct = max(0.0, min(1.0, scanned / total))
                 fill_w = max(bar_height, int(pct * canvas_w))
-                self._draw_pill(self.loader_canvas, 0, y_bar, fill_w, y_bar + bar_height, self.accent_blue)
+                self._draw_pill(self.loader_canvas, 0, y_bar, fill_w, y_bar + bar_height, bar_color)
             else:
                 seg_w = max(bar_height, canvas_w // 4)
                 span = canvas_w - seg_w
                 pos = int(span * (0.5 + 0.5 * math.sin(math.radians(self.loader_angle)))) if span > 0 else 0
-                self._draw_pill(self.loader_canvas, pos, y_bar, pos + seg_w, y_bar + bar_height, self.accent_blue)
+                self._draw_pill(self.loader_canvas, pos, y_bar, pos + seg_w, y_bar + bar_height, bar_color)
 
-            self.loader_angle = (self.loader_angle + 6) % 360
+            if not self.scan_paused:
+                self.loader_angle = (self.loader_angle + 6) % 360
 
             if self.is_scanning:
                 self.after(self.loader_speed_ms, self.draw_loader)
@@ -412,16 +408,12 @@ if HAVE_TK:
             if accepted:
                 return True
 
-            if messagebox is None:
-                return False
-
             msg = (
                 "This tool can modify files and system state.\n\n"
-                "By proceeding you confirm you have backups, understand the risks, and agree\n"
-                "to use this software responsibly and in accordance with all applicable laws.\n\n"
-                "Click 'Yes' to accept and continue."
+                "By continuing you confirm that you have backups, understand the risks, "
+                "and agree to use this software responsibly and in accordance with all applicable laws."
             )
-            if messagebox.askyesno('Responsible Use and EULA', msg, icon='warning'):
+            if self._confirm('Responsible use', msg, yes='I agree', no='Decline', danger=True):
                 try:
                     self.settings['consent_accepted'] = True
                     try:
@@ -433,10 +425,107 @@ if HAVE_TK:
                 except Exception:
                     pass
                 return True
-            else:
-                messagebox.showinfo('Notice', 'Consent not accepted. Operation cancelled.')
-                return False
-        
+            self.status_var.set('Cancelled: terms not accepted')
+            return False
+
+        def _dialog(self, title, message, *, buttons=(('OK', True, True),), cancel_value=None,
+                    accent=None, entry_show=None):
+            try:
+                parent = self.focus_get().winfo_toplevel()
+                if not (parent.winfo_exists() and parent.winfo_viewable()):
+                    parent = self
+            except Exception:
+                parent = self
+            accent = accent or self.accent_blue
+            result = {'value': cancel_value}
+
+            win = tk.Toplevel(parent)
+            win.withdraw()
+            win.title(title)
+            win.configure(bg=self.bg_panel, highlightthickness=1, highlightbackground=self.border_color)
+            win.resizable(False, False)
+            win.transient(parent)
+
+            tk.Frame(win, bg=accent, height=3).pack(fill='x')
+            body = tk.Frame(win, bg=self.bg_panel)
+            body.pack(fill='both', expand=True, padx=28, pady=(22, 20))
+            tk.Label(body, text=title, font=('Fira Sans', 14, 'bold'),
+                     bg=self.bg_panel, fg=self.text_primary,
+                     anchor='w', justify='left').pack(fill='x')
+            tk.Label(body, text=message, font=('Fira Sans', 10),
+                     bg=self.bg_panel, fg=self.text_secondary,
+                     anchor='w', justify='left', wraplength=440).pack(fill='x', pady=(10, 0))
+
+            entry = None
+            if entry_show is not None:
+                entry = tk.Entry(body, show=entry_show, font=('Fira Sans', 11),
+                                 bg=self.bg_darker, fg=self.text_primary,
+                                 insertbackground=self.text_primary, relief='flat',
+                                 highlightthickness=1, highlightbackground=self.border_color,
+                                 highlightcolor=accent)
+                entry.pack(fill='x', pady=(14, 0), ipady=6)
+
+            footer = tk.Frame(win, bg=self.bg_darker)
+            footer.pack(fill='x')
+            inner = tk.Frame(footer, bg=self.bg_darker)
+            inner.pack(side='right', padx=20, pady=14)
+
+            def _close(value):
+                if entry is not None and value is not cancel_value:
+                    value = entry.get()
+                result['value'] = value
+                win.grab_release()
+                win.destroy()
+
+            primary_value = cancel_value
+            for label, value, primary in buttons:
+                if primary:
+                    primary_value = value
+                    fg = 'white' if accent == self.accent_red else self.bg_darker
+                    bg, active = accent, accent
+                else:
+                    fg, bg, active = self.text_primary, self.bg_panel_hover, self.border_color
+                tk.Button(inner, text=label.upper(), command=lambda v=value: _close(v),
+                          bg=bg, fg=fg, activebackground=active, activeforeground=fg,
+                          relief='flat', bd=0, padx=20, pady=9,
+                          font=('Fira Sans', 9, 'bold'), cursor='hand2').pack(side='left', padx=(10, 0))
+
+            win.protocol('WM_DELETE_WINDOW', lambda: _close(cancel_value))
+            win.bind('<Escape>', lambda e: _close(cancel_value))
+            win.bind('<Return>', lambda e: _close(primary_value))
+
+            win.update_idletasks()
+            w, h = win.winfo_reqwidth(), win.winfo_reqheight()
+            x = parent.winfo_rootx() + max(0, (parent.winfo_width() - w) // 2)
+            y = parent.winfo_rooty() + max(0, (parent.winfo_height() - h) // 3)
+            win.geometry(f'+{x}+{y}')
+            win.deiconify()
+            try:
+                win.wait_visibility()
+                win.grab_set()
+            except Exception:
+                pass
+            (entry or win).focus_set()
+            self.wait_window(win)
+            return result['value']
+
+        def _info(self, title, message):
+            self._dialog(title, message)
+
+        def _error(self, title, message):
+            self._dialog(title, message, accent=self.accent_red)
+
+        def _confirm(self, title, message, yes='Continue', no='Cancel', danger=False):
+            return bool(self._dialog(title, message,
+                                     buttons=((no, False, False), (yes, True, True)),
+                                     cancel_value=False,
+                                     accent=self.accent_red if danger else self.accent_blue))
+
+        def _ask_password(self, title, message):
+            return self._dialog(title, message,
+                                buttons=(('Cancel', None, False), ('OK', True, True)),
+                                entry_show='•')
+
         def _apply_tab_colors(self, view):
             color = self.tab_colors.get(view, self.accent_red)
             for name, btn in getattr(self, 'nav_buttons', {}).items():
@@ -464,7 +553,7 @@ if HAVE_TK:
 
             if hasattr(self, 'primary_action_btn'):
                 if view == 'scan':
-                    self.primary_action_btn.configure(text='START SCAN', command=self.run_scan)
+                    self._update_scan_controls()
                     self._reset_log_entries()
                     if hasattr(self, 'output_header_label'):
                         self.output_header_label.config(text='ACTIVITY LOG')
@@ -547,36 +636,118 @@ if HAVE_TK:
                 else:
                     subprocess.Popen(['xdg-open', str(path)])
             except Exception as exc:
-                messagebox.showerror('Open file', f'Could not open {path}: {exc}')
+                self._error('Could not open file', f'{path}\n\n{exc}')
+
+        def _signal_scan(self, sig):
+            try:
+                os.killpg(self.scan_proc.pid, sig)
+            except Exception:
+                self.scan_proc.send_signal(sig)
+
+        def _scan_running(self):
+            return self.scan_proc is not None and self.scan_proc.poll() is None
+
+        def _update_scan_controls(self):
+            running = self._scan_running() and self.is_scanning
+            if self.current_view == 'scan':
+                if running:
+                    text = 'RESUME' if self.scan_paused else 'PAUSE'
+                    self.primary_action_btn.configure(text=text, command=self.toggle_pause)
+                else:
+                    self.primary_action_btn.configure(text='START SCAN', command=self.run_scan)
+            if running:
+                self.stop_btn.pack(side='left', padx=4, after=self.primary_action_btn)
+            else:
+                self.stop_btn.pack_forget()
+
+        def toggle_pause(self):
+            if not self._scan_running():
+                return
+            try:
+                if self.scan_paused:
+                    self._signal_scan(signal.SIGCONT)
+                    self.scan_paused = False
+                    self._update_scan_controls()
+                    self.status_var.set(self.scan_status)
+                    self.status_label.config(fg=self.text_primary)
+                    self.append_output('Scan resumed')
+                else:
+                    self._signal_scan(signal.SIGSTOP)
+                    self.scan_paused = True
+                    self._update_scan_controls()
+                    self.status_var.set('Scan paused')
+                    self.status_label.config(fg='#f0ad4e')
+                    self.append_output('Scan paused')
+            except Exception as e:
+                self.append_output(f'Could not pause or resume the scan: {e}')
+
+        def stop_scan(self):
+            if not self._scan_running():
+                return
+            if not self._confirm('Stop scan?',
+                                 'The scan will end now and no report will be written for it.',
+                                 yes='Stop scan', no='Keep scanning', danger=True):
+                return
+            if not self._scan_running():
+                return
+            self.scan_stopped = True
+            try:
+                self._signal_scan(signal.SIGTERM)
+                if self.scan_paused:
+                    self._signal_scan(signal.SIGCONT)
+            except Exception as e:
+                self.append_output(f'Could not stop the scan: {e}')
 
         def run_process(self, args):
+            if self._scan_running():
+                self.append_output('A scan is already running.')
+                return
+            is_scan = len(args) > 1 and args[1] == 'scan'
+            if is_scan:
+                self.last_matches = None
+                try:
+                    MATCHES_FILE.unlink()
+                except FileNotFoundError:
+                    pass
+                except Exception as e:
+                    self.append_output(f'Could not clear old scan results: {e}')
+                args = args + ['--matches-out', str(MATCHES_FILE)]
             self.last_process_args = args[:]
             try:
-                proc = subprocess.Popen([sys.executable] + args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                proc = subprocess.Popen([sys.executable, '-u'] + args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                        text=True, start_new_session=True)
             except Exception as e:
                 self.append_output(f'Failed to start process: {e}')
                 return
 
+            self.scan_proc = proc
+            self.scan_paused = False
+            self.scan_stopped = False
             self.is_scanning = True
+            self.after(0, self._update_scan_controls)
             self.draw_loader()
             
             self.scanned_count = 0
             self.match_count = 0
-            try:
-                tgt = Path(self.path_var.get() or '.')
-                if tgt.is_file():
-                    self.progress_total = 1
-                else:
-                    self.progress_total = sum(1 for _ in tgt.rglob('*') if _.is_file())
-            except Exception:
-                self.progress_total = 0
+            self.progress_total = 0
             self.scanned_var.set('0')
             self.match_var.set('0')
-            self.status_var.set('Checking your files...')
+            self.scan_status = 'Finding files...'
+            self.status_var.set(self.scan_status)
+            if hasattr(self, 'status_label'):
+                self.status_label.config(fg=self.text_primary)
 
             for line in proc.stdout:
                 ln = line.rstrip('\n')
                 self.append_output(ln)
+                if '[DEBUG] TOTAL:' in ln:
+                    try:
+                        self.progress_total += int(ln.rsplit(':', 1)[1])
+                    except ValueError:
+                        pass
+                    self.scan_status = f'Checking {self.progress_total:,} files...'
+                    if not self.scan_paused:
+                        self.status_var.set(self.scan_status)
                 if 'SCANNING:' in ln:
                     self.scanned_count += 1
                     self.scanned_var.set(f'{self.scanned_count}')
@@ -585,7 +756,19 @@ if HAVE_TK:
                     self.match_var.set(f'{self.match_count}')
 
             proc.wait()
+            if is_scan:
+                self._load_scan_matches()
             self.is_scanning = False
+            self.scan_paused = False
+            self.after(0, self._update_scan_controls)
+            if self.scan_stopped:
+                self.scan_stopped = False
+                self.status_var.set('Scan stopped')
+                if hasattr(self, 'status_label'):
+                    self.status_label.config(fg=self.text_secondary)
+                self.append_output('')
+                self.append_output('Scan stopped before it finished.')
+                return
             if proc.returncode == 0:
                 self.status_var.set('Scan completed successfully')
                 if hasattr(self, 'status_label'):
@@ -599,33 +782,58 @@ if HAVE_TK:
             
             self.after(1000, self.list_reports)
 
-        def _pick_path(self, dialog_fn):
-            current = self.path_var.get().strip()
-            start_dir = current if current and Path(current).is_dir() else str(Path(current).parent) if current and Path(current).parent.exists() else os.path.expanduser('~')
-            chosen = dialog_fn(initialdir=start_dir)
-            if chosen:
-                self.path_var.set(chosen)
-
-        def _scan_args(self, path, *action):
-            args = [str(CORE), 'scan', '--path', path, *action, '--debug']
+        def _scan_args(self, paths, *action):
+            args = [str(CORE), 'scan', '--path', *paths, *action, '--debug']
+            if list(paths) == ['/']:
+                args.append('--allow-root')
             if bool(self.settings.get('anonymize_reports', True)):
                 args.append('--anonymize')
             if bool(self.settings.get('follow_symlinks', False)):
                 args.append('--follow-symlinks')
             if bool(self.settings.get('use_clamav', True)) and clamscan_available():
                 args.append('--clamav')
-            if bool(self.settings.get('advanced_mode', False)) and bool(self.settings.get('allow_root_scan', False)):
+            if (bool(self.settings.get('advanced_mode', False)) and bool(self.settings.get('allow_root_scan', False))
+                    and '--allow-root' not in args):
                 args.append('--allow-root')
             if bool(self.settings.get('advanced_mode', False)) and bool(self.settings.get('allow_system_scan', False)):
                 args.append('--allow-system')
             return args
 
+        def _start_scan(self, targets, *action):
+            self.scan_targets = list(targets)
+            if self.scan_targets == ['/']:
+                self.append_output('Scanning the whole computer')
+            else:
+                self.append_output('Scanning: ' + ', '.join(self.scan_targets))
+            args = self._scan_args(self.scan_targets, *action)
+            threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
+
         def run_scan(self):
+            if self._scan_running() or not self.ensure_consent():
+                return
+            self._start_scan(['/'])
+
+        def _open_pick_menu(self):
+            if self._scan_running():
+                return
+            btn = self.pick_btn
+            self.pick_menu.tk_popup(btn.winfo_rootx(), btn.winfo_rooty() + btn.winfo_height())
+
+        def run_folder_scan(self):
             if not self.ensure_consent():
                 return
-            path = self.path_var.get() or '.'
-            args = self._scan_args(path)
-            threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
+            folder = filedialog.askdirectory(parent=self, initialdir=os.path.expanduser('~'),
+                                             title='Choose a folder to scan')
+            if folder:
+                self._start_scan([folder])
+
+        def run_files_scan(self):
+            if not self.ensure_consent():
+                return
+            files = filedialog.askopenfilenames(parent=self, initialdir=os.path.expanduser('~'),
+                                                title='Choose files to scan')
+            if files:
+                self._start_scan(files)
 
         def run_demo_scan(self):
             if not self.ensure_consent():
@@ -636,7 +844,7 @@ if HAVE_TK:
                 encoding='utf-8',
             )
             demo_path = str(demo_dir)
-            self.path_var.set(demo_path)
+            self.scan_targets = [demo_path]
             args = [str(CORE), 'scan', '--path', demo_path, '--debug']
             if bool(self.settings.get('anonymize_reports', True)):
                 args.append('--anonymize')
@@ -644,31 +852,112 @@ if HAVE_TK:
                 args.append('--follow-symlinks')
             threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
 
+        def _load_scan_matches(self):
+            try:
+                data = json.loads(MATCHES_FILE.read_text(encoding='utf-8'))
+                self.last_matches = [m for m in data if isinstance(m, dict) and m.get('file')]
+            except FileNotFoundError:
+                self.last_matches = None
+            except Exception as e:
+                self.last_matches = None
+                self.append_output(f'Could not read scan results: {e}')
+            finally:
+                try:
+                    MATCHES_FILE.unlink()
+                except Exception:
+                    pass
+
+        def _pending_threats(self):
+            if self.last_matches is None:
+                self._error('No scan results', 'Run a scan first. Quarantine and Remove Threats act on what the last finished scan found.')
+                return None
+            files = []
+            for m in self.last_matches:
+                f = m['file']
+                if f not in files and Path(f).is_file():
+                    files.append(f)
+            if not files:
+                self._info('Nothing to do', 'The last scan found no threats, or they have already been handled.')
+                return None
+            return files
+
+        def _threat_summary(self, files):
+            shown = '\n'.join(files[:5])
+            more = f'\n...and {len(files) - 5} more' if len(files) > 5 else ''
+            noun = 'file' if len(files) == 1 else 'files'
+            return f'{len(files)} {noun} found by the last scan:\n\n{shown}{more}'
+
+        def _finish_threat_action(self, done, verb, failed):
+            handled = set(done)
+            self.last_matches = [m for m in (self.last_matches or []) if m['file'] not in handled]
+            self.is_scanning = False
+            self.append_output(f'{verb} {len(done)} file(s)' + (f', {failed} failed' if failed else ''))
+            self.status_var.set(f'{verb} {len(done)} file(s)')
+            if hasattr(self, 'status_label'):
+                self.status_label.config(fg=self.accent_red if failed else self.accent_green)
+
         def run_quarantine(self):
-            if not self.ensure_consent():
+            if self._scan_running() or self.is_scanning or not self.ensure_consent():
                 return
-            path = self.path_var.get()
-            if not path:
-                messagebox.showerror('Path required', 'Please select a path before quarantining files.')
+            files = self._pending_threats()
+            if not files:
                 return
-            args = self._scan_args(path, '--quarantine')
-            threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
+            if not self._confirm('Move to quarantine?',
+                                 self._threat_summary(files) + '\n\nThey will be moved, not deleted.',
+                                 yes='Move'):
+                return
+            self.is_scanning = True
+            self.status_var.set('Moving files to quarantine...')
+
+            def _runner():
+                moved = []
+                try:
+                    moved = _quarantine_files([{'file': f} for f in files])
+                    for m in moved:
+                        self.append_output(f"Quarantined: {m['from']} -> {m['to']}")
+                except Exception as e:
+                    self.append_output(f'Quarantine error: {e}')
+                done = [m['from'] for m in moved]
+                self.after(0, self._finish_threat_action, done, 'Quarantined', len(files) - len(done))
+            threading.Thread(target=_runner, daemon=True).start()
 
         def run_delete(self):
-            if not self.ensure_consent():
+            if self._scan_running() or self.is_scanning or not self.ensure_consent():
                 return
-            path = self.path_var.get()
-            if not path:
-                messagebox.showerror('Path required', 'Please select a path before deleting files.')
+            files = self._pending_threats()
+            if not files:
                 return
-            if not messagebox.askyesno('Confirm Removal',
-                                      'Are you sure you want to permanently remove all detected threats?\n\n' +
-                                      'This action cannot be undone.'):
+            if self.settings.get('safe_delete'):
+                self._error('Safe delete is on',
+                            'Turn off Safe delete in Settings to permanently remove files, or use Move to Quarantine instead.')
                 return
-            args = self._scan_args(path, '--delete', '--yes')
-            threading.Thread(target=self.run_process, args=(args,), daemon=True).start()
+            if not self._confirm('Remove threats?',
+                                 self._threat_summary(files) + '\n\nThey will be permanently deleted. This cannot be undone.',
+                                 yes='Remove', danger=True):
+                return
+            self.is_scanning = True
+            self.status_var.set('Removing threats...')
+
+            def _runner():
+                done = []
+                for f in files:
+                    try:
+                        os.remove(f)
+                        done.append(f)
+                        self.append_output(f'Removed: {f}')
+                    except Exception as e:
+                        self.append_output(f'Could not remove {f}: {e}')
+                self.after(0, self._finish_threat_action, done, 'Removed', len(files) - len(done))
+            threading.Thread(target=_runner, daemon=True).start()
 
         def _on_close(self):
+            if self._scan_running():
+                try:
+                    self._signal_scan(signal.SIGTERM)
+                    if self.scan_paused:
+                        self._signal_scan(signal.SIGCONT)
+                except Exception:
+                    pass
             try:
                 self.destroy()
             except Exception:
@@ -764,8 +1053,8 @@ if HAVE_TK:
         def list_reports(self):
             reports = self._load_reports()
 
-            if not reports and messagebox:
-                messagebox.showinfo('No Reports', 'No scan reports found yet.\n\nRun a scan to generate reports.')
+            if not reports:
+                self._info('No reports yet', 'Run a scan to generate a report.')
                 return
 
             win = tk.Toplevel(self)
@@ -881,33 +1170,31 @@ if HAVE_TK:
                      cursor='hand2').pack(pady=(0, 15))
 
         def _delete_report(self, report_path, refresh):
-            if messagebox and messagebox.askyesno('Delete Report',
-                                                  f'Delete this report?\n\n{report_path.name}'):
+            if self._confirm('Delete report?', report_path.name, yes='Delete', danger=True):
                 try:
                     report_path.unlink()
                     refresh()
                     if self.current_view == 'reports':
                         self.show_inline_reports()
                 except Exception as e:
-                    if messagebox:
-                        messagebox.showerror('Error', f'Failed to delete report: {e}')
+                    self._error('Could not delete report', str(e))
 
         def run_encrypt(self):
             if _encrypt_path is None:
-                messagebox.showerror('Unavailable', 'Encryption module not available.')
+                self._error('Unavailable', 'The encryption module could not be loaded.')
                 return
             if self.settings.get('ask_permissions', True):
-                ok = messagebox.askyesno(
-                    'Secure Your Files?',
-                    'This will encrypt your files for protection.\n\n' +
-                    'A backup will be created and you\'ll need your password to decrypt later.\n\n' +
-                    'Continue?'
+                ok = self._confirm(
+                    'Encrypt files?',
+                    'The selected files will be encrypted. A backup is created first, '
+                    'and you will need your password to decrypt them later.',
+                    yes='Encrypt'
                 )
                 if not ok:
                     return
-            target = self.path_var.get()
+            target = filedialog.askdirectory(parent=self, initialdir=os.path.expanduser('~'),
+                                             title='Choose a folder to encrypt')
             if not target:
-                messagebox.showerror('Path required', 'Please select a path before encrypting files.')
                 return
             try:
                 import os
@@ -925,7 +1212,7 @@ if HAVE_TK:
                     _enc_cfg.KEYSTORE_PATH = Path(keystore_path)
                 except Exception:
                     pass
-            pwd = simpledialog.askstring('Password', 'Enter keystore password:', show='•')
+            pwd = self._ask_password('Keystore password', 'Enter the password for your keystore.')
             if not pwd:
                 return
             dry = bool(self.settings.get('crypto_dry_run', False))
@@ -961,18 +1248,18 @@ if HAVE_TK:
 
         def run_decrypt(self):
             if _run_decryption is None:
-                messagebox.showerror('Unavailable', 'Decryption module not available.')
+                self._error('Unavailable', 'The decryption module could not be loaded.')
                 return
             if self.settings.get('ask_permissions', True):
-                ok = messagebox.askyesno(
-                    'Restore Your Files?',
-                    'This will decrypt and restore your protected files.\n\n' +
-                    'Make sure you have the correct password.\n\n' +
-                    'Continue?'
+                ok = self._confirm(
+                    'Decrypt files?',
+                    'Your encrypted files will be decrypted and restored. '
+                    'Make sure you have the correct password.',
+                    yes='Decrypt'
                 )
                 if not ok:
                     return
-            pwd = simpledialog.askstring('Password', 'Enter keystore password:', show='•')
+            pwd = self._ask_password('Keystore password', 'Enter the password for your keystore.')
             if not pwd:
                 return
             dry = bool(self.settings.get('crypto_dry_run', False))
@@ -1194,11 +1481,9 @@ if HAVE_TK:
                 try:
                     SETTINGS_FILE.write_text(json.dumps(current, indent=2), encoding='utf-8')
                     self.settings = current
-                    if messagebox is not None:
-                        messagebox.showinfo('Consent Reset', 'Consent will be requested on the next action.')
+                    self._info('Consent reset', 'You will be asked to accept the terms again on the next action.')
                 except Exception as e:
-                    if messagebox is not None:
-                        messagebox.showerror('Error', f'Failed to reset consent: {e}')
+                    self._error('Could not reset consent', str(e))
 
             def save():
                 try:
@@ -1224,10 +1509,10 @@ if HAVE_TK:
                     SETTINGS_FILE.write_text(json.dumps(new_settings, indent=2), encoding='utf-8')
                     self.settings = new_settings
                     self.loader_speed_ms = max(8, min(100, int(new_settings.get('loader_speed_ms', self.loader_speed_ms))))
-                    messagebox.showinfo('Success', 'Settings saved successfully.')
+                    self._info('Settings saved', 'Your settings have been saved.')
                     win.destroy()
                 except Exception as e:
-                    messagebox.showerror('Error', f'Failed to save settings: {e}')
+                    self._error('Could not save settings', str(e))
             
             btn_save = tk.Button(btn_frame, text='SAVE SETTINGS',
                                command=save,
@@ -1254,21 +1539,15 @@ if HAVE_TK:
             btn_reset.pack(side='left')
 
         def show_eula(self):
-            if messagebox is None:
-                return
             eula_text = (
-                "Responsible Use and EULA\n\n"
-                "This tool can modify files and system state. By using it, you agree to:\n"
-                "• Maintain current backups of important data.\n"
-                "• Review and understand actions before proceeding.\n"
-                "• Use the software responsibly, lawfully, and at your own risk.\n\n"
-                "No warranty is provided. The authors are not liable for data loss,\n"
-                "damage, or misuse. See README for details."
+                "This tool can modify files and system state. By using it, you agree to:\n\n"
+                "•  Keep current backups of important data.\n"
+                "•  Review and understand actions before proceeding.\n"
+                "•  Use the software responsibly, lawfully, and at your own risk.\n\n"
+                "No warranty is provided. The authors are not liable for data loss, "
+                "damage, or misuse. See the README for details."
             )
-            try:
-                messagebox.showinfo('Responsible Use and EULA', eula_text)
-            except Exception:
-                pass
+            self._info('Responsible use and EULA', eula_text)
 
 else:
     class RagnarokGUI:

@@ -115,33 +115,84 @@ def load_signatures(path=None):
     return compiled
 
 
+FULL_SCAN_SKIP = ('/proc', '/sys', '/dev', '/run')
+FLATPAK_SKIP = ('/app', '/usr')
+
+
+def _is_filesystem_root(root):
+    try:
+        resolved = Path(root).resolve()
+    except Exception:
+        return False
+    return os.name != 'nt' and str(resolved) == resolved.anchor
+
+
+def _walk_plan(root):
+    root = Path(root)
+    if not _is_filesystem_root(root):
+        return [root], set()
+    skip = {Path(d) for d in FULL_SCAN_SKIP}
+    if not Path('/.flatpak-info').exists():
+        return [root], skip
+    host_root = Path('/run/host/root')
+    if not host_root.is_dir():
+        return [root], skip | {Path(d) for d in FLATPAK_SKIP}
+    skip_names = {d.name for d in skip}
+    roots = []
+    for entry in sorted(host_root.iterdir()):
+        try:
+            if entry.name in skip_names or entry.is_symlink() or not entry.is_dir():
+                continue
+        except OSError:
+            continue
+        local = Path('/') / entry.name
+        try:
+            same = local.is_dir() and not local.is_symlink() and os.path.samefile(local, entry)
+        except OSError:
+            same = False
+        roots.append(local if same else entry)
+    return roots, set()
+
+
+def _iter_files(root, follow_symlinks, skip_dirs, excluded_dirs):
+    if root.is_file():
+        yield root
+        return
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=follow_symlinks):
+        current = Path(dirpath)
+        try:
+            current_res = current.resolve()
+        except Exception:
+            current_res = current
+        if any(current_res == ed or ed in current_res.parents for ed in excluded_dirs):
+            dirnames[:] = []
+            continue
+        dirnames[:] = [d for d in dirnames if current / d not in skip_dirs]
+        for name in filenames:
+            yield current / name
+
+
 def scan_path(root, signatures, max_size=5 * 1024 * 1024, follow_symlinks: bool = False, result_meta=None):
     matches = []
     root = Path(root)
     if DEBUG:
-        print(f"[DEBUG] Starting scan of {root} with max_size={max_size} and {len(signatures)} signatures")
+        print(f"[DEBUG] Starting scan of {root} with max_size={max_size} and {len(signatures)} signatures", flush=True)
     candidates = []
     excluded_dirs = {d.resolve() for d in (SECURE_DIR, LOGS_DIR, BACKUPS_DIR, RESTORE_DIR, QUARANTINE_DIR)}
-    for p in root.rglob('*'):
-        if p.is_file():
+    roots, skip_dirs = _walk_plan(root)
+    for walk_root in roots:
+        for p in _iter_files(walk_root, follow_symlinks, skip_dirs, excluded_dirs):
             try:
                 if p.is_symlink() and not follow_symlinks:
                     continue
-            except Exception:
-                pass
-            try:
-                parent_res = p.parent.resolve()
-                if any(parent_res == ed or ed in parent_res.parents for ed in excluded_dirs):
+                if not p.is_file():
                     continue
-            except Exception:
-                pass
-            try:
                 if p.stat().st_size <= max_size:
                     candidates.append(p)
             except Exception:
                 continue
     if DEBUG:
-        print(f"[DEBUG] TOTAL: {len(candidates)}")
+        print(f"[DEBUG] TOTAL: {len(candidates)}", flush=True)
     if result_meta is not None:
         result_meta['scanned_count'] = len(candidates)
     for p in candidates:
@@ -280,7 +331,7 @@ def main():
     sub = parser.add_subparsers(dest='cmd')
 
     scan_p = sub.add_parser('scan')
-    scan_p.add_argument('--path', '-p', required=True, help='Path to scan (required)')
+    scan_p.add_argument('--path', '-p', required=True, nargs='+', help='One or more files or folders to scan (required)')
     scan_p.add_argument('--signatures', '-s', help='Path to signatures.json')
     scan_p.add_argument('--max-size', type=int, default=5 * 1024 * 1024, help='Max file size to scan in bytes')
     scan_p.add_argument('--quarantine', '-q', action='store_true', help='Move matched files to quarantine')
@@ -293,6 +344,7 @@ def main():
     scan_p.add_argument('--allow-system', action='store_true', help='Allow scanning system directories like Windows/, System32, /proc, /sys, /dev')
     scan_p.add_argument('--anonymize', action='store_true', help='Anonymize file paths in reports by hashing')
     scan_p.add_argument('--clamav', action='store_true', help='Also scan with ClamAV for known malware signatures')
+    scan_p.add_argument('--matches-out', help='Also write the raw list of matches as JSON to this file')
 
     sched_p = sub.add_parser('schedule')
     sched_p.add_argument('--cron', required=True, help='Cron-like expression for schedule (stored, not executed)')
@@ -305,42 +357,55 @@ def main():
     DEBUG = getattr(args, 'debug', False)
 
     if args.cmd == 'scan':
-        target = Path(args.path).resolve()
-        if not target.exists():
-            print(f'Path does not exist: {target}', file=sys.stderr)
-            sys.exit(1)
-        is_root = target.anchor != '' and str(target) == target.anchor
-        system_dirs = []
         if os.name == 'nt':
             system_dirs = [Path(os.environ.get('WINDIR', 'C\\Windows')).resolve(), Path('C:/Windows/System32').resolve()]
         else:
             system_dirs = [Path('/proc'), Path('/sys'), Path('/dev')]
-        in_system = any(target == sd or sd in target.parents for sd in system_dirs)
-        if is_root and not getattr(args, 'allow_root', False):
-            print('Refusing to scan drive root without --allow-root')
-            sys.exit(2)
-        if in_system and not getattr(args, 'allow_system', False):
-            print('Refusing to scan system directories without --allow-system')
-            sys.exit(2)
+        for raw_path in args.path:
+            target = Path(raw_path).resolve()
+            if not target.exists():
+                print(f'Path does not exist: {target}', file=sys.stderr)
+                sys.exit(1)
+            is_root = target.anchor != '' and str(target) == target.anchor
+            in_system = any(target == sd or sd in target.parents for sd in system_dirs)
+            if is_root and not getattr(args, 'allow_root', False):
+                print('Refusing to scan drive root without --allow-root')
+                sys.exit(2)
+            if in_system and not getattr(args, 'allow_system', False):
+                print('Refusing to scan system directories without --allow-system')
+                sys.exit(2)
 
         sigs = load_signatures(args.signatures)
         if not sigs:
             print(f'No signatures found in {args.signatures or DEFAULT_SIG_FILE}', file=sys.stderr)
             sys.exit(1)
-        scan_meta = {}
-        matches = scan_path(args.path, sigs, max_size=args.max_size, follow_symlinks=getattr(args, 'follow_symlinks', False), result_meta=scan_meta)
+        matches = []
+        scanned_total = 0
+        for raw_path in args.path:
+            scan_meta = {}
+            matches.extend(scan_path(raw_path, sigs, max_size=args.max_size,
+                                     follow_symlinks=getattr(args, 'follow_symlinks', False), result_meta=scan_meta))
+            scanned_total += scan_meta.get('scanned_count', 0)
         if getattr(args, 'clamav', False):
             if not clamscan_available():
                 print('clamscan not found; install the clamav package to use --clamav', file=sys.stderr)
             else:
                 if DEBUG:
                     print('[DEBUG] Running ClamAV scan...')
-                clam_matches = clamav_scan_path(args.path)
+                clam_matches = []
+                for raw_path in args.path:
+                    clam_matches.extend(clamav_scan_path(raw_path))
                 if DEBUG:
                     print(f'[DEBUG] ClamAV found {len(clam_matches)} matches')
                 matches.extend(clam_matches)
-        out = write_report(matches, anonymize=getattr(args, 'anonymize', False), scanned_count=scan_meta.get('scanned_count', 0))
+        out = write_report(matches, anonymize=getattr(args, 'anonymize', False), scanned_count=scanned_total)
         print(f'Scan complete. Report written to: {out}')
+        if getattr(args, 'matches_out', None):
+            matches_out = Path(args.matches_out)
+            matches_out.parent.mkdir(parents=True, exist_ok=True)
+            fd = os.open(matches_out, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+                json.dump(matches, fh)
         if args.delete and matches:
             if SETTINGS.get('safe_delete') and not getattr(args, 'force_delete', False):
                 print('Safe delete is enabled in settings.json; refuse to delete without --force-delete')

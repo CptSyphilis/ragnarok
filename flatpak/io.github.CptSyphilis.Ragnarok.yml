@@ -7,11 +7,17 @@ command: ragnarok
 finish-args:
   - --share=ipc
   - --socket=x11
-  - --filesystem=home
+  - --filesystem=host
 
 cleanup:
   - /bin/tclsh*
   - /bin/wish*
+  - /bin/sqlite3_analyzer
+  - /bin/cffi-gen-src
+  - /lib/itcl*
+  - /lib/sqlite*
+  - /lib/tdbc*
+  - /lib/thread*
   - /include
   - /lib/pkgconfig
   - /lib/*.sh
@@ -22,8 +28,6 @@ cleanup:
 modules:
   - name: tcl
     subdir: unix
-    config-opts:
-      - --disable-static
     post-install:
       - chmod 755 /app/lib/libtcl8.6.so
     sources:
@@ -34,7 +38,6 @@ modules:
   - name: tk
     subdir: unix
     config-opts:
-      - --disable-static
       - --with-tcl=/app/lib
     post-install:
       - chmod 755 /app/lib/libtk8.6.so

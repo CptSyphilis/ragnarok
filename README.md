@@ -32,7 +32,7 @@ flatpak-builder --user --install --force-clean build-dir flatpak/io.github.CptSy
 flatpak run io.github.CptSyphilis.Ragnarok
 ```
 
-The Flatpak can read and change files in your home folder, has no internet access, and keeps its settings, reports and quarantine in `~/.var/app/io.github.CptSyphilis.Ragnarok/`. ClamAV isn't available inside the Flatpak.
+The Flatpak can read and change files anywhere on your computer, so it can scan all of it, but it has no internet access, and keeps its settings, reports and quarantine in `~/.var/app/io.github.CptSyphilis.Ragnarok/`. ClamAV isn't available inside the Flatpak.
 
 From source, with Python 3.10 or newer:
 
@@ -55,12 +55,16 @@ flatpak run io.github.CptSyphilis.Ragnarok      # Flatpak
 python3 backend/scr/gui.py                      # from source
 ```
 
+START SCAN scans the whole computer and skips `/proc`, `/sys`, `/dev` and `/run`. To scan only part of it, use SCAN SELECTED FOLDER/FILES. While a scan runs you can pause, resume or stop it.
+
 Or use the command line. A plain scan only reports what it finds; nothing is moved or deleted.
 
 ```bash
 flatpak run --command=ragnarok-cli io.github.CptSyphilis.Ragnarok scan --path ~/Downloads   # Flatpak
 python3 backend/scr/core.py scan --path ~/Downloads                                         # from source
 ```
+
+`--path` takes several files or folders at once.
 
 The other commands below are shown for the source version.
 
