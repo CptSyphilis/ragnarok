@@ -17,6 +17,7 @@ try:
     from .report import write_report
     from .clamav_scan import clamav_scan_path, clamscan_available
     from .quarantine import quarantine_files
+    from .remove import remove_files
 except ImportError:
     import events
     from pathmanager import LOGS_DIR, SECURE_DIR, BACKUPS_DIR, RESTORE_DIR, QUARANTINE_DIR, load_settings
@@ -24,6 +25,7 @@ except ImportError:
     from report import write_report
     from clamav_scan import clamav_scan_path, clamscan_available
     from quarantine import quarantine_files
+    from remove import remove_files
 
 SCAN_MAX_SIZE = 5 * 1024 * 1024
 _configured_max = load_settings().get('scan_max_size')
@@ -243,6 +245,16 @@ def _write_matches(path, matches):
         json.dump(matches, fh)
 
 
+def read_matches_list(matches):
+    seen = set()
+    unique = []
+    for m in matches:
+        if m['file'] not in seen:
+            seen.add(m['file'])
+            unique.append(m)
+    return unique
+
+
 def _delete_matches(matches, args):
     if load_settings().get('safe_delete') and not args.force_delete:
         events.say('Safe delete is enabled in settings.json; refuse to delete without --force-delete')
@@ -255,16 +267,8 @@ def _delete_matches(matches, args):
         if resp.strip().lower() != 'y':
             events.say('Aborting deletion')
             return
-    deleted = 0
-    for m in matches:
-        if events.stop_requested():
-            break
-        try:
-            os.remove(m['file'])
-            deleted += 1
-        except Exception:
-            continue
-    events.say(f'Deleted {deleted} files')
+    deleted = remove_files(read_matches_list(matches), should_stop=events.stop_requested)
+    events.say(f'Deleted {len(deleted)} files')
 
 
 def run(args) -> int:

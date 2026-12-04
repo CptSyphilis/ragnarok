@@ -28,7 +28,7 @@ except ImportError:
 
 LOG_DIR = LOGS_DIR
 
-ACTIONS = ['scan', 'schedule']
+ACTIONS = ['scan', 'quarantine', 'remove', 'schedule']
 
 
 def _load_action(name):
