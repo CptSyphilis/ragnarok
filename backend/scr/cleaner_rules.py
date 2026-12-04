@@ -90,6 +90,8 @@ def validate_rule(rule):
             problem = _home_path_problem(path)
             if problem:
                 return problem
+    if not isinstance(rule.get('lock_pids', False), bool):
+        return 'lock_pids must be true or false'
     if kind == 'system' and (rule.get('needs_root') is not True or not isinstance(rule.get('command'), str)):
         return 'system rules need needs_root and a command'
     if kind != 'system' and rule.get('needs_root'):
@@ -174,6 +176,16 @@ def _roots(rule, home, mounts):
     return roots
 
 
+def _lock_held(path, rule):
+    if not os.path.lexists(path):
+        return False
+    if rule.get('lock_pids') and not IN_FLATPAK:
+        pid = os.path.basename(path).split('.')[0]
+        if pid.isdigit() and not os.path.exists(f'/proc/{pid}'):
+            return False
+    return True
+
+
 def discover(rules, home=None, mounts=None):
     home = Path(os.path.realpath(home if home is not None else Path.home()))
     found = []
@@ -182,7 +194,7 @@ def discover(rules, home=None, mounts=None):
         if not roots:
             continue
         blocked = None
-        if any(os.path.lexists(p) for lock in rule.get('locks', []) for p in _expand(lock, home)):
+        if any(_lock_held(p, rule) for lock in rule.get('locks', []) for p in _expand(lock, home)):
             blocked = f'Close {rule.get("app", rule["name"])} to clean this'
         found.append(Category(
             id=rule['id'], name=rule['name'], group=rule['group'], kind=rule['kind'], default=rule['default'],

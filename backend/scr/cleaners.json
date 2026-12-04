@@ -57,7 +57,10 @@
       "/tmp"
     ],
     "owner_only": true,
-    "min_age_days": 1
+    "min_age_days": 1,
+    "exclude": [
+      "claude-*"
+    ]
   },
   {
     "id": "spotify_cache",
@@ -340,7 +343,12 @@
       "~/.claude/shell-snapshots",
       "~/.claude/cache",
       "~/.cache/claude-cli-nodejs"
-    ]
+    ],
+    "app": "Claude Code",
+    "locks": [
+      "~/.claude/sessions/*.json"
+    ],
+    "lock_pids": true
   },
   {
     "id": "codex",

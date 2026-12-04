@@ -1,3 +1,4 @@
+import os
 from fnmatch import fnmatch
 from pathlib import Path
 
@@ -68,3 +69,25 @@ def test_spotify_offline_music_is_its_own_unticked_category(tmp_path):
     cats = {c.id: c for c in cleaner_rules.discover(cleaner_rules.load_rules(), home=tmp_path, mounts=[])}
     assert [r.parent.name for r in cats['flatpak_caches'].roots] == ['org.other.App']
     assert cats['spotify_cache'].default is False and 'offline' in cats['spotify_cache'].warning
+
+
+def test_claude_code_blocked_while_a_session_runs(tmp_path, monkeypatch):
+    (tmp_path / '.claude/paste-cache').mkdir(parents=True)
+    sessions = tmp_path / '.claude/sessions'
+    sessions.mkdir()
+    live = sessions / f'{os.getpid()}.json'
+    live.write_text('{}')
+    cats = {c.id: c for c in cleaner_rules.discover(cleaner_rules.load_rules(), home=tmp_path, mounts=[])}
+    assert cats['claude_code'].blocked == 'Close Claude Code to clean this'
+    live.unlink()
+    (sessions / '4194305.json').write_text('{}')
+    cats = {c.id: c for c in cleaner_rules.discover(cleaner_rules.load_rules(), home=tmp_path, mounts=[])}
+    assert cats['claude_code'].blocked is None
+    monkeypatch.setattr(cleaner_rules, 'IN_FLATPAK', True)
+    cats = {c.id: c for c in cleaner_rules.discover(cleaner_rules.load_rules(), home=tmp_path, mounts=[])}
+    assert cats['claude_code'].blocked == 'Close Claude Code to clean this'
+
+
+def test_temp_files_skip_claude_scratch_folders():
+    rule = next(r for r in cleaner_rules.load_rules() if r['id'] == 'temp_files')
+    assert any(fnmatch('claude-1000', pat) for pat in rule.get('exclude', []))

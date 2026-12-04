@@ -52,7 +52,7 @@ def _candidates(category, now, should_stop, state):
                 continue
             with entries:
                 for entry in entries:
-                    if top and entry.name in category.exclude:
+                    if top and any(fnmatch(entry.name, pat) for pat in category.exclude):
                         continue
                     try:
                         est = entry.stat(follow_symlinks=False)

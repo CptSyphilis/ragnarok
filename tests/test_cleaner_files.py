@@ -156,3 +156,13 @@ def test_progress_is_throttled(tmp_path, monkeypatch):
     calls = []
     result = cleaner_files.clean(cat(root), on_progress=calls.append)
     assert len(calls) < 50 and calls[-1] == result['freed'] == 2000
+
+
+def test_exclude_patterns_match_top_level_names(tmp_path):
+    root = tmp_path / 'tmp'
+    keep = write(root / 'claude-1000/scratch.txt')
+    gone = write(root / 'other.txt')
+    nested = write(root / 'deep/claude-1000/x.txt')
+    cleaner_files.clean(cat(root, exclude=['claude-*']))
+    assert keep.exists()
+    assert not gone.exists() and not nested.exists()
