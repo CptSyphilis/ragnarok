@@ -74,6 +74,8 @@ HAL_Circle_Animation_Generated.mp4
 artifacts/
 frontend/
 /json
+docs/
+tools/
 
 # Chat / AI transcripts (never commit)
 chat_logs/
