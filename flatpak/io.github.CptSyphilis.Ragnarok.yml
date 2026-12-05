@@ -8,6 +8,7 @@ finish-args:
   - --share=ipc
   - --socket=x11
   - --filesystem=host
+  - --talk-name=org.freedesktop.Flatpak
 
 cleanup:
   - /bin/tclsh*
@@ -99,7 +100,7 @@ modules:
     buildsystem: simple
     build-commands:
       - install -Dm644 backend/__init__.py -t /app/share/ragnarok/backend
-      - install -Dm644 backend/scr/*.py backend/scr/signatures.json -t /app/share/ragnarok/backend/scr
+      - install -Dm644 backend/scr/*.py backend/scr/signatures.json backend/scr/cleaners.json -t /app/share/ragnarok/backend/scr
       - install -Dm644 assets/gui.png -t /app/share/ragnarok/assets
       - python3 -m compileall -q /app/share/ragnarok
       - install -Dm755 flatpak/ragnarok.sh /app/bin/ragnarok
